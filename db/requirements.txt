@@ -1,1 +1,7 @@
-mySQL
+usar mariaDB
+
+tabelas:
+users
+datasets(contem metadados dos datasets e pathing dos datasets)
+acessos_datasets_privados(user_id, dataset_id)
+plataforma(metricas gerais, reports, mensagens, pedidos)
