@@ -1,0 +1,239 @@
+@startuml Argus_Use_Cases
+' ==============================================================================
+' Argus — Diagrama de Casos de Uso (UML 2.5)
+' Ficheiro: docs/diagrams/use_cases.puml
+' Ferramenta de referência: draw.io  |  Texto: PlantUML
+' Disciplina: Modelação de Sistemas de Informação (ModSI) — ISEP 2026/27
+' ==============================================================================
+
+!theme plain
+skinparam backgroundColor #ffffff
+skinparam defaultFontName Segoe UI
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam wrapWidth 160
+
+skinparam actor {
+    BorderColor #1e40af
+    BackgroundColor #dbeafe
+    FontStyle bold
+    FontSize 12
+}
+
+skinparam usecase {
+    BorderColor #64748b
+    BackgroundColor #f8fafc
+    FontSize 11
+    BorderThickness 1.5
+}
+
+skinparam package {
+    BorderColor #94a3b8
+    BackgroundColor #ffffff
+    FontStyle bold
+    FontColor #475569
+}
+
+skinparam rectangle {
+    BorderColor #334155
+    BorderThickness 2
+    BackgroundColor #ffffff
+    FontStyle bold
+    FontColor #1e293b
+}
+
+skinparam Arrow {
+    Color #94a3b8
+    FontColor #475569
+    FontSize 10
+}
+
+left to right direction
+
+' ==============================================================================
+' ATORES
+' ==============================================================================
+actor "Visitante" as V
+actor "Investigador" as I
+actor "Contribuidor" as C
+actor "Moderador" as M
+actor "Administrador" as A
+
+' Hierarquia de generalização entre atores
+' Leitura: "Investigador é uma especialização de Visitante"
+'          "Contribuidor é uma especialização de Investigador"
+I --|> V
+C --|> I
+
+' ==============================================================================
+' FRONTEIRA DO SISTEMA
+' ==============================================================================
+rectangle "Argus — Sistema de Gestão e Certificação de Datasets de Robótica" {
+
+    ' --------------------------------------------------------------------------
+    ' CATÁLOGO PÚBLICO
+    ' --------------------------------------------------------------------------
+    package "Catálogo Público" {
+        usecase "V1 Pesquisar datasets" as V1
+        usecase "V2 Consultar ficha\ntécnica do dataset" as V2
+        usecase "V3 Pré-visualizar\ndados do dataset" as V3
+        usecase "V4 Consultar\nrankings e IC" as V4
+        usecase "V5 Criar conta" as V5
+    }
+
+    ' --------------------------------------------------------------------------
+    ' CONSUMO DE DADOS
+    ' --------------------------------------------------------------------------
+    package "Consumo de Dados" {
+        usecase "I1 Descarregar dataset" as I1
+        usecase "I2 Comprar / pedir acesso\na dataset privado" as I2
+        usecase "I3 Avaliar qualidade\ndo dataset (review)" as I3
+        usecase "I4 Reportar problema" as I4
+        usecase "I5 Enviar pedido /\nmensagem ao Contribuidor" as I5
+    }
+
+    ' --------------------------------------------------------------------------
+    ' PUBLICAÇÃO E GESTÃO
+    ' --------------------------------------------------------------------------
+    package "Publicação e Gestão" {
+        usecase "C1 Submeter dataset\npúblico" as C1
+        usecase "C2 Submeter dataset\nprivado" as C2
+        usecase "C3 Solicitar\ncertificação" as C3
+        usecase "C4 Decidir pedido de\nacesso gratuito" as C4
+        usecase "C5 Responder a\npedido / mensagem" as C5
+        usecase "C6 Publicar nova\nversão do dataset" as C6
+    }
+
+    ' --------------------------------------------------------------------------
+    ' MODERAÇÃO
+    ' --------------------------------------------------------------------------
+    package "Moderação" {
+        usecase "M1 Validar\ncertificação" as M1
+        usecase "M2 Validar comprovativo\nde pagamento" as M2
+        usecase "M3 Tratar reports\ne denúncias" as M3
+        usecase "M4 Moderar datasets\npublicados" as M4
+        usecase "M5 Moderar transações\nde acesso" as M5
+        usecase "M6 Moderar pedidos\ne mensagens" as M6
+        usecase "M7 Consultar métricas\nda plataforma" as M7
+        usecase "M8 Sinalizar\nutilizador" as M8
+    }
+
+    ' --------------------------------------------------------------------------
+    ' ADMINISTRAÇÃO
+    ' --------------------------------------------------------------------------
+    package "Administração" {
+        usecase "A1 Gerir utilizadores" as A1
+        usecase "A2 Gerir papéis e\npermissões" as A2
+        usecase "A3 Tratar utilizadores\nsinalizados" as A3
+        usecase "A4 Consultar painel\nglobal de analytics" as A4
+        usecase "A5 Gerir catálogos\nde referência" as A5
+    }
+
+    ' --------------------------------------------------------------------------
+    ' COMPORTAMENTOS PARTILHADOS (INTERNOS AO SISTEMA)
+    ' --------------------------------------------------------------------------
+    package "Comportamentos Partilhados" #f1f5f9 {
+        usecase "SYS-1\nValidar CSV" as SysCSV
+        usecase "SYS-2\nCalcular Nota Q" as SysQ
+        usecase "SYS-3\nVerificar Permissão\nde Acesso" as SysPerm
+        usecase "SYS-4\nConceder Acesso\nAtómico (RN-12)" as SysAccess
+        usecase "SYS-5\nDespublicar Dataset" as SysUnpublish
+        usecase "Anexar Comprovativo\nde Pagamento" as I2Proof #fff7ed
+    }
+
+}
+
+' ==============================================================================
+' ASSOCIAÇÕES ATOR -> CASO DE USO (linha sólida, sem seta)
+' ==============================================================================
+
+' Visitante
+V -- V1
+V -- V2
+V -- V3
+V -- V4
+V -- V5
+
+' Investigador
+I -- I1
+I -- I2
+I -- I3
+I -- I4
+I -- I5
+
+' Contribuidor
+C -- C1
+C -- C2
+C -- C3
+C -- C4
+C -- C5
+C -- C6
+
+' Moderador
+M -- M1
+M -- M2
+M -- M3
+M -- M4
+M -- M5
+M -- M6
+M -- M7
+M -- M8
+
+' Administrador
+A -- A1
+A -- A2
+A -- A3
+A -- A4
+A -- A5
+
+' ==============================================================================
+' RELAÇÕES <<include>> — comportamento obrigatório
+' Sentido: UC base ..> UC incluído
+' ==============================================================================
+I1 ..> SysPerm  : <<include>>
+I2 ..> SysPerm  : <<include>>
+C1 ..> SysCSV   : <<include>>
+C2 ..> SysCSV   : <<include>>
+C6 ..> SysCSV   : <<include>>
+SysCSV ..> SysQ : <<include>>
+M2 ..> SysAccess : <<include>>
+C4 ..> SysAccess : <<include>>
+
+' ==============================================================================
+' RELAÇÕES <<extend>> — comportamento condicional
+' Sentido: UC extensão ..> UC base  (a extensão adiciona ao base)
+' ==============================================================================
+
+' I2: se price > 0 €, Investigador tem de anexar comprovativo
+I2Proof ..> I2 : <<extend>>
+
+note on link
+  Condição: price > 0 €
+end note
+
+' M3: se infração grave, o dataset é despublicado
+SysUnpublish ..> M3 : <<extend>>
+
+note on link
+  Condição: infração grave
+end note
+
+' ==============================================================================
+' NOTAS INFORMATIVAS
+' ==============================================================================
+note top of SysAccess
+  RN-12: SELECT ... FOR UPDATE
+  -> UPDATE -> INSERT dataset_access
+  -> INSERT audit_log -> COMMIT
+  (atómico — previne concessões duplicadas)
+end note
+
+note top of SysCSV
+  Erros bloqueantes: encoding, separador,
+  coluna timestamp ausente ou não crescente.
+  Avisos não bloqueantes: lacunas, saturação,
+  valores omissos (reduzem Q sem bloquear).
+end note
+
+@enduml
