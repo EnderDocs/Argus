@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Atores e Hierarquia
+## 1. Atores
 
 ### 1.1 Tabela de Atores
 
@@ -17,16 +17,13 @@
 | **Moderador** | Curador técnico da plataforma | Papel `moderator` atribuído por administrador |
 | **Administrador** | Equipa de governação da plataforma | Papel `admin` atribuído |
 
-### 1.2 Hierarquia de Generalização
+### 1.2 Modelação dos Atores
 
-O **Contribuidor** herda todas as capacidades do **Investigador**.
-O **Investigador** acede a todas as funcionalidades públicas do **Visitante** uma vez autenticado.
+Os atores são modelados de forma **independente**, sem relações de generalização entre eles.
+Cada ator é associado apenas aos casos de uso que lhe são próprios, pelo que as capacidades
+acumuladas de um perfil superior (por exemplo, um Contribuidor que também investiga) resultam
+da atribuição de papéis e não de herança no diagrama.
 
-```
-Visitante ◁── Investigador ◁── Contribuidor
-```
-
-> No diagrama UML, esta hierarquia é representada por setas de **generalização** (`──▷`) entre os atores.
 
 ---
 
@@ -39,52 +36,50 @@ Visitante ◁── Investigador ◁── Contribuidor
 | V1 | Pesquisar datasets | Filtros: plataforma robótica, tipo de sensor, licença, certificação, intervalo de qualidade Q |
 | V2 | Consultar ficha técnica do dataset | Metadados completos e mapeamento de sensores/canais da versão mais recente |
 | V3 | Pré-visualizar dados do dataset | Renderização gráfica do `preview_json` (amostra da série temporal) |
-| V4 | Consultar rankings e estatísticas públicas | Rankings ordenados pelo Índice de Confiança (IC) |
+| V4 | Consultar rankings e IC | Rankings ordenados pelo Índice de Confiança (IC) |
 | V5 | Criar conta | Registo local com e-mail e password; atribui papel `researcher` por omissão |
 
-### 2.2 Investigador *(herda V1–V5)*
+### 2.2 Investigador
 
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
-| I1 | Descarregar dataset | `<<include>>` Verificar Permissão de Acesso |
-| I2 | Comprar / pedir acesso a dataset privado | `<<include>>` Verificar Permissão de Acesso; `<<extend>>` Anexar Comprovativo de Pagamento (quando `price > 0 €`) |
+| I1 | Download dataset | `<<include>>` Verificar Permissão de Acesso |
+| I2 | Comprar / pedir acesso a dataset privado | `<<extend>>` Anexar Comprovativo de Pagamento (quando `price > 0 €`) |
 | I3 | Avaliar qualidade do dataset (review) | Pré-condição: download registado neste dataset; rating em {-1, 0, 1} |
 | I4 | Reportar problema | Categorias: ficheiro corrompido, metadados incorretos, dados falsos, violação de privacidade |
 | I5 | Enviar pedido / mensagem ao contribuidor | Contacto direto sobre o dataset específico |
 
-### 2.3 Contribuidor *(herda I1–I5)*
+### 2.3 Contribuidor
 
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
-| C1 | Submeter dataset público | `<<include>>` Validar CSV; `<<include>>` Calcular Nota Q |
-| C2 | Submeter dataset privado | `<<include>>` Validar CSV; `<<include>>` Calcular Nota Q; define preço ≥ 0 € |
+| C1 | Submeter dataset público | `<<include>>` Validar CSV |
+| C2 | Submeter dataset privado | `<<include>>` Validar CSV; define preço ≥ 0 € |
 | C3 | Solicitar certificação do dataset | Pré-condição: dataset publicado; sem pedido de certificação aberto para esta versão |
 | C4 | Decidir pedido de acesso gratuito | Decide pedidos de acesso a datasets privados com `price = 0 €`; `<<include>>` Conceder Acesso Atómico (RN-12) |
 | C5 | Responder a pedido / mensagem | Resposta ao investigador que submeteu I5 |
-| C6 | Publicar nova versão do dataset | `<<include>>` Validar CSV; `<<include>>` Calcular Nota Q; versão anterior mantida imutável |
 
 ### 2.4 Moderador
 
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
-| M1 | Validar pedido de certificação | Aprova ou rejeita com nota obrigatória; regista em `audit_log` |
+| M1 | Validar certificação | Aprova ou rejeita com nota obrigatória; regista em `audit_log` |
 | M2 | Validar comprovativo de pagamento | `<<include>>` Conceder Acesso Atómico (RN-12); regista em `audit_log` |
-| M3 | Tratar reports / denúncias | `<<extend>>` Despublicar Dataset (quando infração grave) |
+| M3 | Atuar reports e denúncias | `<<extend>>` Despublicar Dataset (quando infração grave) |
 | M4 | Moderar datasets publicados | Pode solicitar correções ao contribuidor ou despublicar |
 | M5 | Moderar transações de acesso | Supervisão de pedidos e concessões de acesso |
 | M6 | Moderar pedidos / mensagens | Supervisão das comunicações entre utilizadores (I5 / C5) |
 | M7 | Consultar métricas da plataforma | Vista de leitura; **sem permissão de alteração de dados** |
-| M8 | Sinalizar utilizador infrator | Cria sinalização (`user_flags`) para posterior tratamento administrativo (A3) |
+| M8 | Sinalizar utilizador | Cria sinalização (`user_flags`) para posterior tratamento administrativo (A3) |
 
 ### 2.5 Administrador
 
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
 | A1 | Gerir utilizadores | Criar, editar, suspender e reativar contas |
-| A2 | Gerir papéis e permissões | Atribuir / revogar papéis; regista em `audit_log` |
-| A3 | Tratar utilizadores sinalizados | Decisão sobre sinalizações de M8; regista em `audit_log` |
+| A2 | Gerir permissões | Atribuir / revogar papéis; regista em `audit_log` |
+| A3 | Atuar sobre utilizadores sinalizados | Decisão sobre sinalizações de M8; regista em `audit_log` |
 | A4 | Consultar painel global de analytics | Gráficos e métricas agregadas (downloads por mês, utilizadores ativos, etc.) |
-| A5 | Gerir catálogos de referência | Sensores, unidades físicas, plataformas robóticas, licenças |
 
 ---
 
@@ -94,28 +89,25 @@ Visitante ◁── Investigador ◁── Contribuidor
 
 | Caso de Uso Base | Comportamento Incluído | Descrição |
 | :--- | :--- | :--- |
-| I1, I2 | Verificar Permissão de Acesso | Confirma papel e, para datasets privados, registo ativo em `dataset_access` |
-| C1, C2, C6 | Validar CSV | Verifica estrutura, encoding, timestamps crescentes |
-| Validar CSV | Calcular Nota Q | Executado imediatamente após validação estrutural |
+| I1 | Verificar Permissão de Acesso | Confirma papel e, para datasets privados, registo ativo em `dataset_access` |
+| C1, C2 | Validar CSV | Verifica estrutura, encoding, timestamps crescentes |
 | M2, C4 | Conceder Acesso Atómico (RN-12) | Transação `SELECT FOR UPDATE → UPDATE → INSERT → audit_log` |
-| M1, M2, A2, A3 | Registar em Auditoria | `INSERT` imutável em `audit_log` (append-only) |
 
 ### 3.2 Relações `<<extend>>` — comportamentos condicionais
 
 | Caso de Uso de Extensão | Caso de Uso Base | Condição de Ativação |
 | :--- | :--- | :--- |
 | Anexar Comprovativo de Pagamento | I2 Comprar / pedir acesso a dataset privado | `price > 0 €` |
-| Despublicar Dataset | M3 Tratar reports / denúncias | Infração classificada como grave |
+| Despublicar Dataset | M3 Atuar reports e denúncias | Infração classificada como grave |
 
 ### 3.3 Comportamentos Partilhados (Casos de Uso Internos)
 
 | ID Interno | Comportamento | Descrição Técnica |
 | :--- | :--- | :--- |
 | SYS-1 | Validar CSV | Verifica encoding UTF-8, separador vírgula, primeira coluna `timestamp` com valores estritamente crescentes, ausência de valores nulos obrigatórios |
-| SYS-2 | Calcular Nota Q | Calcula Q ∈ [0,1] com base em `rate_deviation`, `gaps_detected`, `signal_saturation` e `missing_values` (ver §4.2) |
-| SYS-3 | Verificar Permissão de Acesso | Para datasets públicos: verifica autenticação. Para privados: verifica registo ativo em `dataset_access` |
-| SYS-4 | Conceder Acesso Atómico | `START TRANSACTION → SELECT … FOR UPDATE → UPDATE access_requests → INSERT dataset_access → INSERT audit_log → COMMIT` |
-| SYS-5 | Despublicar Dataset | `UPDATE datasets SET status = 'unpublished'`; dataset nunca é eliminado (preserva integridade histórica) |
+| SYS-2 | Verificar Permissão de Acesso | Para datasets públicos: verifica autenticação. Para privados: verifica registo ativo em `dataset_access` |
+| SYS-3 | Conceder Acesso Atómico | `START TRANSACTION → SELECT … FOR UPDATE → UPDATE access_requests → INSERT dataset_access → INSERT audit_log → COMMIT` |
+| SYS-4 | Despublicar Dataset | `UPDATE datasets SET status = 'unpublished'`; dataset nunca é eliminado (preserva integridade histórica) |
 
 ---
 
@@ -132,11 +124,11 @@ Onde:
 - **R** = (avg_rating + 1) / 2.0 se ≥ 3 reviews visíveis, 0.5 (neutro) se < 3 reviews;
 - **Q** = nota de qualidade técnica da versão mais recente ∈ [0, 1].
 
-> **Nota:** Publicar uma nova versão (C6) repõe `is_certified = false` no catálogo até que M1 aprove uma nova certificação para essa versão.
+> **Nota:** A certificação está associada a uma versão concreta do dataset; uma nova versão repõe `is_certified = false` no catálogo até que M1 aprove uma nova certificação para essa versão.
 
 ### 4.2 Nota de Qualidade Técnica — Q
 
-Q ∈ [0.00, 1.00] calculada automaticamente no módulo Python puro `backend/apps/datasets/domain/` aquando de C1, C2 e C6.
+Q ∈ [0.00, 1.00] calculada automaticamente no módulo Python puro `backend/apps/datasets/domain/` aquando de C1 e C2.
 
 | Componente do relatório | Natureza |
 | :--- | :--- |
@@ -168,7 +160,7 @@ Q ∈ [0.00, 1.00] calculada automaticamente no módulo Python puro `backend/app
 2. Carrega o ficheiro CSV.
 3. Sistema executa **SYS-1 Validar CSV**:
    - Se inválido → rejeita com indicação da linha e coluna do erro; Contribuidor corrige e volta ao passo 2.
-4. Sistema executa **SYS-2 Calcular Nota Q** e gera `preview_json` (amostra das primeiras linhas).
+4. Sistema calcula a **Nota Q** (ver §4.2) e gera `preview_json` (amostra das primeiras linhas).
 5. Contribuidor preenche metadados: título, descrição, plataforma robótica, licença, tags e mapeamento de sensores por canal CSV.
 6. Contribuidor declara integridade dos dados e confirma.
 7. Sistema grava ficheiro em `storage/datasets/{id}/v1/`, calcula SHA-256, cria registos em `datasets`, `dataset_versions` (versão 1, imutável), `dataset_sensors` e `dataset_channels`.
@@ -187,28 +179,14 @@ Idêntico a C1, exceto:
 
 ---
 
-### C6 — Publicar Nova Versão do Dataset
-
-**Ator:** Contribuidor | **Pré-condição:** Sessão com papel `contributor`; é o dono do dataset.
-
-1. Contribuidor acede à gestão do seu dataset e clica em "Nova Versão".
-2. Carrega novo ficheiro CSV e preenche `changelog` obrigatório.
-3. Sistema executa SYS-1 e SYS-2.
-4. Sistema cria nova entrada em `dataset_versions` com `version_no` incrementado; versão anterior mantida imutável.
-5. Certificação de versões anteriores **não é transferida** — o contribuidor terá de solicitar nova certificação (C3).
-
-**Pós-condição:** Nova versão imutável criada; versão anterior preservada; `is_certified = false` até nova aprovação por M1.
-
----
-
 ### I2 — Comprar / Pedir Acesso a Dataset Privado
 
 **Ator:** Investigador | **Pré-condição:** Sessão autenticada; sem pedido ativo para este dataset.
 
 1. Investigador clica "Pedir Acesso" na ficha do dataset privado.
 2. Preenche justificação e submete.
-3. Sistema executa **SYS-3 Verificar Permissão**:
-   - Se já existe pedido ativo (`pending` ou `in_validation`) → rejeita com mensagem informativa.
+3. Sistema verifica se já existe pedido ativo (`pending` ou `in_validation`) para este par (dataset, utilizador):
+   - Se existir → rejeita com mensagem informativa.
 4. Se `price = 0 €` → pedido criado como `pending`, encaminhado ao Contribuidor para decisão (C4).
 5. Se `price > 0 €` → sistema solicita comprovativo de pagamento (PDF / PNG / JPG, máx. 2 MB):
    - **`<<extend>>` Anexar Comprovativo de Pagamento** (condição: `price > 0 €`);
@@ -227,7 +205,7 @@ Idêntico a C1, exceto:
 1. Moderador abre o pedido na fila de moderação (`vw_moderation_queue`).
 2. Consulta detalhes e visualiza o comprovativo de pagamento (`proof_path`).
 3. Aprova ou rejeita com nota obrigatória.
-4. **Se aprovar** → sistema executa **SYS-4 Conceder Acesso Atómico**:
+4. **Se aprovar** → sistema executa **SYS-3 Conceder Acesso Atómico**:
    - `START TRANSACTION`
    - `SELECT id, status FROM access_requests WHERE id = ? FOR UPDATE` (bloqueia concorrência);
    - `UPDATE access_requests SET status = 'approved', decided_by = ?, decided_at = NOW()`;
@@ -241,7 +219,7 @@ Idêntico a C1, exceto:
 
 ---
 
-### M3 — Tratar Report / Denúncia
+### M3 — Atuar sobre Report / Denúncia
 
 **Ator:** Moderador | **Pré-condição:** Sessão com papel `moderator`; report em estado `open`.
 

@@ -92,7 +92,7 @@ argus/
 
 ### `docs/`
 Guarda os artefactos exigidos nas componentes de modelação e relatório:
-- **`use_cases/`**: Especificação completa dos atores, casos de uso (`V1`–`V5`, `I1`–`I5`, `C1`–`C6`, `M1`–`M8`, `A1`–`A5`), comportamentos internos (`SYS-1`–`SYS-5`), fórmulas ($IC$ e $Q$) e regras de negócio (`RN-01`–`RN-20`), alinhados entre Markdown, PlantUML e Draw.io.
+- **`use_cases/`**: Especificação completa dos atores, casos de uso (`V1`–`V5`, `I1`–`I5`, `C1`–`C5`, `M1`–`M8`, `A1`–`A4`), comportamentos internos (`SYS-1`–`SYS-4`), fórmulas ($IC$ e $Q$) e regras de negócio (`RN-01`–`RN-20`), alinhados entre Markdown, PlantUML e Draw.io.
 - **`der/`**: Modelo Entidade-Relação e dicionário de dados.
 - **`diagrams/`**: Diagrama de Estados e Diagrama de Sequência da transação atómica (`RN-12`).
 - **`wireframes/`**: Wireframes e fluxos de navegação.
