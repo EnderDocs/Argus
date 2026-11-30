@@ -36,17 +36,14 @@ pnpm-debug.log*
 .env.*.local
 *.env
 
-# Armazenamento físico de datasets e comprovativos
-storage/datasets/*
-storage/proofs/*
-storage/evidence/*
+# Armazenamento físico de datasets, comprovativos e evidências
+storage/*
 !storage/.gitignore
-!storage/*/.gitkeep
 
 # Dados locais do container MySQL
 data/mysql/
 
-# IDE e Sistema Operativo
+# IDE, Sistema Operativo e Temporários (Draw.io / Office / Editores)
 .vscode/
 .idea/
 *.sublime-project
@@ -56,6 +53,10 @@ Thumbs.db
 Desktop.ini
 *.swp
 *.swo
+*.drawio.bkp
+.*.bkp
+~$*
+*.tmp
 
 # Ficheiros de logs
 *.log
