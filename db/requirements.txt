@@ -1,7 +1,144 @@
 usar mariaDB
 
-tabelas:
+notas:
+- SET so onde faz sentido ter varios valores simultaneos (role, flags)
+- ENUM para valor unico de lista fechada (visibility, status, categorias) -> nao criar tabelas de lookup
+- SET/ENUM nao sao expansiveis sem alterar o backend, por isso so para valores que nunca mudam
+- tags sao a excecao: quantidade variavel -> tabela propria
+- metricas da plataforma = VIEW sobre downloads/reviews/datasets (nao e tabela)
+- sem historico/auditoria global; timestamps + decided_by so em aprovacoes
+
+
+tabelas (11):
 users
-datasets(contem metadados dos datasets e pathing dos datasets)
-acessos_datasets_privados(user_id, dataset_id)
-plataforma(metricas gerais, reports, mensagens, pedidos)
+datasets
+dataset_sensors
+tags
+dataset_tags
+dataset_access
+downloads
+reviews
+reports
+certifications
+messages
+
+
+
+tabela users:
+    user_id (PK),
+    nome,
+    email (UNIQUE),
+    password_hash,
+    role SET('investigador','contribuidor','moderador','admin'),
+    flags SET('suspenso','banido','verificado','sinalizado'),
+    team/group (afiliacao),
+    created_at
+
+
+tabela datasets:
+    dataset_id (PK), 
+    owner_id (FK users), 
+    name,
+    description,
+    dataset_version (versao indicada pelo utilizador; informativa, sem versionamento na BD),
+    visibility ENUM('publico','privado'),
+    status ENUM('publicado','despublicado','rascunho'),
+    price DECIMAL(10,2) DEFAULT 0.00,
+    sample_rate DECIMAL(10,3),
+    device_model,
+    connection ENUM('wired','wireless'),
+    file_path (../data/user_id/dataset_id/file.csv),
+    created_at,
+    updated_at
+
+
+tabela dataset_sensors:  (1 dataset -> N sensores; resolve o multivalor do rascunho)
+    sensor_id (PK),
+    dataset_id (FK),
+    model,
+    position,
+    details
+
+
+tabela tags:
+    tag_id (PK),
+    name (UNIQUE)
+
+
+tabela dataset_tags:  (M:N)
+    dataset_id (FK),
+    tag_id (FK),
+    PK(dataset_id, tag_id)
+
+
+tabela dataset_access:  (pedido + concessao na mesma linha; o workflow e o status)
+    access_id (PK),
+    dataset_id (FK),
+    user_id (FK),
+    status ENUM('pendente','em_validacao','aprovado','rejeitado'),
+    justification, proof_path (comprovativo, so quando price > 0),
+    requested_at,
+    decided_by (FK users),
+    decided_at,
+    decision_note,
+    UNIQUE(dataset_id, user_id)  -> 1 pedido por par; re-pedido reutiliza a linha
+nota: 'pendente' decide-se pelo contribuidor (price = 0), 'em_validacao' pelo moderador (price > 0)
+
+
+tabela downloads:  (evento, nao contador -> permite metricas mensais)
+    download_id (PK),
+    dataset_id (FK),
+    user_id (FK),
+    downloaded_at,
+    INDEX (dataset_id, downloaded_at)
+
+
+tabela reviews:
+    review_id (PK),
+    dataset_id (FK),
+    user_id (FK),
+    rating TINYINT (-1 = mau, 0 = neutro, 1 = bom),
+    comment,
+    hidden BOOLEAN DEFAULT FALSE,
+    created_at,
+    UNIQUE(dataset_id, user_id)
+
+
+tabela reports:  (denuncias de datasets E sinalizacoes de users na mesma tabela)
+    report_id (PK),
+    reporter_id (FK users),
+    dataset_id (FK, NULL), target_user_id (FK users, NULL),
+    category ENUM('ficheiro_corrompido','metadados_incorretos','dados_falsos','privacidade','comportamento'),
+    description,
+    status ENUM('aberto','em_analise','resolvido','rejeitado'),
+    resolved_by (FK users),
+    resolved_at,
+    resolution_note,
+    CHECK (dataset_id IS NOT NULL OR target_user_id IS NOT NULL)
+
+
+tabela certifications:
+    cert_id (PK),
+    dataset_id (FK),
+    status ENUM('pendente','aprovado','rejeitado'),
+    robot_desc,
+    env_desc,
+    evidence_path,
+    requested_at,
+    decided_by (FK users),
+    decided_at,
+    decision_note
+
+tabela messages:  (I5/C5; thread pelo parent_id)
+    message_id (PK),
+    dataset_id (FK),
+    sender_id (FK users),
+    receiver_id (FK users),
+    parent_id (FK messages, NULL),
+    body, 
+    created_at, 
+    read_at
+
+
+pathing:
+data/{user_id}/{dataset_id}/{filename}.csv -> guardar o caminho relativo em datasets.file_path
