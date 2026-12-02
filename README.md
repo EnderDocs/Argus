@@ -19,24 +19,19 @@ O Argus adota uma **Arquitetura Baseada em Serviços (*Service Layer Architectur
 
 ```text
 argus/
-├── docs/                                # Documentação, modelação UML, DER e notas
+├── docs/                                # Documentação, modelação UML e notas
 │   ├── use_cases/                       # Casos de uso (.md, .puml, .drawio, .png)
 │   ├── der/                             # Modelo Entidade-Relação e dicionário de dados
-│   ├── diagrams/                        # Diagramas UML (Sequência RN-12, Estados)
+│   ├── diagrams/                        # Diagramas UML
 │   ├── wireframes/                      # Wireframes e fluxos de navegação
 │   └── notes/                           # Notas iniciais de brainstorming
 │
-├── db/                                  # Scripts SQL (MySQL 8)
-│   ├── schema.sql                       # DDL das 23 tabelas em 3FN e restrições
-│   ├── views.sql                        # As 3 vistas SQL (catálogo, moderação, métricas)
-│   ├── transactions.sql                 # Transação atómica com FOR UPDATE e ROLLBACK (RN-12)
-│   ├── queries.sql                      # As 8 pesquisas de negócio em SQL (Q1 a Q8)
-│   └── seed.sql                         # Carga inicial de demonstração (12 datasets, 8 users)
+├── db/                                  # Scripts SQL (mariaDB 10.11.11)
 │
-├── storage/                             # Armazenamento físico de ficheiros (ignorado pelo Git)
-│   ├── datasets/                        # Ficheiros CSV de sensores versionados
-│   ├── proofs/                          # Comprovativos de pagamento de acesso privado
-│   └── evidence/                        # Evidências para pedidos de certificação
+├── data/                             # Armazenamento físico de ficheiros
+│   ├── datasets/                        # Ficheiros CSV de sensores versionados (por user_id)
+│   ├── payments/                          # Comprovativos de pagamento de acesso privado (por user_id)
+│   └── evidence/                        # Evidências para pedidos de certificação (por user_id)
 │
 ├── podman/                              # Dockerfiles e compose alternativo para Podman
 │

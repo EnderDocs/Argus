@@ -40,11 +40,11 @@ tabela datasets:
     owner_id (FK users), 
     name,
     description,
-    dataset_version (versao indicada pelo utilizador; informativa, sem versionamento na BD),
+    dataset_version (versao indicada pelo utilizador; informativa, sem versionamento na BD) (texto até 100 caracteres),
     visibility ENUM('publico','privado'),
-    status ENUM('publicado','despublicado','rascunho'),
-    price DECIMAL(10,2) DEFAULT 0.00,
-    sample_rate DECIMAL(10,3),
+    status ENUM('publicado','escondido','rascunho'),
+    price DECIMAL(10,2) DEFAULT 0.00 (em euros €),
+    sample_rate DECIMAL(10,3) (em Hertz),
     device_model,
     connection ENUM('wired','wireless'),
     file_path (../data/user_id/dataset_id/file.csv),
@@ -76,16 +76,17 @@ tabela dataset_access:  (pedido + concessao na mesma linha; o workflow e o statu
     dataset_id (FK),
     user_id (FK),
     status ENUM('pendente','em_validacao','aprovado','rejeitado'),
-    justification, proof_path (comprovativo, so quando price > 0),
+    justification,
+    proof_path (comprovativo, so quando price > 0) (pathing para o /data/payments),
     requested_at,
     decided_by (FK users),
     decided_at,
     decision_note,
     UNIQUE(dataset_id, user_id)  -> 1 pedido por par; re-pedido reutiliza a linha
-nota: 'pendente' decide-se pelo contribuidor (price = 0), 'em_validacao' pelo moderador (price > 0)
+nota: 'pendente' decide-se pelo contribuidor (price = 0)?, 'em_validacao' pelo moderador (price > 0)
 
 
-tabela downloads:  (evento, nao contador -> permite metricas mensais)
+tabela downloads:  (permite metricas mensais)
     download_id (PK),
     dataset_id (FK),
     user_id (FK),
@@ -104,10 +105,11 @@ tabela reviews:
     UNIQUE(dataset_id, user_id)
 
 
-tabela reports:  (denuncias de datasets E sinalizacoes de users na mesma tabela)
+tabela reports:  (denuncias de datasets e sinalizaçoes de users na mesma tabela)
     report_id (PK),
     reporter_id (FK users),
-    dataset_id (FK, NULL), target_user_id (FK users, NULL),
+    dataset_id (FK, NULL),
+    target_user_id (FK users, NULL),
     category ENUM('ficheiro_corrompido','metadados_incorretos','dados_falsos','privacidade','comportamento'),
     description,
     status ENUM('aberto','em_analise','resolvido','rejeitado'),
@@ -123,7 +125,7 @@ tabela certifications:
     status ENUM('pendente','aprovado','rejeitado'),
     robot_desc,
     env_desc,
-    evidence_path,
+    evidence_path (pathing para /data/evidence/),
     requested_at,
     decided_by (FK users),
     decided_at,
@@ -137,8 +139,8 @@ tabela messages:  (I5/C5; thread pelo parent_id)
     parent_id (FK messages, NULL),
     body, 
     created_at, 
-    read_at
+    read_at (talvez não necessário)
 
 
 pathing:
-data/{user_id}/{dataset_id}/{filename}.csv -> guardar o caminho relativo em datasets.file_path
+data/datasets/{user_id}/{dataset_id}/{filename}.csv -> guardar o caminho relativo em datasets.file_path
