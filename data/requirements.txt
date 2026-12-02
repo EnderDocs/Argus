@@ -1,1 +1,2 @@
+folders datasets, payments, evidence
 pathing por user_id (diretamente da DB) que contém os datasets de cada user (notas os user podem usar nome repetidos desta forma)
