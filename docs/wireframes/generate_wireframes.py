@@ -9,6 +9,9 @@ Os ficheiros 01-05 (catalogo, ficha de dataset, login, signup, perfil) foram
 produzidos antes deste script e nao sao regenerados aqui; 06-21 sao gerados
 por este ficheiro.
 
+Convencao de nomes: NN_<role>_<pagina>.svg/.png, com <role> em
+{admin, contribuidor, investigador, moderador, visitante, generico}.
+
 Convencao de preco: datasets gratuitos nao mostram a etiqueta "Gratis" — apenas
 o botao/icone de download. O preco so aparece quando price > 0.
 """
@@ -1503,7 +1506,7 @@ def p17():
         toggle(s, 1354, y, on, 34, 18)
         y += 44
 
-    footer(s, "17", "Notificações", "contribuidor")
+    footer(s, "17", "Notificações", "todos os roles")
     return s
 
 
@@ -1822,14 +1825,24 @@ def p21():
     return s
 
 
-PAGES = [("06_dashboard_contribuidor", p06), ("07_submeter_dataset", p07),
-         ("08_mensagens", p08), ("09_pedidos_acesso", p09),
-         ("10_admin_dashboard", p10), ("11_utilizadores_permissoes", p11),
-         ("12_moderacao_reports", p12), ("13_certificacoes", p13),
-         ("14_rankings", p14), ("15_validacao_pagamentos", p15),
-         ("16_biblioteca", p16), ("17_notificacoes", p17),
-         ("18_gestao_tags", p18), ("19_perfil_publico", p19),
-         ("20_estados_vazios", p20), ("21_definicoes_conta", p21)]
+# Nome do ficheiro = NN_<role>_<pagina>, onde <role> e o perfil a que a pagina
+# se destina: admin, contribuidor, investigador, moderador, visitante ou generico.
+PAGES = [("06_contribuidor_dashboard_contribuidor", p06),
+         ("07_contribuidor_submeter_dataset", p07),
+         ("08_contribuidor_mensagens", p08),
+         ("09_contribuidor_pedidos_acesso", p09),
+         ("10_admin_dashboard", p10),
+         ("11_admin_utilizadores_permissoes", p11),
+         ("12_moderador_moderacao_reports", p12),
+         ("13_moderador_certificacoes", p13),
+         ("14_generico_rankings", p14),
+         ("15_moderador_validacao_pagamentos", p15),
+         ("16_investigador_biblioteca", p16),
+         ("17_generico_notificacoes", p17),
+         ("18_admin_gestao_tags", p18),
+         ("19_generico_perfil_publico", p19),
+         ("20_generico_estados_vazios", p20),
+         ("21_investigador_definicoes_conta", p21)]
 
 
 def main():

@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
 <title>02 Ficha do dataset</title>
+<defs>
+<linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#ef4444"/>
+<stop offset="50%" stop-color="#94a3b8"/>
+<stop offset="100%" stop-color="#22c55e"/>
+</linearGradient>
+</defs>
 <rect width="1440" height="900" fill="#0a0f1d"/>
 <rect x="0" y="0" width="1440" height="60" rx="0" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <line x1="0" y1="60" x2="1440" y2="60" stroke="#1e293b" stroke-width="1" opacity="1"/>
@@ -135,12 +142,19 @@
 <text x="978" y="430" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e2e8f0" font-weight="650" text-anchor="start" opacity="1">Métricas</text>
 <text x="978.0" y="448" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">Downloads</text>
 <text x="978.0" y="472" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#3b82f6" font-weight="700" text-anchor="start" opacity="1">1 284</text>
-<text x="1189.0" y="448" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">Reviews</text>
-<text x="1189.0" y="472" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#fb923c" font-weight="700" text-anchor="start" opacity="1">12</text>
-<text x="978.0" y="510" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">Média</text>
-<text x="978.0" y="534" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#10b981" font-weight="700" text-anchor="start" opacity="1">0.75 / 1</text>
-<text x="1189.0" y="510" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">Certificação</text>
-<text x="1189.0" y="534" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#10b981" font-weight="700" text-anchor="start" opacity="1">Aprovada</text>
+<text x="1113.0" y="448" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">Reviews</text>
+<text x="1113.0" y="472" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#fb923c" font-weight="700" text-anchor="start" opacity="1">12</text>
+<text x="1248.0" y="448" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">Certificação</text>
+<text x="1248.0" y="472" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#10b981" font-weight="700" text-anchor="start" opacity="1">Aprovada</text>
+<line x1="978" y1="486" x2="1382" y2="486" stroke="#1e293b" stroke-width="1" opacity="0.8"/>
+<text x="978" y="506" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.5">AVALIAÇÃO MÉDIA</text>
+<text x="978" y="524" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#f87171" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.6">MAU</text>
+<text x="1382" y="524" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#22c55e" font-weight="700" text-anchor="end" opacity="1" letter-spacing="0.6">BOM</text>
+<rect x="978" y="530" width="404" height="10" rx="5" fill="url(#gaugeGrad)" opacity="0.9"/>
+<path d="M1281.0 517 L1275.5 528 L1286.5 528 Z" fill="#e2e8f0" opacity="1"/>
+<circle cx="1281.0" cy="535" r="7.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.5" opacity="1"/>
+<text x="1180" y="566" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#e2e8f0" font-weight="700" text-anchor="middle" opacity="1">0.75 / 1</text>
+<text x="1180" y="582" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">12 reviews · 9 boas · 2 neutras · 1 má</text>
 <rect x="960" y="608" width="440" height="150" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <text x="978" y="636" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e2e8f0" font-weight="650" text-anchor="start" opacity="1">Contribuidor</text>
 <circle cx="1000" cy="668" r="22" fill="#2563eb" stroke="none" stroke-width="1" opacity="0.9"/>
