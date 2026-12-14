@@ -120,11 +120,12 @@
 <text x="525.0" y="665.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Desativar 2FA</text>
 <rect x="264" y="726" width="760" height="134" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <text x="284" y="756" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Zona de perigo</text>
-<text x="288" y="776" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Apagar a conta remove permanentemente datasets, reviews e mensagens.</text>
-<text x="288" y="794" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Os downloads já efetuados mantêm-se anónimos nas métricas.</text>
-<rect x="288" y="812" width="170" height="34" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
-<rect x="288" y="812" width="170" height="34" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
-<text x="373.0" y="832.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Apagar conta</text>
+<text x="288" y="776" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Apagar a conta remove permanentemente reviews e mensagens.</text>
+<text x="288" y="794" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Os datasets publicados não são apagados (RN-19). Para os remover,</text>
+<text x="288" y="812" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#fb923c" font-weight="400" text-anchor="start" opacity="1">contacta test@datasets.com diretamente.</text>
+<rect x="288" y="826" width="170" height="30" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
+<rect x="288" y="826" width="170" height="30" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
+<text x="373.0" y="844.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Apagar conta</text>
 <rect x="1044" y="186" width="364" height="300" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <text x="1064" y="216" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Sessões ativas</text>
 <text x="1064" y="234" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">3 dispositivos</text>

@@ -86,7 +86,7 @@
 <line x1="35.25269119345812" y1="416.74730880654187" x2="36.66690475583121" y2="415.33309524416876" stroke="#64748b" stroke-width="1.4" opacity="1"/>
 <text x="48" y="425" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Definições</text>
 <text x="264" y="104" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Pedidos de acesso</text>
-<text x="264" y="126" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Aprova ou rejeita pedidos aos teus datasets gratuitos</text>
+<text x="264" y="126" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Aprova ou rejeita pedidos aos teus datasets privados gratuitos</text>
 <text x="264" y="152" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Pendentes 3</text>
 <rect x="264" y="162" width="82.5" height="2" rx="1" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
 <text x="374.5" y="152" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Aprovados 12</text>
@@ -118,7 +118,7 @@
 <text x="322" y="314" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">João Pinto</text>
 <text x="322" y="330" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">joao.pinto@isep.ipp.pt</text>
 <text x="500" y="314" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Corredor ISEP — LiDAR 2026</text>
-<text x="500" y="330" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
+<text x="500" y="330" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
 <text x="700" y="314" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Uso em tese de mestrado sobre SLAM em corredores.</text>
 <text x="1010" y="318" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 2 h</text>
 <rect x="1110" y="308" width="61.6" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
@@ -137,7 +137,7 @@
 <text x="322" y="374" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Rita Silva</text>
 <text x="322" y="390" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">rita.silva@fe.up.pt</text>
 <text x="500" y="374" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Armazém — Navegação ROS2</text>
-<text x="500" y="390" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
+<text x="500" y="390" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
 <text x="700" y="374" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Comparação de algoritmos de navegação em armazém.</text>
 <text x="1010" y="378" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 5 h</text>
 <rect x="1110" y="368" width="61.6" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
@@ -155,9 +155,9 @@
 <text x="298" y="443.4" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.75" fill="#ffffff" font-weight="700" text-anchor="middle" opacity="1">TM</text>
 <text x="322" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Tomás Melo</text>
 <text x="322" y="450" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">t.melo@ist.utl.pt</text>
-<text x="500" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Braço UR5 — Pick &amp; Place</text>
-<text x="500" y="450" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
-<text x="700" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Projeto de manipulação colaborativa — preciso do…</text>
+<text x="500" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Drone — Voo indoor</text>
+<text x="500" y="450" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
+<text x="700" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Voo indoor para validação de controlador de atit…</text>
 <text x="1010" y="438" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">ontem</text>
 <rect x="1110" y="428" width="61.6" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
 <rect x="1110" y="428" width="61.6" height="20" rx="10.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
@@ -175,7 +175,7 @@
 <text x="322" y="494" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Ana Costa</text>
 <text x="322" y="510" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">ana.costa@isep.ipp.pt</text>
 <text x="500" y="494" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Corredor ISEP — LiDAR 2026</text>
-<text x="500" y="510" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
+<text x="500" y="510" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
 <text x="700" y="494" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Aulas de Robótica Móvel (unidade curricular).</text>
 <text x="1010" y="498" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 3 d</text>
 <rect x="1110" y="488" width="61.6" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
@@ -190,7 +190,7 @@
 <text x="322" y="554" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Luís Matos</text>
 <text x="322" y="570" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">luis.matos@uminho.pt</text>
 <text x="500" y="554" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Armazém — Navegação ROS2</text>
-<text x="500" y="570" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
+<text x="500" y="570" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
 <text x="700" y="554" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Benchmark de planeamento de trajetórias.</text>
 <text x="1010" y="558" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 6 d</text>
 <rect x="1110" y="548" width="61.6" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
@@ -204,9 +204,9 @@
 <text x="298" y="623.4" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.75" fill="#ffffff" font-weight="700" text-anchor="middle" opacity="1">PS</text>
 <text x="322" y="614" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Pedro Sousa</text>
 <text x="322" y="630" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">pedro.sousa@isep.ipp.pt</text>
-<text x="500" y="614" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Braço UR5 — Pick &amp; Place</text>
-<text x="500" y="630" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
-<text x="700" y="614" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Validação de algoritmos de grasping.</text>
+<text x="500" y="614" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Drone — Voo indoor</text>
+<text x="500" y="630" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
+<text x="700" y="614" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Validação de algoritmos de controlo de voo.</text>
 <text x="1010" y="618" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 8 d</text>
 <rect x="1110" y="608" width="61.6" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
 <rect x="1110" y="608" width="61.6" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
@@ -220,7 +220,7 @@
 <text x="322" y="674" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Carla Santos</text>
 <text x="322" y="690" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">carla.santos@ipp.pt</text>
 <text x="500" y="674" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#3b82f6" font-weight="500" text-anchor="start" opacity="1">Corredor ISEP — LiDAR 2026</text>
-<text x="500" y="690" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">gratuito · público</text>
+<text x="500" y="690" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">privado · gratuito</text>
 <text x="700" y="674" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Estudo comparativo de sensores LiDAR.</text>
 <text x="1010" y="678" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 12 d</text>
 <rect x="1110" y="668" width="67.3" height="20" rx="10.0" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
@@ -240,8 +240,8 @@
 <path d="M292 839 L299 852 L285 852 Z" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <line x1="292" y1="844" x2="292" y2="848" stroke="#fb923c" stroke-width="1.4" opacity="1"/>
 <circle cx="292" cy="850" r="0.8" fill="#fb923c" stroke="none" stroke-width="1" opacity="1"/>
-<text x="310" y="846" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Pedidos a datasets pagos não aparecem aqui —</text>
-<text x="310" y="862" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">são validados pelo moderador após comprovativo de pagamento.</text>
+<text x="310" y="846" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Datasets públicos não geram pedidos de acesso — o download é direto.</text>
+<text x="310" y="862" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Pedidos a datasets pagos são validados pelo moderador após comprovativo.</text>
 <text x="1388" y="854" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3b82f6" font-weight="600" text-anchor="end" opacity="1">Saber mais</text>
 <text x="720" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">09 · Pedidos de acesso — contribuidor</text>
 </svg>

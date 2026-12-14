@@ -174,7 +174,7 @@
 <path d="M871 406 L871 414 L864 417" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="904" y="398" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Corredor ISEP — LiDAR 2026</text>
 <text x="904" y="416" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Miguel Costa · v1.2 · público · certificado</text>
-<text x="904" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#fb923c" font-weight="400" text-anchor="start" opacity="1">842 downloads · 4,8/5 · 3 reports anteriores</text>
+<text x="904" y="434" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#fb923c" font-weight="400" text-anchor="start" opacity="1">842 downloads · BOM 0,67 · 3 reports anteriores</text>
 <text x="1376" y="398" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#3b82f6" font-weight="600" text-anchor="end" opacity="1">Ver ficha</text>
 <text x="824" y="478" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1">HISTÓRICO DO ALVO</text>
 <rect x="824" y="490" width="564" height="34" rx="6" fill="#0b1220" stroke="#1e293b" stroke-width="1" opacity="1"/>
@@ -195,19 +195,19 @@
 <rect x="824" y="614" width="564" height="62" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
 <text x="838" y="636" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Nota de resolução (visível ao autor do report)…</text>
 <rect x="824" y="690" width="14" height="14" rx="3" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
-<text x="848" y="701" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Sinalizar utilizador (adiciona flag &#x27;sinalizado&#x27;)</text>
+<text x="848" y="701" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Sinalizar utilizador para suspensão (flag &#x27;sinalizado&#x27;)</text>
 <rect x="824" y="714" width="14" height="14" rx="3" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
 <text x="848" y="725" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Esconder dataset até correção</text>
-<rect x="824" y="748" width="130" height="36" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
-<text x="889.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="500" text-anchor="middle" opacity="1">Em análise</text>
-<rect x="964" y="748" width="120" height="36" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
-<rect x="964" y="748" width="120" height="36" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
-<text x="1024.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Rejeitar</text>
-<rect x="1094" y="748" width="140" height="36" rx="8" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
-<rect x="1094" y="748" width="140" height="36" rx="8" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
-<text x="1164.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">Resolver</text>
-<rect x="1244" y="748" width="144" height="36" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
-<rect x="1244" y="748" width="144" height="36" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
-<text x="1316.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Suspender user</text>
+<rect x="824" y="748" width="120" height="36" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="884.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="500" text-anchor="middle" opacity="1">Em análise</text>
+<rect x="954" y="748" width="110" height="36" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
+<rect x="954" y="748" width="110" height="36" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
+<text x="1009.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Rejeitar</text>
+<rect x="1074" y="748" width="160" height="36" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="1154.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="500" text-anchor="middle" opacity="1">Pedir correções</text>
+<rect x="1244" y="748" width="144" height="36" rx="8" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="1244" y="748" width="144" height="36" rx="8" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="1316.0" y="769.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">Resolver</text>
+<text x="824" y="806" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Suspender utilizadores é competência do admin (A3). O moderador apenas sinaliza.</text>
 <text x="720" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">12 · Moderação de reports — moderador</text>
 </svg>

@@ -5,9 +5,9 @@ Uso:
     python3 generate_wireframes.py            # escreve apenas os .svg
     python3 generate_wireframes.py --png      # escreve .svg + .png (requer cairosvg)
 
-Os ficheiros 01-05 (catalogo, ficha de dataset, login, signup, perfil) foram
-produzidos antes deste script e nao sao regenerados aqui; 06-21 sao gerados
-por este ficheiro.
+Os ficheiros 01, 02 e 05 (catalogo, ficha de dataset, perfil) foram produzidos
+antes deste script e nao sao regenerados aqui. O 03 (entrar / criar conta,
+pagina unica) e os 06-21 sao gerados por este ficheiro.
 
 Convencao de nomes: NN_<role>_<pagina>.svg/.png, com <role> em
 {admin, contribuidor, investigador, moderador, visitante, generico}.
@@ -406,9 +406,162 @@ def tabs(s, x, y, items, active_idx=0):
     s.line(x, y + 12, 1408, y + 12, BORDER, 1, 0.8)
 
 
-def star_rating(s, x, y, value, size=11):
-    icon(s, "star", x, y - 11, ORANGE2, 14)
-    s.text(x + 18, y, value, size=size, fill=TEXT, weight=600)
+def rating_label(v):
+    if v <= -0.34:
+        return "MAU", RED
+    if v < 0.34:
+        return "NEUTRA", MUTED
+    return "BOM", GREEN
+
+
+def fmt_rating(v):
+    return f"{v:.2f}".replace(".", ",")
+
+
+def rating(s, x, y, value, size=10, h=20):
+    """Avaliação qualitativa + quantitativa na escala -1 (mau) a +1 (bom)."""
+    lab, col = rating_label(value)
+    return pill(s, x, y, f"{lab} · {fmt_rating(value)}", col, h, size)
+
+
+def _lerp(c1, c2, t):
+    a = tuple(int(c1[i:i + 2], 16) for i in (1, 3, 5))
+    b = tuple(int(c2[i:i + 2], 16) for i in (1, 3, 5))
+    return "#%02x%02x%02x" % tuple(round(a[k] + (b[k] - a[k]) * t) for k in range(3))
+
+
+def rating_gauge(s, x, y, w, value, h=10):
+    """Gauge MAU -> NEUTRA -> BOM com marcador na posição do valor (-1..+1)."""
+    n = 80
+    for i in range(n):
+        t = i / (n - 1)
+        col = _lerp(RED, ORANGE2, t * 2) if t < 0.5 else _lerp(ORANGE2, GREEN, (t - 0.5) * 2)
+        s.rect(x + w * i / n, y, w / n + 0.6, h, fill=col, op=0.85)
+    mx = x + w * (value + 1) / 2
+    s.path(f"M{mx} {y - 8} L{mx - 5.5} {y - 1} L{mx + 5.5} {y - 1} Z", fill=TEXT)
+    s.circle(mx, y + h / 2, 7.5, fill=PANEL, stroke=TEXT, sw=2.5)
+
+
+# --------------------------------------------------------------------------
+# 03 - Entrar / Criar conta (pagina unica: esquerda = criar conta, direita = entrar)
+# --------------------------------------------------------------------------
+def logo(s, x, y, size=40):
+    s.rect(x, y, size, size, fill=BLUE, rx=size * 0.275)
+    cx, cy = x + size / 2, y + size / 2
+    r = size * 0.096
+    s.circle(cx, cy, r, fill="#ffffff")
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        s.line(cx + dx * r * 1.6, cy + dy * r * 1.6,
+               cx + dx * r * 2.6, cy + dy * r * 2.6, stroke="#ffffff", sw=1.5)
+    s.text(x + size + 12, y + size * 0.7, "Argus", size=22, weight=700)
+
+
+def gh_mark(s, x, y, color=TEXT, sz=16):
+    cx, cy = x + sz / 2, y + sz / 2
+    r = sz * 0.40
+    s.circle(cx, cy + sz * 0.05, r, fill=color)
+    s.path(f"M{cx - r * 0.88:.2f} {cy - r * 0.45:.2f} L{cx - r * 0.98:.2f} {cy - r * 1.30:.2f} "
+           f"L{cx - r * 0.20:.2f} {cy - r * 0.92:.2f} Z", fill=color)
+    s.path(f"M{cx + r * 0.88:.2f} {cy - r * 0.45:.2f} L{cx + r * 0.98:.2f} {cy - r * 1.30:.2f} "
+           f"L{cx + r * 0.20:.2f} {cy - r * 0.92:.2f} Z", fill=color)
+
+
+def google_mark(s, x, y, sz=16):
+    cx, cy = x + sz / 2, y + sz / 2
+    r = sz * 0.38
+    sw = sz * 0.17
+
+    def arc(a1, a2, col):
+        p1 = (cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1)))
+        p2 = (cx + r * math.cos(math.radians(a2)), cy + r * math.sin(math.radians(a2)))
+        s.path(f"M{p1[0]:.2f} {p1[1]:.2f} A{r:.2f} {r:.2f} 0 0 1 {p2[0]:.2f} {p2[1]:.2f}",
+               stroke=col, sw=sw)
+
+    arc(180, 270, "#ea4335")
+    arc(270, 352, "#4285f4")
+    arc(18, 90, "#34a853")
+    arc(90, 180, "#fbbc05")
+    s.line(cx, cy, cx + r + sw * 0.4, cy, stroke="#4285f4", sw=sw)
+
+
+def social_btn(s, x, y, w, h, label, kind):
+    s.rect(x, y, w, h, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8)
+    total = 16 + 10 + tw(label, 12, 500)
+    gx = x + (w - total) / 2
+    if kind == "github":
+        gh_mark(s, gx, y + h / 2 - 8, TEXT, 16)
+    else:
+        google_mark(s, gx, y + h / 2 - 8, 16)
+    s.text(gx + 26, y + h / 2 + 4.2, label, size=12, fill=TEXT, weight=500)
+
+
+def or_divider(s, x, y, w, label="ou com e-mail"):
+    gap = tw(label, 11, 400) + 26
+    mid = x + w / 2
+    s.line(x, y, mid - gap / 2, y, BORDER)
+    s.line(mid + gap / 2, y, x + w, y, BORDER)
+    s.text(mid, y + 4, label, size=11, fill=DIM, anchor="middle")
+
+
+def p03():
+    s = S("03 Entrar / Criar conta")
+    s.rect(0, 0, 1440, 900, fill=BG)
+    s.rect(0, 0, 720, 900, fill=PANEL)
+    s.line(720, 0, 720, 900, BORDER)
+
+    # ---------------- esquerda: criar conta ----------------
+    logo(s, 60, 44)
+    s.text(60, 150, "Criar conta", size=26, weight=700)
+    s.text(60, 174, "Leva menos de um minuto.", size=12.5, fill=MUTED)
+    social_btn(s, 60, 200, 288, 42, "Continuar com GitHub", "github")
+    social_btn(s, 372, 200, 288, 42, "Continuar com Google", "google")
+    or_divider(s, 60, 272, 600)
+
+    inputbox(s, 60, 310, 600, 40, label="NOME COMPLETO", value="Ana Silva")
+    inputbox(s, 60, 378, 600, 40, label="E-MAIL", value="ana.silva@isep.pt")
+    inputbox(s, 60, 446, 600, 40, label="AFILIAÇÃO / EQUIPA", value="ISEP/LSA")
+    inputbox(s, 60, 514, 600, 40, label="PASSWORD", value="••••••••••••")
+    for i in range(4):
+        s.rect(60 + i * 153, 562, 141, 4, fill=GREEN if i < 3 else BORDER, rx=2)
+    s.text(60, 578, "Forte · 12 caracteres", size=10, fill=GREEN)
+    inputbox(s, 60, 610, 600, 40, label="CONFIRMAR PASSWORD", value="••••••••••••")
+
+    checkbox(s, 60, 668, True)
+    s.text(82, 680, "Aceito os Termos e a Política de Privacidade", size=12, fill=MUTED)
+    checkbox(s, 60, 694, False)
+    s.text(82, 706, "Quero receber novidades (opcional)", size=12, fill=MUTED)
+    btn(s, 60, 724, 600, 46, "Criar conta", "primary", 13.5)
+    s.text(360, 800, "Já tens conta?", size=12, fill=MUTED, anchor="middle")
+    s.text(360 + tw("Já tens conta? ", 12, 400) + 4, 800, "Entrar", size=12,
+           fill=ORANGE, weight=700)
+
+    # ---------------- direita: entrar ----------------
+    logo(s, 780, 44)
+    s.text(780, 150, "Entrar", size=26, weight=700)
+    s.text(780, 174, "Bem-vindo de volta. Introduz os teus dados.", size=12.5, fill=MUTED)
+    social_btn(s, 780, 200, 288, 42, "Continuar com GitHub", "github")
+    social_btn(s, 1092, 200, 288, 42, "Continuar com Google", "google")
+    or_divider(s, 780, 272, 600)
+
+    inputbox(s, 780, 310, 600, 40, label="E-MAIL", value="ana.silva@isep.pt")
+    inputbox(s, 780, 378, 600, 40, label="PASSWORD", value="••••••••••••")
+    checkbox(s, 780, 438, True)
+    s.text(802, 450, "Manter sessão iniciada", size=12, fill=MUTED)
+    s.text(1380, 450, "Esqueceste-te da password?", size=11.5, fill=BLUE2, anchor="end")
+    btn(s, 780, 474, 600, 46, "Entrar", "primary", 13.5)
+
+    s.rect(780, 580, 600, 120, fill=PANEL, stroke=BORDER, rx=12)
+    s.text(800, 610, "O TEU PAPEL INICIAL", size=10, fill=DIM, weight=700, ls=1)
+    s.rect(800, 624, 30, 30, fill=BLUE, rx=8, op=0.16)
+    icon(s, "users", 807, 631, BLUE2, 16)
+    s.text(842, 636, "Investigador", size=13, fill=TEXT, weight=650)
+    s.text(842, 654, "Podes pesquisar, descarregar e avaliar datasets.", size=11, fill=MUTED)
+    s.text(842, 672, "Pede ao admin para te tornar Contribuidor.", size=11, fill=DIM)
+
+    s.text(1080, 840, "Ao entrar aceitas os Termos e a Política de Privacidade.",
+           size=10, fill=DIM, anchor="middle")
+    footer(s, "03", "Entrar / Criar conta", "Visitante")
+    return s
 
 
 # --------------------------------------------------------------------------
@@ -432,7 +585,7 @@ def p06():
     cards = [("Datasets publicados", "4", "+1 este mês", TEXT, GREEN),
              ("Downloads totais", "1 284", "+18,2%", TEXT, GREEN),
              ("Pedidos pendentes", "3", "2 novos", ORANGE2, ORANGE2),
-             ("Avaliação média", "4,6", "9 reviews", TEXT, GREEN)]
+             ("Avaliação média", "0,34", "9 reviews", TEXT, GREEN)]
     for i, (lab, val, d, c, dc) in enumerate(cards):
         statcard(s, 264 + i * 290, 152, 274, 78, lab, val, d, c, dc)
 
@@ -443,11 +596,11 @@ def p06():
     s.text(1276, 276, "Anterior", size=10, fill=DIM)
     area_chart(s, 288, 316, 692, 158, [12, 18, 15, 24, 22, 30, 28, 36, 33, 44, 41, 52, 48, 58])
 
-    card(s, 1020, 250, 388, 260, "Pedidos de acesso pendentes", "Decide os pedidos gratuitos")
+    card(s, 1020, 250, 388, 260, "Pedidos de acesso pendentes", "Decide os pedidos a datasets privados gratuitos")
     s.text(1388, 276, "Ver todos", size=10.5, fill=BLUE2, weight=600, anchor="end")
-    reqs = [("JP", "João Pinto", "Corredor ISEP — LiDAR", "há 2 h"),
+    reqs = [("JP", "João Pinto", "Corredor ISEP — LiDAR 2026", "há 2 h"),
             ("RS", "Rita Silva", "Armazém — Navegação ROS2", "há 5 h"),
-            ("TM", "Tomás Melo", "Braço UR5 — Pick & Place", "ontem")]
+            ("TM", "Tomás Melo", "Drone — Voo indoor", "ontem")]
     y = 312
     for ini, name, ds, when in reqs:
         s.rect(1036, y, 356, 58, fill=INPUT_BG, stroke=BORDER, rx=8)
@@ -459,7 +612,7 @@ def p06():
         btn(s, 1346, y + 30, 46, 20, "OK", "success", 9)
         y += 66
 
-    card(s, 264, 520, 1144, 330, "Os meus datasets", "4 datasets · 1 rascunho")
+    card(s, 264, 520, 1144, 330, "Os meus datasets", "4 datasets · todos publicados")
     s.rect(1180, 538, 130, 28, fill=INPUT_BG, stroke=INPUT_BORDER, rx=6)
     icon(s, "search", 1188, 544, DIM, 14)
     s.text(1208, 556, "Filtrar…", size=10.5, fill=DIM)
@@ -472,22 +625,19 @@ def p06():
                anchor="end" if lab == "AÇÕES" else "start")
     hline(s, 606)
 
-    rows = [("Corredor ISEP — LiDAR 2026", "público", "publicado", "842", "4,8", "há 2 dias"),
-            ("Armazém — Navegação ROS2", "público", "publicado", "318", "4,5", "há 6 dias"),
-            ("Braço UR5 — Pick & Place", "privado", "publicado", "96", "4,2", "há 2 sem."),
-            ("Drone — Voo indoor", "privado", "rascunho", "—", "—", "há 3 sem.")]
+    rows = [("Corredor ISEP — LiDAR 2026", "público", "publicado", "842", 0.67, "há 2 dias", "v1.2 · 12 sensores"),
+            ("Armazém — Navegação ROS2", "público", "publicado", "318", 0.50, "há 6 dias", "v1.0 · 8 sensores"),
+            ("Braço UR5 — Pick & Place", "privado", "publicado", "96", 0.20, "há 2 sem.", "v2.1 · 6 sensores · 45,00 €"),
+            ("Drone — Voo indoor", "privado", "publicado", "28", 0.00, "há 3 sem.", "v1.0 · 5 sensores")]
     y = 620
-    for name, vis, st, dl, rt, up in rows:
+    for name, vis, st, dl, rt, up, meta in rows:
         icon(s, "box", 284, y + 6, BLUE2, 16)
         s.text(308, y + 18, clip(name, 280, 12), size=12, fill=TEXT, weight=600)
-        s.text(308, y + 34, "v1.2 · 12 sensores", size=9.5, fill=DIM)
+        s.text(308, y + 34, meta, size=9.5, fill=DIM)
         pill(s, 620, y + 8, vis, BLUE2 if vis == "público" else MUTED, 20, 9.5)
         pill(s, 740, y + 8, st, GREEN if st == "publicado" else ORANGE2, 20, 9.5)
         s.text(860, y + 22, dl, size=11.5, fill=TEXT)
-        if rt != "—":
-            star_rating(s, 980, y + 22, rt)
-        else:
-            s.text(980, y + 22, "—", size=11.5, fill=DIM)
+        rating(s, 980, y + 12, rt)
         s.text(1090, y + 22, up, size=10.5, fill=MUTED)
         icon(s, "eye", 1290, y + 12, MUTED, 16)
         icon(s, "gear", 1326, y + 12, MUTED, 16)
@@ -544,7 +694,10 @@ def p07():
     s.rect(292, 416, 106, 32, fill=BLUE, rx=6, op=0.9)
     s.text(345, 436, "Público", size=11, fill="#ffffff", weight=600, anchor="middle")
     s.text(452, 436, "Privado", size=11, fill=MUTED, weight=500, anchor="middle")
-    inputbox(s, 528, 412, 200, 40, label="Preço (€)", value="0,00")
+    s.rect(528, 412, 200, 40, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8, op=0.45)
+    s.text(528, 404, "Preço (€)", size=10.5, fill=DIM, weight=600, ls=0.4, op=0.5)
+    s.text(540, 436, "0,00", size=12, fill=DIM, op=0.6)
+    s.text(540, 466, "Só para datasets privados", size=9, fill=DIM, op=0.8)
     inputbox(s, 748, 412, 240, 40, label="Sample rate (Hz)", value="10,000")
 
     hline(s, 288, 472, 1000)
@@ -609,8 +762,9 @@ def p07():
     card(s, 1044, 620, 364, 140, "Visibilidade do dataset", None)
     s.text(1064, 668, "Público — visível no catálogo e nos rankings.", size=10.5, fill=MUTED)
     s.text(1064, 686, "Privado — apenas por pedido de acesso.", size=10.5, fill=MUTED)
-    toggle(s, 1064, 704, True)
-    s.text(1108, 717, "Aceitar pedidos de acesso", size=10.5, fill=TEXT)
+    toggle(s, 1064, 704, False)
+    s.text(1108, 717, "Aceitar pedidos de acesso", size=10.5, fill=DIM, op=0.6)
+    s.text(1108, 733, "Só se aplica a datasets privados", size=9, fill=DIM, op=0.8)
 
     btn(s, 1044, 780, 170, 40, "Guardar rascunho", "ghost")
     btn(s, 1224, 780, 184, 40, "Publicar dataset", "primary")
@@ -633,17 +787,17 @@ def p08():
         ("GESTÃO", [("Estatísticas", "chart", None), ("Definições", "gear", None)]),
     ], "Mensagens")
 
-    page_title(s, "Mensagens", "Conversas com investigadores sobre os teus datasets")
+    page_title(s, "Mensagens", "Conversas diretas entre utilizadores · o dataset é apenas contexto")
 
     card(s, 264, 140, 300, 700)
     s.rect(280, 156, 268, 32, fill=INPUT_BG, stroke=INPUT_BORDER, rx=6)
     icon(s, "search", 288, 164, DIM, 14)
     s.text(308, 176, "Pesquisar conversas…", size=10.5, fill=DIM)
-    convs = [("JP", "João Pinto", "Corredor ISEP — LiDAR", "Consegues enviar a versão 1.2?", "2 h", 2, True),
+    convs = [("JP", "João Pinto", "Corredor ISEP — LiDAR 2026", "Consegues enviar a versão 1.2?", "2 h", 2, True),
              ("RS", "Rita Silva", "Armazém — Navegação ROS2", "Obrigado, já recebi o acesso.", "5 h", 0, False),
              ("TM", "Tomás Melo", "Braço UR5 — Pick & Place", "O CSV tem 3 colunas em falta…", "ontem", 1, False),
              ("AC", "Ana Costa", "Drone — Voo indoor", "Qual é a sample rate real?", "2 d", 0, False),
-             ("LM", "Luís Matos", "Corredor ISEP — LiDAR", "Podemos usar em aula?", "4 d", 0, False)]
+             ("LM", "Luís Matos", "Corredor ISEP — LiDAR 2026", "Podemos usar em aula?", "4 d", 0, False)]
     y = 200
     for ini, name, ds, snip, when, unread, active in convs:
         if active:
@@ -663,7 +817,8 @@ def p08():
     avatar(s, 624, 172, 16, "JP", BLUE)
     s.text(650, 168, "João Pinto", size=13, fill=TEXT, weight=600)
     s.text(650, 186, "Investigador · ISEP", size=10, fill=DIM)
-    pill(s, 940, 160, "Corredor ISEP — LiDAR", BLUE2, 22, 9.5)
+    s.rect(940, 158, 132, 26, fill=INPUT_BG, stroke=INPUT_BORDER, rx=13)
+    s.text(1006, 175, "Contexto: dataset", size=9.5, fill=MUTED, anchor="middle")
     icon(s, "dots", 1084, 164, MUTED, 16)
     hline(s, 200, 600, 1120)
 
@@ -699,7 +854,7 @@ def p08():
     s.text(1164, 300, "Corredor ISEP — LiDAR 2026", size=11.5, fill=TEXT, weight=600)
     s.text(1164, 318, "Miguel Costa · v1.2", size=10, fill=DIM)
     s.text(1164, 344, "Público · Certificado", size=10, fill=GREEN)
-    s.text(1164, 372, "842 downloads · 4,8/5", size=10, fill=MUTED)
+    s.text(1164, 372, "842 downloads · BOM 0,67", size=10, fill=MUTED)
     hline(s, 1156, 392, 1392)
     s.text(1156, 416, "TAGS", size=9.5, fill=DIM, weight=700, ls=1)
     x, y = 1156, 428
@@ -707,15 +862,19 @@ def p08():
         w = pill(s, x, y, t, BLUE2, 20, 9)
         x += w + 6
     btn(s, 1156, 470, 236, 34, "Ver ficha do dataset", "ghost", 10.5)
-    hline(s, 1156, 520, 1392)
-    s.text(1156, 544, "AÇÕES", size=9.5, fill=DIM, weight=700, ls=1)
-    s.text(1156, 570, "Silenciar conversa", size=10.5, fill=MUTED)
-    s.text(1156, 594, "Marcar como não lida", size=10.5, fill=MUTED)
-    s.text(1156, 618, "Reportar utilizador", size=10.5, fill=RED)
-    hline(s, 1156, 644, 1392)
-    s.text(1156, 668, "PARTILHAR ACESSO", size=9.5, fill=DIM, weight=700, ls=1)
-    s.text(1156, 692, "Aprovar pedido de acesso", size=10.5, fill=MUTED)
-    btn(s, 1156, 706, 236, 34, "Aprovar acesso", "success", 10.5)
+    btn(s, 1156, 512, 236, 34, "Mudar dataset em contexto", "ghost", 10.5)
+    s.text(1156, 560, "A conversa é user-user. O dataset é só", size=9.5, fill=DIM)
+    s.text(1156, 574, "contexto e pode ser trocado a qualquer", size=9.5, fill=DIM)
+    s.text(1156, 588, "momento, sem criar nova conversa.", size=9.5, fill=DIM)
+    hline(s, 1156, 610, 1392)
+    s.text(1156, 634, "AÇÕES", size=9.5, fill=DIM, weight=700, ls=1)
+    s.text(1156, 660, "Silenciar conversa", size=10.5, fill=MUTED)
+    s.text(1156, 684, "Marcar como não lida", size=10.5, fill=MUTED)
+    s.text(1156, 708, "Reportar utilizador", size=10.5, fill=RED)
+    hline(s, 1156, 734, 1392)
+    s.text(1156, 758, "PEDIDO DE ACESSO (CONTEXTO)", size=9.5, fill=DIM, weight=700, ls=1)
+    s.text(1156, 782, "João Pinto pediu acesso a este dataset", size=9.5, fill=MUTED)
+    btn(s, 1156, 794, 236, 34, "Aprovar acesso", "success", 10.5)
 
     footer(s, "08", "Mensagens", "contribuidor")
     return s
@@ -735,7 +894,7 @@ def p09():
         ("GESTÃO", [("Estatísticas", "chart", None), ("Definições", "gear", None)]),
     ], "Pedidos de acesso")
 
-    page_title(s, "Pedidos de acesso", "Aprova ou rejeita pedidos aos teus datasets gratuitos")
+    page_title(s, "Pedidos de acesso", "Aprova ou rejeita pedidos aos teus datasets privados gratuitos")
     tabs(s, 264, 152, [("Pendentes", 3), ("Aprovados", 12), ("Rejeitados", 2), ("Todos", 17)])
 
     s.rect(264, 186, 300, 34, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8)
@@ -761,14 +920,14 @@ def p09():
              "Uso em tese de mestrado sobre SLAM em corredores.", "há 2 h", "pendente"),
             ("RS", "Rita Silva", "rita.silva@fe.up.pt", "Armazém — Navegação ROS2",
              "Comparação de algoritmos de navegação em armazém.", "há 5 h", "pendente"),
-            ("TM", "Tomás Melo", "t.melo@ist.utl.pt", "Braço UR5 — Pick & Place",
-             "Projeto de manipulação colaborativa — preciso dos logs.", "ontem", "pendente"),
+            ("TM", "Tomás Melo", "t.melo@ist.utl.pt", "Drone — Voo indoor",
+             "Voo indoor para validação de controlador de atitude.", "ontem", "pendente"),
             ("AC", "Ana Costa", "ana.costa@isep.ipp.pt", "Corredor ISEP — LiDAR 2026",
              "Aulas de Robótica Móvel (unidade curricular).", "há 3 d", "aprovado"),
             ("LM", "Luís Matos", "luis.matos@uminho.pt", "Armazém — Navegação ROS2",
              "Benchmark de planeamento de trajetórias.", "há 6 d", "aprovado"),
-            ("PS", "Pedro Sousa", "pedro.sousa@isep.ipp.pt", "Braço UR5 — Pick & Place",
-             "Validação de algoritmos de grasping.", "há 8 d", "aprovado"),
+            ("PS", "Pedro Sousa", "pedro.sousa@isep.ipp.pt", "Drone — Voo indoor",
+             "Validação de algoritmos de controlo de voo.", "há 8 d", "aprovado"),
             ("CS", "Carla Santos", "carla.santos@ipp.pt", "Corredor ISEP — LiDAR 2026",
              "Estudo comparativo de sensores LiDAR.", "há 12 d", "rejeitado")]
     y = 296
@@ -777,7 +936,7 @@ def p09():
         s.text(322, y + 18, name, size=11.5, fill=TEXT, weight=600)
         s.text(322, y + 34, clip(mail, 160, 9.5), size=9.5, fill=DIM)
         s.text(500, y + 18, clip(ds, 180, 11), size=11, fill=BLUE2, weight=500)
-        s.text(500, y + 34, "gratuito · público", size=9.5, fill=DIM)
+        s.text(500, y + 34, "privado · gratuito", size=9.5, fill=DIM)
         s.text(700, y + 18, clip(just, 290, 10.5), size=10.5, fill=MUTED)
         s.text(1010, y + 22, when, size=10, fill=MUTED)
         pill(s, 1110, y + 12, st, {"pendente": ORANGE2, "aprovado": GREEN,
@@ -799,8 +958,8 @@ def p09():
 
     card(s, 264, 820, 1144, 52)
     icon(s, "alert", 284, 838, ORANGE2, 16)
-    s.text(310, 846, "Pedidos a datasets pagos não aparecem aqui —", size=10.5, fill=MUTED)
-    s.text(310, 862, "são validados pelo moderador após comprovativo de pagamento.", size=10.5, fill=MUTED)
+    s.text(310, 846, "Datasets públicos não geram pedidos de acesso — o download é direto.", size=10.5, fill=MUTED)
+    s.text(310, 862, "Pedidos a datasets pagos são validados pelo moderador após comprovativo.", size=10.5, fill=MUTED)
     s.text(1388, 854, "Saber mais", size=10.5, fill=BLUE2, weight=600, anchor="end")
 
     footer(s, "09", "Pedidos de acesso", "contribuidor")
@@ -839,16 +998,18 @@ def p10():
     card(s, 264, 248, 740, 240, "Crescimento de utilizadores", "Registos por mês · 12 meses")
     area_chart(s, 288, 300, 692, 160, [18, 24, 22, 34, 30, 42, 46, 40, 55, 62, 58, 74])
 
-    card(s, 1020, 248, 388, 240, "Distribuição por role", "SET role · 1 248 contas")
-    roles = [("Investigador", 812, BLUE2), ("Contribuidor", 296, ORANGE2),
+    card(s, 1020, 248, 388, 240, "Distribuição por role",
+         "1 248 contas · 1 576 atribuições (roles acumuláveis)")
+    roles = [("Investigador", 1248, BLUE2), ("Contribuidor", 296, ORANGE2),
              ("Moderador", 24, GREEN), ("Admin", 8, RED)]
     y = 320
     for lab, val, col in roles:
         s.text(1036, y, lab, size=10.5, fill=MUTED)
         s.text(1388, y, str(val), size=10.5, fill=TEXT, weight=600, anchor="end")
         s.rect(1036, y + 8, 352, 8, fill=BORDER, rx=4)
-        s.rect(1036, y + 8, max(6, 352 * val / 812), 8, fill=col, rx=4, op=0.85)
+        s.rect(1036, y + 8, max(6, 352 * val / 1248), 8, fill=col, rx=4, op=0.85)
         y += 42
+    s.text(1036, 470, "Um utilizador pode acumular roles (ex.: investigador + contribuidor).", size=9, fill=DIM)
 
     card(s, 264, 508, 740, 330, "Fila de moderação", "Itens que precisam de decisão")
     s.text(988, 534, "Ver tudo", size=10.5, fill=BLUE2, weight=600, anchor="end")
@@ -983,7 +1144,7 @@ def p11():
 
     card(s, 264, 790, 1144, 52)
     icon(s, "shield", 284, 808, BLUE2, 16)
-    s.text(310, 816, "Role e flags são SET fixos — alterações exigem atualização do backend.", size=10.5, fill=MUTED)
+    s.text(310, 816, "Roles são acumuláveis e só o admin os atribui ou revoga (ex.: dar Contribuidor a um Investigador).", size=10.5, fill=MUTED)
     s.text(310, 832, "Ações sensíveis (banir, promover a admin) ficam registadas com autor e data.", size=10.5, fill=MUTED)
 
     footer(s, "11", "Utilizadores & permissões", "admin")
@@ -1057,7 +1218,7 @@ def p12():
     icon(s, "box", 856, 402, BLUE2, 16)
     s.text(904, 398, "Corredor ISEP — LiDAR 2026", size=11.5, fill=TEXT, weight=600)
     s.text(904, 416, "Miguel Costa · v1.2 · público · certificado", size=10, fill=DIM)
-    s.text(904, 434, "842 downloads · 4,8/5 · 3 reports anteriores", size=10, fill=ORANGE2)
+    s.text(904, 434, "842 downloads · BOM 0,67 · 3 reports anteriores", size=10, fill=ORANGE2)
     s.text(1376, 398, "Ver ficha", size=10, fill=BLUE2, weight=600, anchor="end")
 
     s.text(824, 478, "HISTÓRICO DO ALVO", size=9.5, fill=DIM, weight=700, ls=1)
@@ -1076,14 +1237,15 @@ def p12():
     s.rect(824, 614, 564, 62, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8)
     s.text(838, 636, "Nota de resolução (visível ao autor do report)…", size=10.5, fill=DIM)
     checkbox(s, 824, 690, False)
-    s.text(848, 701, "Sinalizar utilizador (adiciona flag 'sinalizado')", size=10.5, fill=MUTED)
+    s.text(848, 701, "Sinalizar utilizador para suspensão (flag 'sinalizado')", size=10.5, fill=MUTED)
     checkbox(s, 824, 714, False)
     s.text(848, 725, "Esconder dataset até correção", size=10.5, fill=MUTED)
 
-    btn(s, 824, 748, 130, 36, "Em análise", "ghost", 10.5)
-    btn(s, 964, 748, 120, 36, "Rejeitar", "danger", 10.5)
-    btn(s, 1094, 748, 140, 36, "Resolver", "success", 10.5)
-    btn(s, 1244, 748, 144, 36, "Suspender user", "danger", 10.5)
+    btn(s, 824, 748, 120, 36, "Em análise", "ghost", 10.5)
+    btn(s, 954, 748, 110, 36, "Rejeitar", "danger", 10.5)
+    btn(s, 1074, 748, 160, 36, "Pedir correções", "ghost", 10.5)
+    btn(s, 1244, 748, 144, 36, "Resolver", "success", 10.5)
+    s.text(824, 806, "Suspender utilizadores é competência do admin (A3). O moderador apenas sinaliza.", size=9.5, fill=DIM)
 
     footer(s, "12", "Moderação de reports", "moderador")
     return s
@@ -1112,20 +1274,20 @@ def p13():
     icon(s, "search", 288, 210, DIM, 14)
     s.text(308, 222, "Pesquisar dataset ou contribuidor…", size=10.5, fill=DIM)
 
-    items = [("C-318", "Corredor ISEP — LiDAR 2026", "Miguel Costa", "há 1 h", True),
-             ("C-317", "Braço UR5 — Pick & Place", "Tomás Melo", "ontem", False),
-             ("C-316", "Armazém — Navegação ROS2", "Miguel Costa", "há 2 d", False),
-             ("C-315", "Drone — Voo indoor", "Ana Costa", "há 4 d", False),
-             ("C-314", "Sala 1 — Navegação visual", "Rita Silva", "há 6 d", False)]
+    items = [("C-318", "Corredor ISEP — LiDAR 2026", "Miguel Costa", "12 sensores · v1.2", "há 1 h", True),
+             ("C-317", "Braço UR5 — Pick & Place", "Tomás Melo", "6 sensores · v2.1", "ontem", False),
+             ("C-316", "Armazém — Navegação ROS2", "Miguel Costa", "8 sensores · v1.0", "há 2 d", False),
+             ("C-315", "Drone — Voo indoor", "Ana Costa", "5 sensores · v1.0", "há 4 d", False),
+             ("C-314", "Sala 1 — Navegação visual", "Rita Silva", "20 sensores · v1.3", "há 6 d", False)]
     y = 248
-    for cid, ds, owner, when, active in items:
+    for cid, ds, owner, meta, when, active in items:
         if active:
             s.rect(272, y, 444, 92, fill=BLUE, rx=8, op=0.14)
             s.rect(272, y, 3, 92, fill=ORANGE, rx=1.5)
         s.text(288, y + 20, cid, size=10, fill=DIM, weight=600, family=MONO)
         s.text(512, y + 20, when, size=9.5, fill=DIM, anchor="end")
         s.text(288, y + 42, clip(ds, 300, 11.5), size=11.5, fill=TEXT, weight=600)
-        s.text(288, y + 60, f"{owner} · 12 sensores · v1.2", size=9.5, fill=DIM)
+        s.text(288, y + 60, f"{owner} · {meta}", size=9.5, fill=DIM)
         pill(s, 288, y + 68, "pendente", ORANGE2, 20, 9)
         y += 100
 
@@ -1158,21 +1320,23 @@ def p13():
     s.text(1088, 566, "calibracao.pdf · 840 KB", size=9.5, fill=DIM)
 
     s.text(764, 604, "CRITÉRIOS DE VALIDAÇÃO", size=9.5, fill=DIM, weight=700, ls=1)
+    s.text(764, 620, "Os três primeiros são obrigatórios; a calibração é altamente recomendada.", size=9, fill=DIM)
     crit = [("Robot identificado e compatível", True), ("Ambiente descrito com detalhe", True),
-            ("Evidência fotográfica presente", True), ("Calibração dos sensores documentada", False)]
-    y = 616
+            ("Evidência fotográfica presente", True),
+            ("Calibração dos sensores documentada (altamente recomendado)", False)]
+    y = 632
     for lab, ok in crit:
         checkbox(s, 764, y, ok)
         s.text(788, y + 11, lab, size=10.5, fill=TEXT if ok else MUTED)
         y += 26
 
-    s.text(764, 736, "NOTA DE DECISÃO", size=9.5, fill=DIM, weight=700, ls=1)
-    s.rect(764, 746, 624, 40, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8)
-    s.text(778, 770, "Justificação para o contribuidor…", size=10.5, fill=DIM)
+    s.text(764, 746, "NOTA DE DECISÃO", size=9.5, fill=DIM, weight=700, ls=1)
+    s.rect(764, 756, 624, 36, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8)
+    s.text(778, 779, "Justificação para o contribuidor…", size=10.5, fill=DIM)
 
-    btn(s, 764, 800, 130, 34, "Rejeitar", "danger", 10.5)
-    btn(s, 904, 800, 150, 34, "Pedir correções", "ghost", 10.5)
-    btn(s, 1238, 800, 150, 34, "Certificar", "success", 10.5)
+    btn(s, 764, 806, 130, 34, "Rejeitar", "danger", 10.5)
+    btn(s, 904, 806, 150, 34, "Pedir correções", "ghost", 10.5)
+    btn(s, 1238, 806, 150, 34, "Certificar", "success", 10.5)
 
     footer(s, "13", "Certificações", "moderador")
     return s
@@ -1195,17 +1359,18 @@ def p14():
     tabs(s, 40, 152, [("Mais descarregados", None), ("Melhor avaliados", None),
                       ("Contribuidores", None), ("Certificados", None)])
 
-    podium = [("#2", "Armazém — Navegação ROS2", "Miguel Costa", "318", "4,5", 40, False),
-              ("#1", "Corredor ISEP — LiDAR 2026", "Miguel Costa", "842", "4,8", 536, True),
-              ("#3", "Braço UR5 — Pick & Place", "Tomás Melo", "96", "4,2", 1032, False)]
+    podium = [("#2", "Armazém — Navegação ROS2", "Miguel Costa", "318", 0.50, 40, False),
+              ("#1", "Corredor ISEP — LiDAR 2026", "Miguel Costa", "842", 0.67, 536, True),
+              ("#3", "Braço UR5 — Pick & Place", "Tomás Melo", "96", 0.20, 1032, False)]
     for rank, name, owner, dl, rt, x, top in podium:
         s.rect(x, 190, 368, 130, fill=PANEL, stroke=ORANGE2 if top else BORDER, rx=12,
                sw=1.5 if top else 1)
         if top:
             s.rect(x, 190, 368, 3, fill=ORANGE, rx=1.5)
         s.text(x + 20, 224, rank, size=20, fill=ORANGE2 if top else MUTED, weight=700)
-        icon(s, "star", x + 300, 212, ORANGE2, 14)
-        s.text(x + 348, 224, rt, size=12, fill=TEXT, weight=600, anchor="end")
+        lab, col = rating_label(rt)
+        rw = tw(f"{lab} · {fmt_rating(rt)}", 9.5, 600) + 16
+        rating(s, x + 368 - 20 - rw, 208, rt, 9.5, 20)
         s.text(x + 20, 252, clip(name, 320, 13), size=13, fill=TEXT, weight=600)
         s.text(x + 20, 270, owner, size=10.5, fill=DIM)
         s.text(x + 20, 300, dl, size=18, fill=TEXT, weight=700)
@@ -1218,14 +1383,14 @@ def p14():
         s.text(cx, 414, lab, size=9.5, fill=DIM, weight=700, ls=0.8)
     hline(s, 60, 424, 1020)
 
-    rows = [("1", "Corredor ISEP — LiDAR 2026", "Miguel Costa", "842", "4,8", "—", "certificado"),
-            ("2", "Armazém — Navegação ROS2", "Miguel Costa", "318", "4,5", "—", "certificado"),
-            ("3", "Braço UR5 — Pick & Place", "Tomás Melo", "96", "4,2", "45,00 €", "público"),
-            ("4", "Drone — Voo indoor", "Ana Costa", "74", "4,0", "—", "público"),
-            ("5", "Sala 1 — Navegação visual", "Rita Silva", "61", "3,9", "20,00 €", "público"),
-            ("6", "Oficina — Manipulação 2D", "Tomás Melo", "48", "4,4", "—", "certificado"),
-            ("7", "Exterior — GPS + IMU", "Luís Matos", "39", "3,6", "—", "público"),
-            ("8", "Laboratório — Pick & Place", "Ana Costa", "27", "4,1", "15,00 €", "público")]
+    rows = [("1", "Corredor ISEP — LiDAR 2026", "Miguel Costa", "842", 0.67, "—", "certificado"),
+            ("2", "Armazém — Navegação ROS2", "Miguel Costa", "318", 0.50, "—", "certificado"),
+            ("3", "Braço UR5 — Pick & Place", "Tomás Melo", "96", 0.20, "45,00 €", "privado"),
+            ("4", "Drone — Voo indoor", "Ana Costa", "28", 0.00, "—", "privado"),
+            ("5", "Sala 1 — Navegação visual", "Rita Silva", "61", -0.10, "20,00 €", "privado"),
+            ("6", "Oficina — Manipulação 2D", "Tomás Melo", "48", 0.40, "—", "certificado"),
+            ("7", "Exterior — GPS + IMU", "Luís Matos", "39", -0.40, "—", "público"),
+            ("8", "Laboratório — Pick & Place", "Ana Costa", "27", 0.10, "15,00 €", "privado")]
     y = 438
     for pos, name, owner, dl, rt, price, st in rows:
         s.text(60, y + 20, pos, size=11, fill=ORANGE2 if pos in ("1", "2", "3") else MUTED,
@@ -1234,15 +1399,16 @@ def p14():
         s.text(134, y + 20, clip(name, 300, 11.5), size=11.5, fill=TEXT, weight=600)
         s.text(470, y + 20, owner, size=10.5, fill=MUTED)
         s.text(660, y + 20, dl, size=11, fill=TEXT, weight=600)
-        star_rating(s, 790, y + 20, rt)
+        rating(s, 790, y + 10, rt, 9.5, 20)
         s.text(890, y + 20, price, size=10.5, fill=TEXT if price != "—" else DIM)
-        pill(s, 960, y + 8, st, GREEN if st == "certificado" else BLUE2, 20, 9)
+        pill(s, 960, y + 8, st, {"certificado": GREEN, "público": BLUE2,
+                                  "privado": MUTED}[st], 20, 9)
         hline(s, 60, y + 40, 1020, 0.5)
         y += 48
 
     card(s, 1060, 350, 348, 230, "Como calculamos", None)
     notes = ["Downloads únicos por utilizador e dataset.",
-             "Avaliação média das reviews visíveis.",
+             "Avaliação média das reviews visíveis (-1 a +1).",
              "Desempate por certificação ativa.",
              "Período configurável (7/30/90 dias)."]
     y = 396
@@ -1251,11 +1417,10 @@ def p14():
         s.text(1088, y, clip(n, 300, 10.5), size=10.5, fill=MUTED)
         y += 26
 
-    card(s, 1060, 600, 348, 230, "Índice de confiança", "Média global da plataforma")
-    s.text(1080, 692, "4,3", size=34, fill=TEXT, weight=700)
-    s.text(1080 + tw("4,3", 34, 700) + 10, 692, "/ 5,0", size=13, fill=DIM)
-    s.rect(1080, 708, 308, 8, fill=BORDER, rx=4)
-    s.rect(1080, 708, 265, 8, fill=GREEN, rx=4, op=0.85)
+    card(s, 1060, 600, 348, 230, "Avaliação global", "Média das reviews visíveis")
+    s.text(1080, 692, "0,34", size=34, fill=TEXT, weight=700)
+    s.text(1080 + tw("0,34", 34, 700) + 10, 692, "/ 1,00", size=13, fill=DIM)
+    rating_gauge(s, 1080, 708, 308, 0.34)
     s.text(1080, 740, "386 datasets · 1 284 reviews", size=10.5, fill=MUTED)
     s.text(1080, 760, "62% dos datasets certificados", size=10.5, fill=MUTED)
     btn(s, 1080, 776, 308, 34, "Ver relatório completo", "ghost", 10.5)
@@ -1336,9 +1501,9 @@ def p15():
         y += 24
 
     hline(s, 1064, 734, 1388)
-    s.text(1064, 760, "NOTA DE DECISÃO", size=9.5, fill=DIM, weight=700, ls=1)
+    s.text(1064, 760, "NOTA DE DECISÃO (obrigatória)", size=9.5, fill=DIM, weight=700, ls=1)
     s.rect(1064, 770, 324, 34, fill=INPUT_BG, stroke=INPUT_BORDER, rx=8)
-    s.text(1076, 791, "Opcional…", size=10.5, fill=DIM)
+    s.text(1076, 791, "Comentário de quem validou o acesso…", size=10.5, fill=DIM)
     btn(s, 1064, 814, 156, 34, "Rejeitar", "danger", 10.5)
     btn(s, 1232, 814, 156, 34, "Validar acesso", "success", 10.5)
 
@@ -1365,8 +1530,8 @@ def p16():
 
     cards = [("Downloads", "37", "+5 este mês", TEXT, GREEN),
              ("Datasets distintos", "12", "3 certificados", TEXT, GREEN),
-             ("Acessos ativos", "3", "1 expira em 7 d", TEXT, ORANGE2),
-             ("Total gasto", "84,00 €", "2 compras", TEXT, GREEN)]
+             ("Acessos ativos", "3", "vitalícios", TEXT, GREEN),
+             ("Total gasto", "65,00 €", "2 compras", TEXT, GREEN)]
     for i, (lab, val, d, c, dc) in enumerate(cards):
         statcard(s, 264 + i * 290, 152, 274, 78, lab, val, d, c, dc)
 
@@ -1383,11 +1548,11 @@ def p16():
                anchor="end" if lab == "AÇÕES" else "start")
     hline(s, 332)
 
-    rows = [("Corredor ISEP — LiDAR 2026", "Miguel Costa", "v1.2", "público", "há 2 h", "4,8", True),
-            ("Armazém — Navegação ROS2", "Miguel Costa", "v1.0", "público", "há 1 d", "4,5", True),
-            ("Braço UR5 — Pick & Place", "Tomás Melo", "v2.1", "comprado · 45,00 €", "há 3 d", "4,2", False),
-            ("Drone — Voo indoor", "Ana Costa", "v1.0", "público", "há 6 d", "4,0", True),
-            ("Sala 1 — Navegação visual", "Rita Silva", "v1.3", "pedido aprovado", "há 9 d", "3,9", False)]
+    rows = [("Corredor ISEP — LiDAR 2026", "Miguel Costa", "v1.2", "público", "há 2 h", 0.67, True),
+            ("Armazém — Navegação ROS2", "Miguel Costa", "v1.0", "público", "há 1 d", 0.50, True),
+            ("Braço UR5 — Pick & Place", "Tomás Melo", "v2.1", "comprado · 45,00 €", "há 3 d", 0.20, False),
+            ("Drone — Voo indoor", "Ana Costa", "v1.0", "pedido aprovado", "há 6 d", 0.00, True),
+            ("Sala 1 — Navegação visual", "Rita Silva", "v1.3", "comprado · 20,00 €", "há 9 d", -0.10, False)]
     y = 346
     for name, owner, ver, kind, when, rt, reviewed in rows:
         icon(s, "box", 284, y + 8, BLUE2, 16)
@@ -1397,7 +1562,7 @@ def p16():
         col = GREEN if kind == "público" else ORANGE2
         pill(s, 700, y + 12, kind, col, 20, 9)
         s.text(860, y + 24, when, size=10.5, fill=MUTED)
-        star_rating(s, 1010, y + 24, rt)
+        rating(s, 1010, y + 14, rt, 9.5, 20)
         btn(s, 1180, y + 10, 96, 26, "Descarregar", "ghost", 9.5)
         if reviewed:
             btn(s, 1284, y + 10, 104, 26, "A minha review", "subtle", 9.5)
@@ -1418,14 +1583,13 @@ def p16():
         btn(s, 900, y + 14, 68, 24, "Avaliar", "primary", 9.5)
         y += 60
 
-    card(s, 1020, 666, 388, 194, "Acessos a expirar", None)
+    card(s, 1020, 666, 388, 194, "Acessos permanentes", None)
     s.rect(1036, 706, 356, 56, fill=INPUT_BG, stroke=BORDER, rx=8)
-    icon(s, "clock", 1052, 726, ORANGE2, 16)
+    icon(s, "check", 1052, 726, GREEN, 16)
     s.text(1078, 730, "Sala 1 — Navegação visual", size=10.5, fill=TEXT, weight=600)
-    s.text(1078, 746, "Acesso expira em 7 dias", size=9.5, fill=ORANGE2)
-    btn(s, 1290, 722, 88, 24, "Renovar", "ghost", 9.5)
-    s.text(1036, 792, "Os acessos pagos são válidos por 90 dias.", size=10, fill=DIM)
-    s.text(1036, 810, "Pede renovação ao contribuidor.", size=10, fill=DIM)
+    s.text(1078, 746, "Acesso aprovado · sem data de expiração", size=9.5, fill=GREEN)
+    s.text(1036, 792, "Os acessos pagos são vitalícios — não expiram.", size=10, fill=DIM)
+    s.text(1036, 810, "Não é necessário renovar nem voltar a pagar.", size=10, fill=DIM)
 
     footer(s, "16", "Biblioteca do investigador", "investigador")
     return s
@@ -1449,7 +1613,7 @@ def p17():
     btn(s, 1180, 88, 108, 34, "Marcar lidas", "ghost")
     btn(s, 1298, 88, 110, 34, "Preferências", "ghost")
 
-    tabs(s, 264, 152, [("Todas", 9), ("Não lidas", 4), ("Pedidos", 3),
+    tabs(s, 264, 152, [("Todas", 7), ("Não lidas", 4), ("Pedidos", 3),
                        ("Mensagens", 2), ("Sistema", 1)])
 
     card(s, 264, 186, 800, 654)
@@ -1458,12 +1622,10 @@ def p17():
         ("mail", BLUE2, "Nova mensagem", "Rita Silva respondeu na conversa sobre Armazém — Navegação ROS2", "há 5 h", True),
         ("check", GREEN, "Certificação aprovada", "O dataset Corredor ISEP — LiDAR 2026 foi certificado", "há 8 h", True)]),
         ("ONTEM", [
-        ("star", ORANGE2, "Nova avaliação", "Ana Costa avaliou Braço UR5 — Pick & Place com 4/5", "ontem", True),
-        ("download", BLUE2, "Pico de downloads", "O dataset Corredor ISEP — LiDAR 2026 teve 42 downloads", "ontem", False),
+        ("star", ORANGE2, "Nova avaliação", "Ana Costa avaliou Braço UR5 — Pick & Place como BOM", "ontem", True),
         ("flag", RED, "Report no teu dataset", "Ficheiro corrompido reportado em Corredor ISEP — LiDAR 2026", "ontem", False)]),
         ("ESTA SEMANA", [
         ("key", GREEN, "Pedido aprovado", "O teu pedido a Sala 1 — Navegação visual foi aprovado", "há 3 d", False),
-        ("users", BLUE2, "Novo seguidor", "Tomás Melo começou a seguir o teu perfil", "há 4 d", False),
         ("gear", MUTED, "Atualização da plataforma", "Novas regras de certificação entraram em vigor", "há 6 d", False)])]
 
     y = 210
@@ -1614,10 +1776,9 @@ def p19():
     s.text(160, 200, "Robótica móvel, SLAM e aquisição de dados com LiDAR. 4 datasets publicados.", size=11, fill=DIM)
 
     btn(s, 1120, 120, 130, 36, "Enviar mensagem", "ghost", 10.5)
-    btn(s, 1260, 120, 148, 36, "Seguir", "primary", 10.5)
-    s.text(1388, 176, "12 seguidores · 8 a seguir", size=10, fill=DIM, anchor="end")
+    s.text(1388, 176, "Membro desde set 2025", size=10, fill=DIM, anchor="end")
 
-    stats = [("Datasets", "4"), ("Downloads", "1 284"), ("Avaliação média", "4,6"),
+    stats = [("Datasets", "4"), ("Downloads", "1 284"), ("Avaliação média", "0,34"),
              ("Certificados", "2"), ("Reviews escritas", "9")]
     x = 40
     for lab, val in stats:
@@ -1627,10 +1788,10 @@ def p19():
 
     tabs(s, 40, 300, [("Datasets", 4), ("Reviews", 9), ("Certificações", 2), ("Sobre", None)])
 
-    cards = [("Corredor ISEP — LiDAR 2026", "v1.2 · 12 sensores", "842", "4,8", True),
-             ("Armazém — Navegação ROS2", "v1.0 · 8 sensores", "318", "4,5", True),
-             ("Braço UR5 — Pick & Place", "v2.1 · 6 sensores", "96", "4,2", False),
-             ("Drone — Voo indoor", "v1.0 · 5 sensores", "28", "4,0", False)]
+    cards = [("Corredor ISEP — LiDAR 2026", "v1.2 · 12 sensores", "842", 0.67, True),
+             ("Armazém — Navegação ROS2", "v1.0 · 8 sensores", "318", 0.50, True),
+             ("Braço UR5 — Pick & Place", "v2.1 · 6 sensores", "96", 0.20, False),
+             ("Drone — Voo indoor", "v1.0 · 5 sensores", "28", 0.00, False)]
     for i, (name, meta, dl, rt, cert) in enumerate(cards):
         x = 40 + (i % 2) * 500
         y = 340 + (i // 2) * 190
@@ -1645,22 +1806,21 @@ def p19():
                size=10.5, fill=MUTED)
         icon(s, "download", x + 20, y + 122, DIM, 14)
         s.text(x + 40, y + 134, dl, size=10.5, fill=TEXT, weight=600)
-        icon(s, "star", x + 100, y + 122, ORANGE2, 14)
-        s.text(x + 120, y + 134, rt, size=10.5, fill=TEXT, weight=600)
+        rating(s, x + 100, y + 124, rt, 9, 18)
         s.text(x + 460, y + 134, "Ver ficha", size=10, fill=BLUE2, weight=600, anchor="end")
         x2 = x + 20
         for t in ["lidar", "indoor"]:
             x2 += pill(s, x2, y + 144, t, BLUE2, 18, 8.5) + 6
 
     card(s, 1040, 340, 360, 360, "Reviews recentes", "9 avaliações escritas")
-    revs = [("Corredor ISEP — LiDAR 2026", "4,8", "Dados muito limpos, timestamps", "consistentes em todas as runs."),
-            ("Armazém — Navegação ROS2", "4,5", "Bom para benchmark, falta", "variedade de rotas."),
-            ("Braço UR5 — Pick & Place", "4,2", "Logs completos mas o CSV", "tem 2 GB.")]
+    revs = [("Corredor ISEP — LiDAR 2026", 0.67, "Dados muito limpos, timestamps", "consistentes em todas as runs."),
+            ("Armazém — Navegação ROS2", 0.50, "Bom para benchmark, falta", "variedade de rotas."),
+            ("Braço UR5 — Pick & Place", 0.20, "Logs completos mas o CSV", "tem 2 GB.")]
     y = 396
     for ds, rt, l1, l2 in revs:
         s.rect(1056, y, 328, 88, fill=INPUT_BG, stroke=BORDER, rx=8)
         s.text(1070, y + 22, clip(ds, 230, 10.5), size=10.5, fill=BLUE2, weight=600)
-        star_rating(s, 1300, y + 22, rt, 10)
+        rating(s, 1300, y + 12, rt, 8.5, 18)
         s.text(1070, y + 44, l1, size=10, fill=MUTED)
         s.text(1070, y + 60, l2, size=10, fill=MUTED)
         s.text(1070, y + 78, "há 3 semanas", size=9, fill=DIM)
@@ -1726,8 +1886,8 @@ def p20():
     s.text(370, 672, "Precisas de um pedido de acesso aprovado pelo contribuidor.", size=11, fill=MUTED, anchor="middle")
     s.rect(120, 696, 500, 56, fill=INPUT_BG, stroke=BORDER, rx=8)
     icon(s, "box", 136, 712, BLUE2, 16)
-    s.text(160, 720, "Armazém — Navegação ROS2", size=11, fill=TEXT, weight=600)
-    s.text(160, 736, "Miguel Costa · privado · 45,00 €", size=9.5, fill=DIM)
+    s.text(160, 720, "Braço UR5 — Pick & Place", size=11, fill=TEXT, weight=600)
+    s.text(160, 736, "Tomás Melo · privado · 45,00 €", size=9.5, fill=DIM)
     btn(s, 250, 772, 240, 36, "Pedir acesso", "primary", 10.5)
     s.text(370, 830, "O teu pedido anterior foi rejeitado em 12/11/2025.", size=9.5, fill=DIM, anchor="middle")
 
@@ -1787,9 +1947,10 @@ def p21():
     btn(s, 450, 646, 150, 32, "Desativar 2FA", "danger", 10)
 
     card(s, 264, 726, 760, 134, "Zona de perigo", None)
-    s.text(288, 776, "Apagar a conta remove permanentemente datasets, reviews e mensagens.", size=10.5, fill=MUTED)
-    s.text(288, 794, "Os downloads já efetuados mantêm-se anónimos nas métricas.", size=10.5, fill=MUTED)
-    btn(s, 288, 812, 170, 34, "Apagar conta", "danger", 10)
+    s.text(288, 776, "Apagar a conta remove permanentemente reviews e mensagens.", size=10.5, fill=MUTED)
+    s.text(288, 794, "Os datasets publicados não são apagados (RN-19). Para os remover,", size=10.5, fill=MUTED)
+    s.text(288, 812, "contacta test@datasets.com diretamente.", size=10.5, fill=ORANGE2)
+    btn(s, 288, 826, 170, 30, "Apagar conta", "danger", 10)
 
     card(s, 1044, 186, 364, 300, "Sessões ativas", "3 dispositivos")
     sessions = [("Este dispositivo", "Linux · Firefox · Porto", "agora", True),
@@ -1827,7 +1988,8 @@ def p21():
 
 # Nome do ficheiro = NN_<role>_<pagina>, onde <role> e o perfil a que a pagina
 # se destina: admin, contribuidor, investigador, moderador, visitante ou generico.
-PAGES = [("06_contribuidor_dashboard_contribuidor", p06),
+PAGES = [("03_visitante_login_signup", p03),
+         ("06_contribuidor_dashboard_contribuidor", p06),
          ("07_contribuidor_submeter_dataset", p07),
          ("08_contribuidor_mensagens", p08),
          ("09_contribuidor_pedidos_acesso", p09),

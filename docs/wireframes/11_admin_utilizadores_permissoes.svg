@@ -345,7 +345,7 @@
 <text x="762" y="756" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle" opacity="1">4</text>
 <rect x="264" y="790" width="1144" height="52" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <path d="M292 809 L298 811.5 L298 816 C298 820 292 823 292 823 C292 823 286 820 286 816 L286 811.5 Z" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="310" y="816" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Role e flags são SET fixos — alterações exigem atualização do backend.</text>
+<text x="310" y="816" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Roles são acumuláveis e só o admin os atribui ou revoga (ex.: dar Contribuidor a um Investigador).</text>
 <text x="310" y="832" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Ações sensíveis (banir, promover a admin) ficam registadas com autor e data.</text>
 <text x="720" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">11 · Utilizadores &amp; permissões — admin</text>
 </svg>

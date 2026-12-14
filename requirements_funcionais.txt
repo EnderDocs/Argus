@@ -1,12 +1,27 @@
 Certificação não tem qualquer relação com as reviews de users.
-Certificação significa que os dados são fidgnos / reais e vêm de robôs reais, verifica que não são gerados digitalmente nem simulados.
+Certificação significa que os dados são fidedignos / reais e vêm de robôs reais, verifica que não são gerados digitalmente nem simulados.
 
-reviews vêm de users relativamente ao que acham do datasets (se tem muita ou pouca filtragem, se faltam valores, se acham que o dadaset tem bom sampling rate, um free for all de opiniões como na steam)
+reviews vêm de users relativamente ao que acham do dataset (se tem muita ou pouca filtragem, se faltam valores, se acham que o dataset tem bom sampling rate, um free for all de opiniões como na steam)
 reviews são MÁS, NEUTRAS ou BOAS, review é feita qualitativamente e output na pagina do dataset é qualitativo e quantitativo (uma gauge que vai de vermelho com uma tag MAU e do outro lado verde com uma tag BOM e o valor fica situado no meio com a media das reviews valor quantitativo).
+A escala de avaliação é -1 (MAU) a +1 (BOM), sendo 0 o NEUTRO. O valor quantitativo é a média das reviews visíveis, apresentada com duas casas decimais e vírgula decimal (ex.: 0,67).
+Não existe índice de confiança (IC) em nenhuma vista, cálculo ou wireframe.
 
 wired/wireless robôs que transmitem dados sem fios para logging podem perder alguns dados ou podem chegar a tempos diferentes da recolha, se for wired significa que os dados viajam por cabo diretamente para o pc para fazer logging ou são guardados localmente no robô de imediato, isto reduz o tempo de sample até logging.
 
-versão do datasets, com nova atualização reviews antigas e certificação são eliminadas/reset para dar espaço para novas, o updated_at do dataset também é atualizada.
+versão do dataset, com nova atualização reviews antigas e certificação são eliminadas/reset para dar espaço para novas, o updated_at do dataset também é atualizada.
 
-audit_log, ter um ficheiro day_log_XXMMYYYY.log que guarda ações de user e server (criado user X, dataset Y sinalizado, datasets Z certificado)
+audit_log, ter um ficheiro day_log_XXMMYYYY.log que guarda ações de user e server (criado user X, dataset Y sinalizado, dataset Z certificado)
 
+Um dataset público nunca gera pedidos de acesso. Um dataset privado gratuito exige aprovação de acesso pelo contribuidor. Um dataset privado pago exige validação do comprovativo de pagamento pelo moderador.
+Um dataset pago dá acesso vitalício: não tem data de expiração, não é renovável e não é preciso voltar a pagar.
+A nota de decisão de quem valida um pagamento/acesso é obrigatória, para ficar sempre registado quem autorizou.
+
+Os roles são acumuláveis: um utilizador pode ter, por exemplo, Contribuidor + Investigador em simultâneo.
+Só o Administrador atribui ou revoga roles a outros utilizadores. O próprio utilizador nunca altera os seus roles.
+O moderador não suspende utilizadores: apenas os sinaliza (flag) para decisão posterior do Administrador.
+
+As mensagens são entre utilizadores (user-to-user) e não por dataset. O dataset aparece apenas como contexto da conversa e pode ser trocado sem sair da mesma conversa.
+Pedir correções a um contribuidor é uma mensagem direta do investigador/moderador ao contribuidor, referindo o dataset em causa.
+
+Autenticação: e-mail + password, GitHub ou Google. Não existe SSO institucional (ISEP).
+Não existe funcionalidade de seguir/seguidores, nem notificação de pico de downloads.

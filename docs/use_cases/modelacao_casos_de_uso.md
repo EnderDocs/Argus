@@ -36,8 +36,8 @@ da atribuição de papéis e não de herança no diagrama.
 | V1 | Pesquisar datasets | Filtros: plataforma robótica, tipo de sensor, licença, certificação, intervalo de qualidade Q |
 | V2 | Consultar ficha técnica do dataset | Metadados completos e mapeamento de sensores/canais da versão mais recente |
 | V3 | Pré-visualizar dados do dataset | Renderização gráfica do `preview_json` (amostra da série temporal) |
-| V4 | Consultar rankings e IC | Rankings ordenados pelo Índice de Confiança (IC) |
-| V5 | Criar conta | Registo local com e-mail e password; atribui papel `researcher` por omissão |
+| V4 | Consultar rankings | Rankings ordenados pela avaliação média (escala -1 a +1) e por downloads |
+| V5 | Criar conta / entrar | Página única (esquerda = criar conta, direita = entrar); e-mail + password, GitHub ou Google; atribui papel `researcher` por omissão |
 
 ### 2.2 Investigador
 
@@ -47,17 +47,17 @@ da atribuição de papéis e não de herança no diagrama.
 | I2 | Comprar / pedir acesso a dataset privado | `<<extend>>` Anexar Comprovativo de Pagamento (quando `price > 0 €`) |
 | I3 | Avaliar qualidade do dataset (review) | Pré-condição: download registado neste dataset; rating em {-1, 0, 1} |
 | I4 | Reportar problema | Categorias: ficheiro corrompido, metadados incorretos, dados falsos, violação de privacidade |
-| I5 | Enviar pedido / mensagem ao contribuidor | Contacto direto sobre o dataset específico |
+| I5 | Enviar mensagem a outro utilizador | Conversa user-to-user; o dataset é apenas contexto e pode ser trocado na mesma conversa |
 
 ### 2.3 Contribuidor
 
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
-| C1 | Submeter dataset público | `<<include>>` Validar CSV |
+| C1 | Submeter dataset público | Assistente de 4 passos; `<<include>>` Validar CSV |
 | C2 | Submeter dataset privado | `<<include>>` Validar CSV; define preço ≥ 0 € |
 | C3 | Solicitar certificação do dataset | Pré-condição: dataset publicado; sem pedido de certificação aberto para esta versão |
 | C4 | Decidir pedido de acesso gratuito | Decide pedidos de acesso a datasets privados com `price = 0 €`; `<<include>>` Conceder Acesso Atómico (RN-12) |
-| C5 | Responder a pedido / mensagem | Resposta ao investigador que submeteu I5 |
+| C5 | Responder a mensagem | Resposta ao utilizador que iniciou a conversa (I5) |
 
 ### 2.4 Moderador
 
@@ -66,9 +66,9 @@ da atribuição de papéis e não de herança no diagrama.
 | M1 | Validar certificação | Aprova ou rejeita com nota obrigatória; regista em `audit_log` |
 | M2 | Validar comprovativo de pagamento | `<<include>>` Conceder Acesso Atómico (RN-12); regista em `audit_log` |
 | M3 | Atuar reports e denúncias | `<<extend>>` Despublicar Dataset (quando infração grave) |
-| M4 | Moderar datasets publicados | Pode solicitar correções ao contribuidor ou despublicar |
+| M4 | Moderar datasets publicados | Pode pedir correções ao contribuidor por mensagem direta ou despublicar |
 | M5 | Moderar transações de acesso | Supervisão de pedidos e concessões de acesso |
-| M6 | Moderar pedidos / mensagens | Supervisão das comunicações entre utilizadores (I5 / C5) |
+| M6 | Moderar mensagens | Supervisão das comunicações entre utilizadores (I5 / C5) |
 | M7 | Consultar métricas da plataforma | Vista de leitura; **sem permissão de alteração de dados** |
 | M8 | Sinalizar utilizador | Cria sinalização (`user_flags`) para posterior tratamento administrativo (A3) |
 
@@ -77,7 +77,7 @@ da atribuição de papéis e não de herança no diagrama.
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
 | A1 | Gerir utilizadores | Criar, editar, suspender e reativar contas |
-| A2 | Gerir permissões | Atribuir / revogar papéis; regista em `audit_log` |
+| A2 | Gerir permissões | Atribuir / revogar papéis (acumuláveis por utilizador); único ator autorizado; regista em `audit_log` |
 | A3 | Atuar sobre utilizadores sinalizados | Decisão sobre sinalizações de M8; regista em `audit_log` |
 | A4 | Consultar painel global de analytics | Gráficos e métricas agregadas (downloads por mês, utilizadores ativos, etc.) |
 
@@ -113,18 +113,20 @@ da atribuição de papéis e não de herança no diagrama.
 
 ## 4. Fórmulas e Métricas Nucleares
 
-### 4.1 Índice de Confiança — IC
+### 4.1 Avaliação Média — R
 
-IC ∈ [0, 100] calculado na vista SQL `vw_dataset_catalog`:
+R ∈ [-1, +1] calculado na vista SQL `vw_dataset_catalog` como a média das reviews visíveis:
 
-$$IC = 40 \times C + 30 \times R + 30 \times Q$$
+$$R = \frac{1}{n} \sum_{i=1}^{n} r_i \quad \text{com } r_i \in \{-1, 0, +1\}$$
 
 Onde:
-- **C** = 1 se o dataset tem certificação aprovada (`certification_requests.status = 'approved'` para a versão mais recente), 0 caso contrário;
-- **R** = (avg_rating + 1) / 2.0 se ≥ 3 reviews visíveis, 0.5 (neutro) se < 3 reviews;
-- **Q** = nota de qualidade técnica da versão mais recente ∈ [0, 1].
+- **n** = número de reviews com `hidden = FALSE` para a versão mais recente;
+- **r_i** = valor da review: -1 (MAU), 0 (NEUTRA) ou +1 (BOM);
+- Se `n = 0`, o dataset não mostra avaliação (estado "sem reviews").
 
-> **Nota:** A certificação está associada a uma versão concreta do dataset; uma nova versão repõe `is_certified = false` no catálogo até que M1 aprove uma nova certificação para essa versão.
+A apresentação é qualitativa e quantitativa: etiqueta **MAU** (R ≤ -0,34), **NEUTRA** (-0,34 < R < 0,34) ou **BOM** (R ≥ 0,34), acompanhada do valor com vírgula decimal (ex.: `BOM · 0,67`).
+
+> **Nota:** A certificação é independente das reviews e está associada a uma versão concreta do dataset; uma nova versão repõe `is_certified = false` no catálogo até que M1 aprove uma nova certificação para essa versão. Não existe índice de confiança (IC).
 
 ### 4.2 Nota de Qualidade Técnica — Q
 
@@ -156,14 +158,16 @@ Q ∈ [0.00, 1.00] calculada automaticamente no módulo Python puro `backend/app
 
 **Ator:** Contribuidor | **Pré-condição:** Sessão com papel `contributor`
 
-1. Contribuidor acede ao assistente de submissão (3 passos: CSV → Metadados → Confirmação).
-2. Carrega o ficheiro CSV.
-3. Sistema executa **SYS-1 Validar CSV**:
-   - Se inválido → rejeita com indicação da linha e coluna do erro; Contribuidor corrige e volta ao passo 2.
-4. Sistema calcula a **Nota Q** (ver §4.2) e gera `preview_json` (amostra das primeiras linhas).
-5. Contribuidor preenche metadados: título, descrição, plataforma robótica, licença, tags e mapeamento de sensores por canal CSV.
-6. Contribuidor declara integridade dos dados e confirma.
-7. Sistema grava ficheiro em `storage/datasets/{id}/v1/`, calcula SHA-256, cria registos em `datasets`, `dataset_versions` (versão 1, imutável), `dataset_sensors` e `dataset_channels`.
+1. Contribuidor acede ao assistente de submissão (**4 passos: Informação → Sensores → Ficheiro → Publicação**).
+2. **Passo 1 — Informação:** preenche nome, versão, descrição, visibilidade, preço, sample rate, dispositivo e conexão (wired/wireless), e associa tags.
+   - Se `visibility = 'public'`, o campo de preço e a opção "aceitar pedidos de acesso" ficam **desativados** (greyed out).
+   - Se `visibility = 'private'`, define `price ≥ 0 €` e decide se aceita pedidos de acesso gratuitos.
+3. **Passo 2 — Sensores:** mapeia cada sensor (modelo, posição, detalhes) aos canais do CSV.
+4. **Passo 3 — Ficheiro:** carrega o CSV. Sistema executa **SYS-1 Validar CSV**:
+   - Se inválido → rejeita com indicação da linha e coluna do erro; Contribuidor corrige e volta ao passo 3.
+   - Se válido → calcula a **Nota Q** (ver §4.2) e gera `preview_json` (amostra das primeiras linhas).
+5. **Passo 4 — Publicação:** o checklist de publicação tem de estar completo (metadados completos, ≥ 1 sensor, ficheiro validado, ≥ 1 tag, descrição com 100+ caracteres). Contribuidor declara integridade dos dados e confirma.
+6. Sistema grava ficheiro em `storage/datasets/{id}/v1/`, calcula SHA-256, cria registos em `datasets`, `dataset_versions` (versão 1, imutável), `dataset_sensors` e `dataset_channels`.
 
 **Pós-condição:** Dataset em estado `published`, versão 1 imutável, nota Q calculada e armazenada em `dataset_versions.quality_score`.
 
@@ -171,9 +175,10 @@ Q ∈ [0.00, 1.00] calculada automaticamente no módulo Python puro `backend/app
 
 ### C2 — Submeter Dataset Privado
 
-Idêntico a C1, exceto:
+Idêntico a C1, exceto no **passo 1**:
 - Contribuidor define `visibility = 'private'` e `price ≥ 0.00 €`.
 - Se `price > 0`, preenche `payment_info` com instruções de pagamento externo.
+- O acesso concedido a um dataset pago é **vitalício** (sem data de expiração).
 
 **Pós-condição:** Dataset em estado `published`, visível apenas para utilizadores com acesso concedido.
 
@@ -215,7 +220,7 @@ Idêntico a C1, exceto:
 
 **Exceção — Aprovação simultânea:** Se dois moderadores aprovarem ao mesmo tempo, apenas um faz `COMMIT`; o segundo recebe um conflito e o pedido já está resolvido.
 
-**Pós-condição:** Investigador tem acesso imediato ao download. Evento auditado.
+**Pós-condição:** Investigador tem acesso imediato ao download, de forma **vitalícia** (sem data de expiração). Evento auditado.
 
 ---
 
@@ -253,7 +258,7 @@ Idêntico a C1, exceto:
 3. Aprova ou rejeita com `decision_note` obrigatória.
 4. Sistema atualiza `certification_requests.status` e regista em `audit_log`.
 
-**Pós-condição aprovação:** `is_certified = true` no catálogo (`vw_dataset_catalog`); IC do dataset aumenta até 40 pontos.
+**Pós-condição aprovação:** `is_certified = true` no catálogo (`vw_dataset_catalog`). A certificação é independente da avaliação média.
 
 ---
 
@@ -275,9 +280,15 @@ Idêntico a C1, exceto:
 | RN-12 | A concessão de acesso a um dataset privado é executada numa **transação atómica** com `SELECT … FOR UPDATE` para prevenir concessões duplicadas concorrentes |
 | RN-13 | Um acesso revogado não impede a criação de um novo pedido de acesso no futuro |
 | RN-14 | Cada download de um dataset gera um registo em `downloads` |
-| RN-15 | Reviews ocultadas por moderação (`hidden = TRUE`) não entram no cálculo de IC |
+| RN-15 | Reviews ocultadas por moderação (`hidden = TRUE`) não entram no cálculo da avaliação média |
 | RN-16 | A password deve ter no mínimo 8 caracteres e não pode ser uma senha comum |
 | RN-17 | Utilizadores em estado `suspended` não podem efetuar login nem interagir com a plataforma |
 | RN-18 | Todas as ações sensíveis (aprovações, suspensões, certificações, despublicações) são registadas em `audit_log` de forma **imutável** (append-only; sem `UPDATE` nem `DELETE`) |
 | RN-19 | Um dataset despublicado não aparece no catálogo mas os seus registos são **preservados** na base de dados |
 | RN-20 | A plataforma suporta os idiomas **Português (pt)** e **Inglês (en)**; a preferência é guardada por utilizador em `users.language` |
+| RN-21 | Um dataset pago concede acesso **vitalício**: `dataset_access` não tem data de expiração e não é necessário renovar nem voltar a pagar |
+| RN-22 | Os papéis são **acumuláveis**: um utilizador pode ter simultaneamente `researcher` e `contributor` (ou outros). Só o Administrador (A2) atribui ou revoga papéis |
+| RN-23 | As mensagens são **entre utilizadores** (user-to-user); o dataset é apenas contexto da conversa e pode ser alterado sem criar nova conversa |
+| RN-24 | A nota de decisão de quem valida um acesso ou pagamento é **obrigatória** (`decided_by` + `decision_note`) |
+| RN-25 | O Moderador não suspende utilizadores: apenas cria uma sinalização (`user_flags`) para decisão do Administrador (A3) |
+| RN-26 | A autenticação suporta e-mail + password, **GitHub** e **Google**; não existe SSO institucional |

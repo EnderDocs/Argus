@@ -110,28 +110,28 @@
 <text x="288" y="368" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1">C-317</text>
 <text x="512" y="368" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="end" opacity="1">ontem</text>
 <text x="288" y="390" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Braço UR5 — Pick &amp; Place</text>
-<text x="288" y="408" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Tomás Melo · 12 sensores · v1.2</text>
+<text x="288" y="408" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Tomás Melo · 6 sensores · v2.1</text>
 <rect x="288" y="416" width="59.199999999999996" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
 <rect x="288" y="416" width="59.199999999999996" height="20" rx="10.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
 <text x="317.6" y="429.24" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">pendente</text>
 <text x="288" y="468" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1">C-316</text>
 <text x="512" y="468" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="end" opacity="1">há 2 d</text>
 <text x="288" y="490" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Armazém — Navegação ROS2</text>
-<text x="288" y="508" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Miguel Costa · 12 sensores · v1.2</text>
+<text x="288" y="508" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Miguel Costa · 8 sensores · v1.0</text>
 <rect x="288" y="516" width="59.199999999999996" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
 <rect x="288" y="516" width="59.199999999999996" height="20" rx="10.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
 <text x="317.6" y="529.24" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">pendente</text>
 <text x="288" y="568" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1">C-315</text>
 <text x="512" y="568" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="end" opacity="1">há 4 d</text>
 <text x="288" y="590" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Drone — Voo indoor</text>
-<text x="288" y="608" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Ana Costa · 12 sensores · v1.2</text>
+<text x="288" y="608" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Ana Costa · 5 sensores · v1.0</text>
 <rect x="288" y="616" width="59.199999999999996" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
 <rect x="288" y="616" width="59.199999999999996" height="20" rx="10.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
 <text x="317.6" y="629.24" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">pendente</text>
 <text x="288" y="668" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="10" fill="#64748b" font-weight="600" text-anchor="start" opacity="1">C-314</text>
 <text x="512" y="668" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="end" opacity="1">há 6 d</text>
 <text x="288" y="690" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Sala 1 — Navegação visual</text>
-<text x="288" y="708" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Rita Silva · 12 sensores · v1.2</text>
+<text x="288" y="708" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Rita Silva · 20 sensores · v1.3</text>
 <rect x="288" y="716" width="59.199999999999996" height="20" rx="10.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
 <rect x="288" y="716" width="59.199999999999996" height="20" rx="10.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
 <text x="317.6" y="729.24" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">pendente</text>
@@ -164,27 +164,28 @@
 <text x="1230" y="512" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">calibracao.pdf</text>
 <text x="1088" y="566" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">calibracao.pdf · 840 KB</text>
 <text x="764" y="604" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1">CRITÉRIOS DE VALIDAÇÃO</text>
-<rect x="764" y="616" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
-<path d="M765 623 L769 627 L777 618" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="788" y="627" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Robot identificado e compatível</text>
-<rect x="764" y="642" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
-<path d="M765 649 L769 653 L777 644" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="788" y="653" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Ambiente descrito com detalhe</text>
-<rect x="764" y="668" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
-<path d="M765 675 L769 679 L777 670" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="788" y="679" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Evidência fotográfica presente</text>
-<rect x="764" y="694" width="14" height="14" rx="3" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
-<text x="788" y="705" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Calibração dos sensores documentada</text>
-<text x="764" y="736" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1">NOTA DE DECISÃO</text>
-<rect x="764" y="746" width="624" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
-<text x="778" y="770" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Justificação para o contribuidor…</text>
-<rect x="764" y="800" width="130" height="34" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
-<rect x="764" y="800" width="130" height="34" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
-<text x="829.0" y="820.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Rejeitar</text>
-<rect x="904" y="800" width="150" height="34" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
-<text x="979.0" y="820.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="500" text-anchor="middle" opacity="1">Pedir correções</text>
-<rect x="1238" y="800" width="150" height="34" rx="8" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
-<rect x="1238" y="800" width="150" height="34" rx="8" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
-<text x="1313.0" y="820.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">Certificar</text>
+<text x="764" y="620" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Os três primeiros são obrigatórios; a calibração é altamente recomendada.</text>
+<rect x="764" y="632" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M765 639 L769 643 L777 634" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="788" y="643" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Robot identificado e compatível</text>
+<rect x="764" y="658" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M765 665 L769 669 L777 660" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="788" y="669" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Ambiente descrito com detalhe</text>
+<rect x="764" y="684" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M765 691 L769 695 L777 686" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="788" y="695" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Evidência fotográfica presente</text>
+<rect x="764" y="710" width="14" height="14" rx="3" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="788" y="721" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Calibração dos sensores documentada (altamente recomendado)</text>
+<text x="764" y="746" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1">NOTA DE DECISÃO</text>
+<rect x="764" y="756" width="624" height="36" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="778" y="779" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Justificação para o contribuidor…</text>
+<rect x="764" y="806" width="130" height="34" rx="8" fill="#f87171" stroke="#f87171" stroke-width="1" opacity="0.14"/>
+<rect x="764" y="806" width="130" height="34" rx="8" fill="none" stroke="#f87171" stroke-width="1" opacity="0.45"/>
+<text x="829.0" y="826.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#f87171" font-weight="600" text-anchor="middle" opacity="1">Rejeitar</text>
+<rect x="904" y="806" width="150" height="34" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="979.0" y="826.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="500" text-anchor="middle" opacity="1">Pedir correções</text>
+<rect x="1238" y="806" width="150" height="34" rx="8" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="1238" y="806" width="150" height="34" rx="8" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="1313.0" y="826.78" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">Certificar</text>
 <text x="720" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">13 · Certificações — moderador</text>
 </svg>

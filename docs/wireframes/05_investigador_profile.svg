@@ -83,9 +83,12 @@
 <rect x="388" y="254" width="85.6" height="22" rx="11.0" fill="#3b82f6" stroke="#3b82f6" stroke-width="1" opacity="0.14"/>
 <rect x="388" y="254" width="85.6" height="22" rx="11.0" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.45"/>
 <text x="430.8" y="268.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#3b82f6" font-weight="600" text-anchor="middle" opacity="1">Investigador</text>
-<rect x="481.6" y="254" width="74.0" height="22" rx="11.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
-<rect x="481.6" y="254" width="74.0" height="22" rx="11.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
-<text x="518.6" y="268.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">Verificado</text>
+<rect x="481.6" y="254" width="88.0" height="22" rx="11.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
+<rect x="481.6" y="254" width="88.0" height="22" rx="11.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
+<text x="525.6" y="268.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">Contribuidor</text>
+<rect x="577.6" y="254" width="74.0" height="22" rx="11.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="577.6" y="254" width="74.0" height="22" rx="11.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="614.6" y="268.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">Verificado</text>
 <rect x="1240" y="190" width="140" height="34" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
 <text x="1310.0" y="211.14" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="500" text-anchor="middle" opacity="1">Editar perfil</text>
 <rect x="272.0" y="306" width="270.0" height="78" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
@@ -96,7 +99,7 @@
 <text x="570.0" y="366" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">9</text>
 <rect x="836.0" y="306" width="270.0" height="78" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <text x="852.0" y="336" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1">Datasets</text>
-<text x="852.0" y="366" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">0</text>
+<text x="852.0" y="366" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">4</text>
 <rect x="1118.0" y="306" width="270.0" height="78" rx="10" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <text x="1134.0" y="336" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1">Acessos</text>
 <text x="1134.0" y="366" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">3</text>
@@ -139,6 +142,6 @@
 <line x1="290" y1="816" x2="1382" y2="816" stroke="#1e293b" stroke-width="1" opacity="1"/>
 <text x="290" y="842" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Sessões ativas</text>
 <text x="572" y="842" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">2 dispositivos</text>
-<rect x="572" y="828" width="150" height="30" rx="8" fill="none" stroke="#7f1d1d" stroke-width="1" opacity="1"/>
-<text x="647.0" y="846.96" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#fca5a5" font-weight="500" text-anchor="middle" opacity="1">Terminar sessões</text>
+<rect x="1232" y="828" width="150" height="30" rx="8" fill="none" stroke="#7f1d1d" stroke-width="1" opacity="1"/>
+<text x="1307.0" y="846.96" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#fca5a5" font-weight="500" text-anchor="middle" opacity="1">Terminar sessões</text>
 <text x="720.0" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="0.8">05 · Perfil — investigador</text></svg>
