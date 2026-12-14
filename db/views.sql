@@ -11,9 +11,11 @@ SET CHARACTER SET utf8mb4;
 -- ------------------------------------------------------------------------------
 -- Vista 1: vw_dataset_catalog
 -- Alimenta pesquisa pública, ficha do dataset e barra qualitativa de reviews:
---   - rating das reviews: -1 (Mau), 0 (Neutro), 1 (Bom)
---   - review_score: média qualitativa simples normalizada para [0.00, 1.00]
+--   - rating das reviews: -1 (MAU), 0 (NEUTRA), 1 (BOM)
+--   - avg_rating: média das reviews visíveis na escala -1.00 a +1.00
 --     (NULL se ainda não existirem reviews visíveis)
+--   - qualitative_label: MAU (<= -0.34), NEUTRA, BOM (>= 0.34) ou 'sem_avaliacoes'
+--   - reviews_bom / reviews_neutra / reviews_mau: contagem por classificação
 --   - is_certified: 1 se existir certificação 'aprovado' para o dataset
 -- ------------------------------------------------------------------------------
 CREATE OR REPLACE VIEW vw_dataset_catalog AS
@@ -25,22 +27,21 @@ SELECT
     d.name,
     d.description,
     d.dataset_version,
-    d.license,
     d.visibility,
-    d.status,
     d.price,
     d.sample_rate,
     d.device_model,
     d.connection,
-    d.file_path,
     COALESCE(dl.total_downloads, 0) AS downloads,
     COALESCE(rv.review_count, 0) AS review_count,
     ROUND(rv.avg_rating, 2) AS avg_rating,
-    ROUND((rv.avg_rating + 1) / 2.0, 2) AS review_score,
+    COALESCE(rv.reviews_bom, 0) AS reviews_bom,
+    COALESCE(rv.reviews_neutra, 0) AS reviews_neutra,
+    COALESCE(rv.reviews_mau, 0) AS reviews_mau,
     CASE
         WHEN COALESCE(rv.review_count, 0) = 0 THEN 'sem_avaliacoes'
-        WHEN ((rv.avg_rating + 1) / 2.0) < 0.35 THEN 'mau'
-        WHEN ((rv.avg_rating + 1) / 2.0) >= 0.70 THEN 'bom'
+        WHEN ROUND(rv.avg_rating, 2) <= -0.34 THEN 'mau'
+        WHEN ROUND(rv.avg_rating, 2) >= 0.34 THEN 'bom'
         ELSE 'neutro'
     END AS qualitative_label,
     (cert.dataset_id IS NOT NULL) AS is_certified,
@@ -62,7 +63,10 @@ LEFT JOIN (
     SELECT
         dataset_id,
         COUNT(*) AS review_count,
-        AVG(rating) AS avg_rating
+        AVG(rating) AS avg_rating,
+        SUM(rating = 1) AS reviews_bom,
+        SUM(rating = 0) AS reviews_neutra,
+        SUM(rating = -1) AS reviews_mau
     FROM reviews
     WHERE hidden = FALSE
     GROUP BY dataset_id
@@ -134,14 +138,8 @@ WHERE rep.status IN ('aberto', 'em_analise');
 CREATE OR REPLACE VIEW vw_monthly_downloads AS
 SELECT
     DATE_FORMAT(dl.downloaded_at, '%Y-%m') AS `year_month`,
-    YEAR(dl.downloaded_at) AS download_year,
-    MONTH(dl.downloaded_at) AS download_month,
     COUNT(*) AS total_downloads,
     COUNT(DISTINCT dl.user_id) AS unique_users,
     COUNT(DISTINCT dl.dataset_id) AS active_datasets
 FROM downloads dl
-GROUP BY
-    DATE_FORMAT(dl.downloaded_at, '%Y-%m'),
-    YEAR(dl.downloaded_at),
-    MONTH(dl.downloaded_at)
-ORDER BY `year_month` DESC;
+GROUP BY DATE_FORMAT(dl.downloaded_at, '%Y-%m');

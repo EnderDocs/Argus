@@ -24,33 +24,35 @@ TRUNCATE TABLE users;
 
 -- ------------------------------------------------------------------------------
 -- 1. Utilizadores (users)
+--    flags é SET: '' = sem flags; pode acumular ex.: 'verificado,sinalizado'
 -- ------------------------------------------------------------------------------
-INSERT INTO users (user_id, nome, email, password_hash, role, flags, affiliation, last_activity_at, created_at) VALUES
-(1, 'Administrador Argus', 'admin@argus.isep.ipp.pt', 'pbkdf2_sha256$600000$A1WhWg5Ikao8THCl$g36M3JiaBKFfsw6EK6Co0li0bsdSdl3xPFr6Z6N0o9c=', 'admin', 'ativo', 'DEE / ISEP', NOW(), NOW()),
-(2, 'Inês Curadora', 'ines.moderadora@argus.isep.ipp.pt', 'pbkdf2_sha256$600000$7oILliwfI1a8Lhzf$Tu64/SYfhkFUATk1WNIGilB3/ZF8qXZ9allvj+EwslQ=', 'moderador', 'verificado', 'Laboratório de Robótica ISEP', NOW(), NOW()),
-(3, 'Rui Contribuidor', 'rui.contribuidor@isep.ipp.pt', 'pbkdf2_sha256$600000$5BA6HUhgCUVybyWn$MIt9gtYNaP+yf6DbpKkJuNOKxrt0QMhSGF3yZYUe6X0=', 'investigador,contribuidor', 'verificado', 'Doutorando INESC TEC / ISEP', NOW(), NOW()),
-(4, 'Ana Investigadora', 'ana.investigadora@fe.up.pt', 'pbkdf2_sha256$600000$Q2JPPuJ1862I5CP4$MLLcGLWQFOjYqGBESNNzzGbWUw8MlrD4Qq0WLqAr5TI=', 'investigador', 'ativo', 'FEUP — Engenharia Eletrotécnica', NOW(), NOW()),
-(5, 'Carlos Investigador', 'carlos.robotica@ua.pt', 'pbkdf2_sha256$600000$F6lb9hS2A7bZCPwm$7xBqlRIsyNZTjE6ENxMXwlz5fQPStakFUp+1NW0jYag=', 'investigador', 'ativo', 'Universidade de Aveiro', NOW(), NOW()),
-(6, 'Mariana Silva', 'mariana.silva@robotics.org', 'pbkdf2_sha256$600000$u1L8bkpo8nP8XrBU$3g2QXOwTtuigi118FUp4OVzKu91iGtUdS/OZQcuoE4Q=', 'investigador,contribuidor', 'ativo', 'Open Robotics Foundation', NOW(), NOW()),
-(7, 'Pedro Suspenso', 'pedro.infrator@spam.pt', 'pbkdf2_sha256$600000$wK7zTgg173LXvdZp$/NUq0l0xDOw3KLEL8mWCGwmfMUYW5LyiI96oAWTLIS4=', 'investigador', 'suspenso', 'Conta Experimental', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(NOW(), INTERVAL 60 DAY)),
-(8, 'Tiago Antigo', 'tiago.antigo@isep.ipp.pt', 'pbkdf2_sha256$600000$NYXX39xT7YMO2Xsv$/nfjL5oB71Jw8CqVNMxY9bNaOskDjSumk0r4zZ/BNfI=', 'investigador', 'ativo', 'Ex-Estudante ISEP', DATE_SUB(NOW(), INTERVAL 15 MONTH), DATE_SUB(NOW(), INTERVAL 18 MONTH));
+INSERT INTO users (user_id, nome, email, password_hash, role, flags, affiliation, created_at) VALUES
+(1, 'Administrador Argus', 'admin@argus.isep.ipp.pt', 'pbkdf2_sha256$600000$A1WhWg5Ikao8THCl$g36M3JiaBKFfsw6EK6Co0li0bsdSdl3xPFr6Z6N0o9c=', 'admin', 'verificado', 'DEE / ISEP', NOW()),
+(2, 'Inês Curadora', 'ines.moderadora@argus.isep.ipp.pt', 'pbkdf2_sha256$600000$7oILliwfI1a8Lhzf$Tu64/SYfhkFUATk1WNIGilB3/ZF8qXZ9allvj+EwslQ=', 'moderador', 'verificado', 'Laboratório de Robótica ISEP', NOW()),
+(3, 'Rui Contribuidor', 'rui.contribuidor@isep.ipp.pt', 'pbkdf2_sha256$600000$5BA6HUhgCUVybyWn$MIt9gtYNaP+yf6DbpKkJuNOKxrt0QMhSGF3yZYUe6X0=', 'investigador,contribuidor', 'verificado', 'Doutorando INESC TEC / ISEP', NOW()),
+(4, 'Ana Investigadora', 'ana.investigadora@fe.up.pt', 'pbkdf2_sha256$600000$Q2JPPuJ1862I5CP4$MLLcGLWQFOjYqGBESNNzzGbWUw8MlrD4Qq0WLqAr5TI=', 'investigador', '', 'FEUP — Engenharia Eletrotécnica', NOW()),
+(5, 'Carlos Investigador', 'carlos.robotica@ua.pt', 'pbkdf2_sha256$600000$F6lb9hS2A7bZCPwm$7xBqlRIsyNZTjE6ENxMXwlz5fQPStakFUp+1NW0jYag=', 'investigador', '', 'Universidade de Aveiro', NOW()),
+(6, 'Mariana Silva', 'mariana.silva@robotics.org', 'pbkdf2_sha256$600000$u1L8bkpo8nP8XrBU$3g2QXOwTtuigi118FUp4OVzKu91iGtUdS/OZQcuoE4Q=', 'investigador,contribuidor', '', 'Open Robotics Foundation', NOW()),
+(7, 'Pedro Suspenso', 'pedro.infrator@spam.pt', 'pbkdf2_sha256$600000$wK7zTgg173LXvdZp$/NUq0l0xDOw3KLEL8mWCGwmfMUYW5LyiI96oAWTLIS4=', 'investigador', 'suspenso', 'Conta Experimental', DATE_SUB(NOW(), INTERVAL 60 DAY)),
+(8, 'Carla Banida', 'carla.banida@spam.pt', 'pbkdf2_sha256$600000$NYXX39xT7YMO2Xsv$/nfjL5oB71Jw8CqVNMxY9bNaOskDjSumk0r4zZ/BNfI=', 'investigador', 'banido', 'Conta Experimental', DATE_SUB(NOW(), INTERVAL 90 DAY)),
+(9, 'Tiago Sinalizado', 'tiago.sinalizado@isep.ipp.pt', 'pbkdf2_sha256$600000$NYXX39xT7YMO2Xsv$/nfjL5oB71Jw8CqVNMxY9bNaOskDjSumk0r4zZ/BNfI=', 'investigador', 'sinalizado', 'Ex-Estudante ISEP', DATE_SUB(NOW(), INTERVAL 18 MONTH));
 
 -- ------------------------------------------------------------------------------
 -- 2. Datasets (12 registos com pathing data/datasets/{user_id}/{dataset_id}/...)
 -- ------------------------------------------------------------------------------
-INSERT INTO datasets (dataset_id, owner_id, name, description, dataset_version, license, visibility, status, price, sample_rate, device_model, connection, file_path) VALUES
-(1, 3, 'IMU e Odometria em Corredor Fechado', 'Série temporal de navegação indoor com robô móvel diferencial em piso cerâmico.', 'v1.2', 'CC-BY-4.0', 'publico', 'publicado', 0.00, 100.000, 'TurtleBot4 / Xsens MTi-3', 'wired', 'data/datasets/3/1/imu_odometria_corredor.csv'),
-(2, 6, 'Deslizamento de Rodas em Piso Molhado', 'Testes controlados de derrapagem com robô omnidirecional em ambiente industrial.', 'v2.0', 'MIT', 'publico', 'publicado', 0.00, 200.000, 'Robotino Festo + Bosch BNO055', 'wired', 'data/datasets/6/2/deslizamento_piso_molhado.csv'),
-(3, 3, 'Subida de Degraus e Obstáculos com Quadrúpede', 'Força de contacto e IMU durante subida de escadas de 18 cm.', 'v1.0', 'CC-BY-NC-4.0', 'privado', 'publicado', 0.00, 400.000, 'Boston Dynamics Spot', 'wireless', 'data/datasets/3/3/quadrupede_degraus.csv'),
-(4, 6, 'Vibração Espectral de Braço Robótico Industrial', 'Sinais de vibração em 6-DOF durante operações de fresagem leve.', 'v1.0', 'Proprietary', 'privado', 'publicado', 15.00, 1000.000, 'UR5e + PCB Piezotronics', 'wired', 'data/datasets/6/4/vibracao_ur5e.csv'),
-(5, 3, 'Navegação Exterior em Robô Agrícola com GPS e IMU', 'Recolha em vinha com declive entre 5% e 15%.', 'v1.1', 'CC-BY-4.0', 'publico', 'publicado', 0.00, 50.000, 'Husky A200 + u-blox ZED-F9P', 'wireless', 'data/datasets/3/5/agro_gps_imu.csv'),
-(6, 6, 'Voo Estacionário de Drone sob Rajadas de Vento', 'Telemetria de quadrotor sujeito a perturbações laterais em túnel de vento.', 'v1.0', 'Apache-2.0', 'publico', 'publicado', 0.00, 250.000, 'PX4 Holybro S500', 'wireless', 'data/datasets/6/6/drone_vento.csv'),
-(7, 3, 'Trajetórias de Calibração Sensor-to-Sensor', 'Movimentos em 8 para calibração extrínseca IMU-Odometria.', 'v1.0', 'MIT', 'publico', 'publicado', 0.00, 200.000, 'Clearpath Jackal', 'wired', 'data/datasets/3/7/calibracao_sensor_to_sensor.csv'),
-(8, 6, 'Locomoção em Relva Alta e Lama (Quadrúpede)', 'Marcha trote e crawl em terreno deformável exterior.', 'v1.0', 'CC-BY-4.0', 'privado', 'publicado', 20.00, 300.000, 'Unitree Go1 Edu', 'wireless', 'data/datasets/6/8/relva_lama_go1.csv'),
-(9, 3, 'Impacto e Choque em Manipulação Robótica', 'Picos de força e torque durante contacto rígido de garra paralela.', 'v1.0', 'CC0-1.0', 'publico', 'publicado', 0.00, 500.000, 'Franka Emika Panda', 'wired', 'data/datasets/3/9/impacto_manipulador.csv'),
-(10, 6, 'Navegação em Pomares Sem Cobertura GPS', 'Dead-reckoning puro por encoders e giroscópio sob copa densa.', 'v1.0', 'CC-BY-4.0', 'publico', 'publicado', 0.00, 100.000, 'AgriBot Custom V2', 'wired', 'data/datasets/6/10/pomar_dead_reckoning.csv'),
-(11, 3, 'Manobras Agressivas de Quadrotor em Espaço Confinado', 'Acelerações até 3G e inversões rápidas em arena indoor.', 'v1.0', 'MIT', 'publico', 'publicado', 0.00, 500.000, 'Crazyflie 2.1 + Optitrack', 'wireless', 'data/datasets/3/11/quadrotor_confinado.csv'),
-(12, 6, 'Repetibilidade de Trajetória em Robô de Entrega', '10 voltas idênticas em corredor hospitalar para estudo de deriva.', 'v1.0', 'CC-BY-4.0', 'privado', 'rascunho', 0.00, 100.000, 'MiR100 Autonomous', 'wired', 'data/datasets/6/12/entrega_repetibilidade.csv');
+INSERT INTO datasets (dataset_id, owner_id, name, description, dataset_version, visibility, status, price, sample_rate, device_model, connection, file_path) VALUES
+(1, 3, 'IMU e Odometria em Corredor Fechado', 'Série temporal de navegação indoor com robô móvel diferencial em piso cerâmico.', 'v1.2', 'publico', 'publicado', 0.00, 100.000, 'TurtleBot4 / Xsens MTi-3', 'wired', 'data/datasets/3/1/imu_odometria_corredor.csv'),
+(2, 6, 'Deslizamento de Rodas em Piso Molhado', 'Testes controlados de derrapagem com robô omnidirecional em ambiente industrial.', 'v2.0', 'publico', 'publicado', 0.00, 200.000, 'Robotino Festo + Bosch BNO055', 'wired', 'data/datasets/6/2/deslizamento_piso_molhado.csv'),
+(3, 3, 'Subida de Degraus e Obstáculos com Quadrúpede', 'Força de contacto e IMU durante subida de escadas de 18 cm.', 'v1.0', 'privado', 'publicado', 0.00, 400.000, 'Boston Dynamics Spot', 'wireless', 'data/datasets/3/3/quadrupede_degraus.csv'),
+(4, 6, 'Vibração Espectral de Braço Robótico Industrial', 'Sinais de vibração em 6-DOF durante operações de fresagem leve.', 'v1.0', 'privado', 'publicado', 15.00, 1000.000, 'UR5e + PCB Piezotronics', 'wired', 'data/datasets/6/4/vibracao_ur5e.csv'),
+(5, 3, 'Navegação Exterior em Robô Agrícola com GPS e IMU', 'Recolha em vinha com declive entre 5% e 15%.', 'v1.1', 'publico', 'publicado', 0.00, 50.000, 'Husky A200 + u-blox ZED-F9P', 'wireless', 'data/datasets/3/5/agro_gps_imu.csv'),
+(6, 6, 'Voo Estacionário de Drone sob Rajadas de Vento', 'Telemetria de quadrotor sujeito a perturbações laterais em túnel de vento.', 'v1.0', 'publico', 'publicado', 0.00, 250.000, 'PX4 Holybro S500', 'wireless', 'data/datasets/6/6/drone_vento.csv'),
+(7, 3, 'Trajetórias de Calibração Sensor-to-Sensor', 'Movimentos em 8 para calibração extrínseca IMU-Odometria.', 'v1.0', 'publico', 'publicado', 0.00, 200.000, 'Clearpath Jackal', 'wired', 'data/datasets/3/7/calibracao_sensor_to_sensor.csv'),
+(8, 6, 'Locomoção em Relva Alta e Lama (Quadrúpede)', 'Marcha trote e crawl em terreno deformável exterior.', 'v1.0', 'privado', 'publicado', 20.00, 300.000, 'Unitree Go1 Edu', 'wireless', 'data/datasets/6/8/relva_lama_go1.csv'),
+(9, 3, 'Impacto e Choque em Manipulação Robótica', 'Picos de força e torque durante contacto rígido de garra paralela.', 'v1.0', 'publico', 'publicado', 0.00, 500.000, 'Franka Emika Panda', 'wired', 'data/datasets/3/9/impacto_manipulador.csv'),
+(10, 6, 'Navegação em Pomares Sem Cobertura GPS', 'Dead-reckoning puro por encoders e giroscópio sob copa densa.', 'v1.0', 'publico', 'publicado', 0.00, 100.000, 'AgriBot Custom V2', 'wired', 'data/datasets/6/10/pomar_dead_reckoning.csv'),
+(11, 3, 'Manobras Agressivas de Quadrotor em Espaço Confinado', 'Acelerações até 3G e inversões rápidas em arena indoor.', 'v1.0', 'publico', 'publicado', 0.00, 500.000, 'Crazyflie 2.1 + Optitrack', 'wireless', 'data/datasets/3/11/quadrotor_confinado.csv'),
+(12, 6, 'Repetibilidade de Trajetória em Robô de Entrega', '10 voltas idênticas em corredor hospitalar para estudo de deriva.', 'v1.0', 'privado', 'rascunho', 0.00, 100.000, 'MiR100 Autonomous', 'wired', 'data/datasets/6/12/entrega_repetibilidade.csv');
 
 -- ------------------------------------------------------------------------------
 -- 3. Sensores dos Datasets (dataset_sensors)
@@ -130,10 +132,10 @@ INSERT INTO downloads (dataset_id, user_id, downloaded_at) VALUES
 
 -- ------------------------------------------------------------------------------
 -- 7. Avaliações Qualitativas (reviews: -1 Mau, 0 Neutro, 1 Bom)
---    - Dataset 1: 3x Bom -> score 1.00 ('bom')
---    - Dataset 2: 2x Bom + 1x Neutro -> score 0.83 ('bom')
---    - Dataset 5: 1x Bom + 1x Neutro + 1x Mau? -> ex.: 2x Neutro + 1x Bom = 0.67 ('neutro')
---    - Dataset 6: 3x Mau -> score 0.00 ('mau') para testar Q6
+--    - Dataset 1: 3x Bom -> média 1.00 ('bom')
+--    - Dataset 2: 2x Bom + 1x Neutro -> média 0.67 ('bom')
+--    - Dataset 5: 1x Bom + 2x Neutro -> média 0.33 ('neutro')
+--    - Dataset 6: 3x Mau -> média -1.00 ('mau') para testar Q6
 -- ------------------------------------------------------------------------------
 INSERT INTO reviews (review_id, dataset_id, user_id, rating, comment, hidden, created_at) VALUES
 (1, 1, 4, 1, 'Dados perfeitos, sincronização IMU/encoders impecável para ROS 2.', FALSE, DATE_SUB(NOW(), INTERVAL 12 DAY)),
@@ -155,7 +157,8 @@ INSERT INTO reviews (review_id, dataset_id, user_id, rating, comment, hidden, cr
 INSERT INTO reports (report_id, reporter_id, dataset_id, target_user_id, category, description, status, resolved_by, resolved_at, resolution_note) VALUES
 (1, 4, 5, NULL, 'metadados_incorretos', 'A frequência indicada na ficha do GPS aparece a 50 Hz mas os pacotes NMEA estão a 10 Hz.', 'aberto', NULL, NULL, NULL),
 (2, 2, NULL, 7, 'comportamento', 'Envio repetido de mensagens comerciais externas não solicitadas.', 'em_analise', NULL, NULL, NULL),
-(3, 5, 6, NULL, 'ficheiro_corrompido', 'Suspeita de valores saturados na coluna az.', 'resolvido', 2, DATE_SUB(NOW(), INTERVAL 2 DAY), 'Contribuidor notificado para rever calibração.');
+(3, 5, 6, NULL, 'ficheiro_corrompido', 'Suspeita de valores saturados na coluna az.', 'resolvido', 2, DATE_SUB(NOW(), INTERVAL 2 DAY), 'Contribuidor notificado para rever calibração.'),
+(4, 4, NULL, 9, 'comportamento', 'Utilizador reincidente em comentários ofensivos nas reviews.', 'aberto', NULL, NULL, NULL);
 
 -- ------------------------------------------------------------------------------
 -- 9. Certificações (certifications)

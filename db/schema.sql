@@ -16,22 +16,6 @@ DROP VIEW IF EXISTS vw_monthly_downloads;
 DROP VIEW IF EXISTS vw_moderation_queue;
 DROP VIEW IF EXISTS vw_dataset_catalog;
 
--- Limpeza de eventuais tabelas legadas
-DROP TABLE IF EXISTS audit_log;
-DROP TABLE IF EXISTS user_flags;
-DROP TABLE IF EXISTS dataset_inquiries;
-DROP TABLE IF EXISTS access_requests;
-DROP TABLE IF EXISTS certification_evidence;
-DROP TABLE IF EXISTS certification_requests;
-DROP TABLE IF EXISTS dataset_channels;
-DROP TABLE IF EXISTS dataset_versions;
-DROP TABLE IF EXISTS licenses;
-DROP TABLE IF EXISTS units;
-DROP TABLE IF EXISTS sensor_types;
-DROP TABLE IF EXISTS platform_types;
-DROP TABLE IF EXISTS user_roles;
-DROP TABLE IF EXISTS roles;
-
 -- Limpeza das 11 tabelas oficiais
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS certifications;
@@ -54,13 +38,11 @@ CREATE TABLE users (
     email            VARCHAR(255) NOT NULL,
     password_hash    VARCHAR(255) NOT NULL,
     role             SET('investigador','contribuidor','moderador','admin') NOT NULL DEFAULT 'investigador',
-    flags            ENUM('ativo','desativado','suspenso','banido','verificado','sinalizado') NOT NULL DEFAULT 'ativo',
+    flags            SET('suspenso','banido','verificado','sinalizado') NOT NULL DEFAULT '',
     affiliation      VARCHAR(200) NULL COMMENT 'Equipa, grupo ou instituição (team/group)',
-    last_activity_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Base para varredura anual de inatividade',
     created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    UNIQUE KEY uq_users_email (email),
-    INDEX idx_users_flags_activity (flags, last_activity_at)
+    UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
@@ -71,8 +53,7 @@ CREATE TABLE datasets (
     owner_id        BIGINT UNSIGNED NOT NULL,
     name            VARCHAR(200) NOT NULL,
     description     TEXT NOT NULL,
-    dataset_version VARCHAR(100) NOT NULL DEFAULT 'v1.0',
-    license         VARCHAR(100) NOT NULL DEFAULT 'CC-BY-4.0',
+    dataset_version VARCHAR(100) NOT NULL DEFAULT 'v1.0' COMMENT 'Versão indicada pelo utilizador (informativa)',
     visibility      ENUM('publico','privado') NOT NULL DEFAULT 'publico',
     status          ENUM('publicado','escondido','rascunho') NOT NULL DEFAULT 'publicado',
     price           DECIMAL(10,2) NOT NULL DEFAULT 0.00,
@@ -88,8 +69,7 @@ CREATE TABLE datasets (
     CONSTRAINT chk_datasets_price CHECK (price >= 0.00),
     CONSTRAINT chk_datasets_sample_rate CHECK (sample_rate IS NULL OR sample_rate > 0),
 
-    INDEX idx_datasets_catalog (status, visibility, created_at),
-    INDEX idx_datasets_owner (owner_id)
+    INDEX idx_datasets_catalog (status, visibility, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
@@ -103,13 +83,11 @@ CREATE TABLE dataset_sensors (
     details    TEXT NULL,
 
     CONSTRAINT fk_sensors_dataset
-        FOREIGN KEY (dataset_id) REFERENCES datasets(dataset_id) ON DELETE CASCADE,
-
-    INDEX idx_sensors_dataset (dataset_id)
+        FOREIGN KEY (dataset_id) REFERENCES datasets(dataset_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 4. Tabela tags (inclui plataformas adicionadas pelo utilizador)
+-- 4. Tabela tags (taxonomia aberta; exceção à regra de não usar tabela própria)
 -- ------------------------------------------------------------------------------
 CREATE TABLE tags (
     tag_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -133,7 +111,10 @@ CREATE TABLE dataset_tags (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 6. Tabela dataset_access (pedido + concessão na mesma linha; sem revogação)
+-- 6. Tabela dataset_access (pedido + concessão na mesma linha; o workflow é o status)
+--    'pendente' -> decidido pelo contribuidor (price = 0)
+--    'em_validacao' -> decidido pelo moderador (price > 0)
+--    A nota de decisão é obrigatória quando o pedido é decidido (RN-24).
 -- ------------------------------------------------------------------------------
 CREATE TABLE dataset_access (
     access_id     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -153,13 +134,17 @@ CREATE TABLE dataset_access (
         FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
     CONSTRAINT fk_access_decided_by
         FOREIGN KEY (decided_by) REFERENCES users(user_id) ON DELETE SET NULL,
+    CONSTRAINT chk_access_decision CHECK (
+        status IN ('pendente','em_validacao')
+        OR (decision_note IS NOT NULL AND TRIM(decision_note) <> '')
+    ),
 
     UNIQUE KEY uq_access_dataset_user (dataset_id, user_id),
     INDEX idx_access_status (status, requested_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 7. Tabela downloads (suporta métricas mensais e elegibilidade de reviews)
+-- 7. Tabela downloads (evento; permite métricas mensais)
 -- ------------------------------------------------------------------------------
 CREATE TABLE downloads (
     download_id   BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -172,8 +157,7 @@ CREATE TABLE downloads (
     CONSTRAINT fk_downloads_user
         FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
 
-    INDEX idx_downloads_dataset_date (dataset_id, downloaded_at),
-    INDEX idx_downloads_user (user_id, dataset_id)
+    INDEX idx_downloads_dataset_date (dataset_id, downloaded_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
@@ -183,7 +167,7 @@ CREATE TABLE reviews (
     review_id  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     dataset_id BIGINT UNSIGNED NOT NULL,
     user_id    BIGINT UNSIGNED NOT NULL,
-    rating     TINYINT NOT NULL,
+    rating     TINYINT NOT NULL COMMENT '-1 = mau, 0 = neutro, 1 = bom',
     comment    VARCHAR(500) NULL,
     hidden     BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -229,37 +213,39 @@ CREATE TABLE reports (
 
 -- ------------------------------------------------------------------------------
 -- 10. Tabela certifications (selo anti-IA / origem física real validado por moderador)
+--     RN-09 (um pedido pendente por dataset) é validada pelo backend antes do INSERT.
 -- ------------------------------------------------------------------------------
 CREATE TABLE certifications (
-    cert_id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id        BIGINT UNSIGNED NOT NULL,
-    status            ENUM('pendente','aprovado','rejeitado') NOT NULL DEFAULT 'pendente',
-    robot_desc        TEXT NOT NULL,
-    env_desc          TEXT NOT NULL,
-    evidence_path     VARCHAR(500) NULL COMMENT 'Evidências em /data/evidence/',
-    requested_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    decided_by        BIGINT UNSIGNED NULL,
-    decided_at        DATETIME NULL,
-    decision_note     TEXT NULL,
-    active_dataset_id BIGINT UNSIGNED GENERATED ALWAYS AS (
-        CASE WHEN status = 'pendente' THEN dataset_id ELSE NULL END
-    ) STORED,
+    cert_id       BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    dataset_id    BIGINT UNSIGNED NOT NULL,
+    status        ENUM('pendente','aprovado','rejeitado') NOT NULL DEFAULT 'pendente',
+    robot_desc    TEXT NOT NULL,
+    env_desc      TEXT NOT NULL,
+    evidence_path VARCHAR(500) NULL COMMENT 'Evidências em /data/evidence/',
+    requested_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    decided_by    BIGINT UNSIGNED NULL,
+    decided_at    DATETIME NULL,
+    decision_note TEXT NULL,
 
     CONSTRAINT fk_cert_dataset
         FOREIGN KEY (dataset_id) REFERENCES datasets(dataset_id) ON DELETE CASCADE,
     CONSTRAINT fk_cert_decided_by
         FOREIGN KEY (decided_by) REFERENCES users(user_id) ON DELETE SET NULL,
+    CONSTRAINT chk_cert_decision CHECK (
+        status = 'pendente'
+        OR (decision_note IS NOT NULL AND TRIM(decision_note) <> '')
+    ),
 
-    UNIQUE KEY uq_cert_pending_dataset (active_dataset_id),
     INDEX idx_cert_dataset_status (dataset_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------------------------
--- 11. Tabela messages (I5/C5; thread através de parent_id)
+-- 11. Tabela messages (I5/C5; conversa user-to-user, thread via parent_id)
+--     O dataset é apenas contexto da mensagem e pode mudar ao longo da conversa.
 -- ------------------------------------------------------------------------------
 CREATE TABLE messages (
     message_id  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id  BIGINT UNSIGNED NOT NULL,
+    dataset_id  BIGINT UNSIGNED NOT NULL COMMENT 'Dataset em contexto (pode mudar entre mensagens)',
     sender_id   BIGINT UNSIGNED NOT NULL,
     receiver_id BIGINT UNSIGNED NOT NULL,
     parent_id   BIGINT UNSIGNED NULL,
@@ -277,7 +263,7 @@ CREATE TABLE messages (
         FOREIGN KEY (parent_id) REFERENCES messages(message_id) ON DELETE CASCADE,
     CONSTRAINT chk_messages_participants CHECK (sender_id <> receiver_id),
 
-    INDEX idx_messages_thread (dataset_id, parent_id, created_at),
+    INDEX idx_messages_pair (sender_id, receiver_id, created_at),
     INDEX idx_messages_receiver (receiver_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

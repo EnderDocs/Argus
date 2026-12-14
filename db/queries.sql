@@ -16,7 +16,7 @@ SELECT
     d.name,
     u.nome AS owner_name,
     d.sample_rate,
-    d.license
+    d.connection
 FROM datasets d
 JOIN users u ON u.user_id = d.owner_id
 JOIN dataset_tags dt ON dt.dataset_id = d.dataset_id
@@ -42,16 +42,16 @@ ORDER BY total_downloads_received DESC
 LIMIT 10;
 
 -- ------------------------------------------------------------------------------
--- Q3: Datasets certificados agrupados por licença
+-- Q3: Datasets certificados agrupados por tipo de conexão (wired/wireless)
 -- ------------------------------------------------------------------------------
 SELECT
-    d.license,
+    d.connection,
     COUNT(DISTINCT d.dataset_id) AS certified_datasets_count
 FROM datasets d
 JOIN certifications c ON c.dataset_id = d.dataset_id
 WHERE c.status = 'aprovado'
   AND d.status = 'publicado'
-GROUP BY d.license
+GROUP BY d.connection
 ORDER BY certified_datasets_count DESC;
 
 -- ------------------------------------------------------------------------------
@@ -70,7 +70,10 @@ ORDER BY created_at ASC;
 
 -- ------------------------------------------------------------------------------
 -- Q5: Pedidos de acesso pendentes nos datasets de um contribuidor
+--     @owner_id = id do contribuidor autenticado (substituir pelo valor real)
 -- ------------------------------------------------------------------------------
+SET @owner_id = 3;
+
 SELECT
     da.access_id,
     d.name AS dataset_name,
@@ -83,26 +86,31 @@ SELECT
 FROM dataset_access da
 JOIN datasets d ON d.dataset_id = da.dataset_id
 JOIN users req ON req.user_id = da.user_id
-WHERE d.owner_id = 3
+WHERE d.owner_id = @owner_id
   AND da.status IN ('pendente', 'em_validacao')
 ORDER BY da.requested_at ASC;
 
 -- ------------------------------------------------------------------------------
--- Q6: Datasets com 3+ reviews visíveis e média qualitativa baixa (Mau < 0.35)
+-- Q6: Datasets com 3+ reviews visíveis e média qualitativa baixa (MAU <= -0.34)
 -- ------------------------------------------------------------------------------
 SELECT
     d.dataset_id,
     d.name,
     u.nome AS owner_name,
     COUNT(r.review_id) AS total_reviews,
-    ROUND((AVG(r.rating) + 1) / 2.0, 2) AS review_score
+    ROUND(AVG(r.rating), 2) AS avg_rating,
+    CASE
+        WHEN ROUND(AVG(r.rating), 2) <= -0.34 THEN 'mau'
+        WHEN ROUND(AVG(r.rating), 2) >= 0.34 THEN 'bom'
+        ELSE 'neutro'
+    END AS qualitative_label
 FROM datasets d
 JOIN users u ON u.user_id = d.owner_id
 JOIN reviews r ON r.dataset_id = d.dataset_id
 WHERE r.hidden = FALSE
 GROUP BY d.dataset_id, d.name, u.nome
 HAVING COUNT(r.review_id) >= 3
-   AND ((AVG(r.rating) + 1) / 2.0) < 0.35;
+   AND ROUND(AVG(r.rating), 2) <= -0.34;
 
 -- ------------------------------------------------------------------------------
 -- Q7: Downloads mensais nos últimos 12 meses
@@ -117,15 +125,20 @@ WHERE `year_month` >= DATE_FORMAT(DATE_SUB(NOW(), INTERVAL 12 MONTH), '%Y-%m')
 ORDER BY `year_month` ASC;
 
 -- ------------------------------------------------------------------------------
--- Q8: Contas elegíveis para varredura anual de desativação (> 1 ano sem ações)
+-- Q8: Utilizadores sinalizados pelo moderador à espera de decisão do admin
+--     (flag 'sinalizado'; a suspensão é competência exclusiva do admin — RN-25)
 -- ------------------------------------------------------------------------------
 SELECT
-    user_id,
-    nome,
-    email,
-    flags,
-    last_activity_at
-FROM users
-WHERE flags = 'ativo'
-  AND last_activity_at < DATE_SUB(NOW(), INTERVAL 1 YEAR)
-ORDER BY last_activity_at ASC;
+    u.user_id,
+    u.nome,
+    u.email,
+    u.role,
+    u.flags,
+    COUNT(rep.report_id) AS reports_abertos
+FROM users u
+LEFT JOIN reports rep
+       ON rep.target_user_id = u.user_id
+      AND rep.status IN ('aberto', 'em_analise')
+WHERE FIND_IN_SET('sinalizado', u.flags) > 0
+GROUP BY u.user_id, u.nome, u.email, u.role, u.flags
+ORDER BY reports_abertos DESC, u.nome ASC;
