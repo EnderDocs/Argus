@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<title>03 Entrar / Criar conta</title>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#0a0f1d" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="0" y="0" width="720" height="900" rx="0" fill="#0f172a" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="720" y1="0" x2="720" y2="900" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<rect x="60" y="44" width="40" height="40" rx="11.0" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="80.0" cy="64.0" r="3.84" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="86.144" y1="64.0" x2="89.984" y2="64.0" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="73.856" y1="64.0" x2="70.016" y2="64.0" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="80.0" y1="70.144" x2="80.0" y2="73.984" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="80.0" y1="57.856" x2="80.0" y2="54.016" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<text x="112" y="72.0" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Argus</text>
+<text x="60" y="150" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Criar conta</text>
+<text x="60" y="174" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Leva menos de um minuto.</text>
+<rect x="60" y="200" width="288" height="42" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<circle cx="132.39999999999998" cy="221.8" r="6.4" fill="#e2e8f0" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M126.77 218.12 L126.13 212.68 L131.12 215.11 Z" fill="#e2e8f0" stroke="none" stroke-width="1" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M138.03 218.12 L138.67 212.68 L133.68 215.11 Z" fill="#e2e8f0" stroke="none" stroke-width="1" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150.39999999999998" y="225.2" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="500" text-anchor="start" opacity="1">Continuar com GitHub</text>
+<rect x="372" y="200" width="288" height="42" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<path d="M438.32 221.00 A6.08 6.08 0 0 1 444.40 214.92" fill="none" stroke="#ea4335" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M444.40 214.92 A6.08 6.08 0 0 1 450.42 220.15" fill="none" stroke="#4285f4" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450.18 222.88 A6.08 6.08 0 0 1 444.40 227.08" fill="none" stroke="#34a853" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M444.40 227.08 A6.08 6.08 0 0 1 438.32 221.00" fill="none" stroke="#fbbc05" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="444.4" y1="221.0" x2="451.568" y2="221.0" stroke="#4285f4" stroke-width="2.72" opacity="1"/>
+<text x="462.4" y="225.2" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="500" text-anchor="start" opacity="1">Continuar com Google</text>
+<line x1="60" y1="272" x2="307.3175" y2="272" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<line x1="412.6825" y1="272" x2="660" y2="272" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<text x="360.0" y="276" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">ou com e-mail</text>
+<text x="60" y="302" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">NOME COMPLETO</text>
+<rect x="60" y="310" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="72" y="334.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">Ana Silva</text>
+<text x="60" y="370" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">E-MAIL</text>
+<rect x="60" y="378" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="72" y="402.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">ana.silva@isep.pt</text>
+<text x="60" y="438" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">AFILIAÇÃO / EQUIPA</text>
+<rect x="60" y="446" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="72" y="470.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">ISEP/LSA</text>
+<text x="60" y="506" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">PASSWORD</text>
+<rect x="60" y="514" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="72" y="538.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">••••••••••••</text>
+<rect x="60" y="562" width="141" height="4" rx="2" fill="#10b981" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="213" y="562" width="141" height="4" rx="2" fill="#10b981" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="366" y="562" width="141" height="4" rx="2" fill="#10b981" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="519" y="562" width="141" height="4" rx="2" fill="#1e293b" stroke="none" stroke-width="1" opacity="1"/>
+<text x="60" y="578" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#10b981" font-weight="400" text-anchor="start" opacity="1">Forte · 12 caracteres</text>
+<text x="60" y="602" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">CONFIRMAR PASSWORD</text>
+<rect x="60" y="610" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="72" y="634.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">••••••••••••</text>
+<rect x="60" y="668" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M61 675 L65 679 L73 670" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="680" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Aceito os Termos e a Política de Privacidade</text>
+<rect x="60" y="694" width="14" height="14" rx="3" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="82" y="706" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Quero receber novidades (opcional)</text>
+<rect x="60" y="724" width="600" height="46" rx="8" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
+<text x="360.0" y="751.86" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#ffffff" font-weight="600" text-anchor="middle" opacity="1">Criar conta</text>
+<text x="360" y="800" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="middle" opacity="1">Já tens conta?</text>
+<text x="463.9" y="800" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#f97316" font-weight="700" text-anchor="start" opacity="1">Entrar</text>
+<rect x="780" y="44" width="40" height="40" rx="11.0" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="800.0" cy="64.0" r="3.84" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="806.144" y1="64.0" x2="809.984" y2="64.0" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="793.856" y1="64.0" x2="790.016" y2="64.0" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="800.0" y1="70.144" x2="800.0" y2="73.984" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="800.0" y1="57.856" x2="800.0" y2="54.016" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<text x="832" y="72.0" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Argus</text>
+<text x="780" y="150" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Entrar</text>
+<text x="780" y="174" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Bem-vindo de volta. Introduz os teus dados.</text>
+<rect x="780" y="200" width="288" height="42" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<circle cx="852.4" cy="221.8" r="6.4" fill="#e2e8f0" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M846.77 218.12 L846.13 212.68 L851.12 215.11 Z" fill="#e2e8f0" stroke="none" stroke-width="1" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M858.03 218.12 L858.67 212.68 L853.68 215.11 Z" fill="#e2e8f0" stroke="none" stroke-width="1" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="870.4" y="225.2" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="500" text-anchor="start" opacity="1">Continuar com GitHub</text>
+<rect x="1092" y="200" width="288" height="42" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<path d="M1158.32 221.00 A6.08 6.08 0 0 1 1164.40 214.92" fill="none" stroke="#ea4335" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1164.40 214.92 A6.08 6.08 0 0 1 1170.42 220.15" fill="none" stroke="#4285f4" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1170.18 222.88 A6.08 6.08 0 0 1 1164.40 227.08" fill="none" stroke="#34a853" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1164.40 227.08 A6.08 6.08 0 0 1 1158.32 221.00" fill="none" stroke="#fbbc05" stroke-width="2.72" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1164.4" y1="221.0" x2="1171.568" y2="221.0" stroke="#4285f4" stroke-width="2.72" opacity="1"/>
+<text x="1182.4" y="225.2" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="500" text-anchor="start" opacity="1">Continuar com Google</text>
+<line x1="780" y1="272" x2="1027.3175" y2="272" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<line x1="1132.6825" y1="272" x2="1380" y2="272" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<text x="1080.0" y="276" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">ou com e-mail</text>
+<text x="780" y="302" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">E-MAIL</text>
+<rect x="780" y="310" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="792" y="334.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">ana.silva@isep.pt</text>
+<text x="780" y="370" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="600" text-anchor="start" opacity="1" letter-spacing="0.4">PASSWORD</text>
+<rect x="780" y="378" width="600" height="40" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="792" y="402.32" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">••••••••••••</text>
+<rect x="780" y="438" width="14" height="14" rx="3" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M781 445 L785 449 L793 440" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="802" y="450" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Manter sessão iniciada</text>
+<text x="1380" y="450" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#3b82f6" font-weight="400" text-anchor="end" opacity="1">Esqueceste-te da password?</text>
+<rect x="780" y="474" width="600" height="46" rx="8" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
+<text x="1080.0" y="501.86" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#ffffff" font-weight="600" text-anchor="middle" opacity="1">Entrar</text>
+<rect x="780" y="580" width="600" height="120" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<text x="800" y="610" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1">O TEU PAPEL INICIAL</text>
+<rect x="800" y="624" width="30" height="30" rx="8" fill="#2563eb" stroke="none" stroke-width="1" opacity="0.16"/>
+<circle cx="813" cy="637" r="3" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1"/>
+<path d="M808 646 A5 5 0 0 1 818 646" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M818 635 A3 3 0 0 1 818 640" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M819 642 A4.5 4.5 0 0 1 822 646" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="842" y="636" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#e2e8f0" font-weight="650" text-anchor="start" opacity="1">Investigador</text>
+<text x="842" y="654" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Podes pesquisar, descarregar e avaliar datasets.</text>
+<text x="842" y="672" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Pede ao admin para te tornar Contribuidor.</text>
+<text x="1080" y="840" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">Ao entrar aceitas os Termos e a Política de Privacidade.</text>
+<text x="720" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">03 · Entrar / Criar conta — Visitante</text>
+</svg>

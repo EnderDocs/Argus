@@ -1,0 +1,169 @@
+ARGUS — REQUISITOS DE COMPORTAMENTO DO FRONTEND
+================================================
+Notas funcionais de UI/UX derivadas dos wireframes (docs/wireframes/).
+Uma frase por comportamento, organizadas por tipo de utilizador.
+Referência ao wireframe entre parênteses: (WF 03).
+
+
+------------------------------------------------------------------
+TRANSVERSAL (aplica-se a todos os utilizadores)
+------------------------------------------------------------------
+- Escala de avaliação: -1 (MAU) a +1 (BOM), sendo 0 o NEUTRO.
+- A avaliação é sempre mostrada de forma qualitativa e quantitativa: etiqueta MAU/NEUTRA/BOM + valor com vírgula decimal (ex.: "BOM · 0,67").
+- O valor quantitativo usa duas casas decimais e vírgula como separador decimal (0,67 e não 0.67).
+- Não existe "índice de confiança" (IC) em nenhum ecrã.
+- A avaliação global de um dataset é a média das reviews visíveis, na escala -1 a +1.
+- Reviews ocultadas pela moderação não contam para a média.
+- A certificação é independente das reviews: significa apenas que os dados são reais e vieram de robôs reais.
+- A certificação está ligada a uma versão concreta; uma nova versão repõe a certificação a "não certificada".
+- Uma nova versão apaga/reset as reviews antigas e a certificação, e atualiza o updated_at.
+- Datasets gratuitos não mostram etiqueta de preço; só mostram o ícone/botão de download.
+- O preço só aparece quando é maior do que 0 €.
+- Um dataset pago dá acesso vitalício: não tem data de expiração e não é preciso renovar nem voltar a pagar.
+- Um dataset privado gratuito continua a exigir aprovação de acesso pelo contribuidor.
+- Um dataset público nunca gera pedidos de acesso.
+- Os roles são acumuláveis: um utilizador pode ser, por exemplo, Contribuidor + Investigador.
+- Só o Administrador atribui ou revoga roles a outros utilizadores.
+- O utilizador nunca altera os seus próprios roles.
+- Todas as ações sensíveis ficam registadas no audit_log (aprovações, certificações, despublicações, roles, suspensões).
+- A interface está disponível em Português (pt) e Inglês (en); a preferência é guardada por utilizador.
+- O tema é escuro por omissão, com opção de tema claro.
+- Não existe funcionalidade de seguir/seguidores nem feed social.
+- Não existe SSO institucional (ISEP); a autenticação social é feita com GitHub e Google.
+- Não existe notificação de "pico de downloads".
+- Não existe expiração de acesso pago.
+
+
+------------------------------------------------------------------
+VISITANTE (sem sessão iniciada)
+------------------------------------------------------------------
+- Pode pesquisar datasets por texto, tags e utilizadores.
+- Pode filtrar por visibilidade, certificação, preço, tipo de sensor, conexão wired/wireless e sample rate.
+- Pode consultar a ficha técnica de qualquer dataset público.
+- Pode pré-visualizar a amostra da série temporal (preview_json).
+- Pode consultar os rankings e o perfil público de um contribuidor.
+- Vê os ícones de download, mas se clicar num deles vai para a página de login/criação de conta (WF 01).
+- Se clicar em "Descarregar" na ficha do dataset vai para a página de login/criação de conta (WF 02).
+- Se clicar em "Reportar problema" vai para a página de login/criação de conta (WF 02).
+- Se clicar em "Enviar mensagem ao contribuidor" vai para a página de login/criação de conta (WF 02).
+- Se clicar em "Pedir acesso" a um dataset privado vai para a página de login/criação de conta.
+- Se clicar em "Avaliar" vai para a página de login/criação de conta.
+- O botão de ação está sempre visível; nunca é escondido ao visitante.
+- A página de login e a de criação de conta são a mesma página (WF 03).
+- Na página única de autenticação, o lado esquerdo é "Criar conta" e o lado direito é "Entrar".
+- Pode autenticar-se com GitHub, com Google, ou com e-mail + password.
+- Ao criar conta, o papel inicial é Investigador.
+- A criação de conta indica que o papel de Contribuidor tem de ser pedido ao Administrador.
+- A criação de conta exige aceitação dos Termos e da Política de Privacidade.
+- A subscrição de novidades por e-mail é opcional.
+- A password tem de ter no mínimo 8 caracteres e não pode ser uma password comum.
+- Existe ligação "Esqueceste-te da password?" na área de login.
+- Existe opção "Manter sessão iniciada" na área de login.
+
+
+------------------------------------------------------------------
+INVESTIGADOR (sessão iniciada, papel researcher)
+------------------------------------------------------------------
+- Pode descarregar datasets públicos sem pedir acesso.
+- Para descarregar um dataset privado tem de ter um acesso ativo concedido.
+- Pode pedir acesso a um dataset privado gratuito; o pedido vai para o Contribuidor decidir.
+- Pode pedir acesso a um dataset privado pago; tem de anexar comprovativo de pagamento (PDF/PNG/JPG, máx. 2 MB).
+- O comprovativo de pagamento é obrigatório quando o preço é maior do que 0 €.
+- Não pode ter dois pedidos ativos para o mesmo dataset.
+- Pode avaliar (review) um dataset que já descarregou.
+- A review é qualitativa (MAU / NEUTRA / BOM) e converte-se num valor entre -1 e +1.
+- Só pode ter uma review por dataset.
+- Pode reportar um problema: ficheiro corrompido, metadados incorretos, dados falsos, violação de privacidade.
+- Pode enviar mensagens diretas a outros utilizadores (WF 08).
+- As mensagens são entre utilizadores, não por dataset.
+- O dataset aparece apenas como contexto da conversa.
+- Pode mudar o dataset em contexto sem sair da mesma conversa.
+- Pode pedir correções a um contribuidor por mensagem direta, referindo o dataset XYZ.
+- A biblioteca pessoal lista os datasets a que tem acesso (WF 16).
+- A biblioteca mostra "Acessos ativos" e "Acessos permanentes".
+- Os acessos pagos aparecem como vitalícios, sem data de expiração.
+- Pode consultar e alterar os seus dados pessoais, preferências e segurança (WF 21).
+- Pode terminar as sessões ativas.
+- Pode apagar a conta; apagar a conta remove reviews e mensagens.
+- Apagar a conta não apaga os datasets publicados.
+- Para remover os datasets tem de contactar test@datasets.com diretamente.
+- Recebe notificações de novas mensagens, decisões de acesso, reviews e certificações (WF 17).
+- Não recebe notificações de novos seguidores nem de picos de downloads.
+
+
+------------------------------------------------------------------
+CONTRIBUIDOR (papel contributor, acumulável com researcher)
+------------------------------------------------------------------
+- Pode submeter um dataset público num assistente de 4 passos (WF 07).
+- Os 4 passos são: 1) Informação, 2) Sensores, 3) Ficheiro, 4) Publicação.
+- O passo 1 inclui nome, versão, descrição, visibilidade, preço, sample rate, dispositivo, conexão e tags.
+- O passo 2 mapeia cada sensor (modelo, posição, detalhes) aos canais do CSV.
+- O passo 3 carrega e valida o CSV.
+- O passo 4 mostra o checklist de publicação e o botão "Publicar dataset".
+- O sistema valida o CSV antes de avançar: UTF-8, separador vírgula, primeira coluna timestamp estritamente crescente.
+- Se o CSV for inválido, o sistema indica a linha e a coluna do erro.
+- O sistema calcula a nota de qualidade técnica Q e gera o preview_json.
+- Pode submeter um dataset privado e definir preço ≥ 0 €.
+- Se a visibilidade for "Público", o campo de preço fica desativado (greyed out).
+- Se a visibilidade for "Público", a opção "Aceitar pedidos de acesso" fica desativada (greyed out).
+- O campo de preço e a opção de aceitar pedidos só se aplicam a datasets privados.
+- Pode solicitar certificação de um dataset publicado.
+- A certificação exige descrição do robô, descrição do ambiente e evidências (fotos do setup, folhas de calibração).
+- Os critérios de certificação são: dados de robô real, ausência de dados simulados, e calibração dos sensores documentada (altamente recomendado).
+- Os três primeiros critérios de certificação são obrigatórios; a calibração é altamente recomendada.
+- Pode decidir pedidos de acesso a datasets privados gratuitos (WF 09).
+- A fila de pedidos de acesso só mostra pedidos de datasets privados gratuitos.
+- Pode aprovar ou recusar um pedido de acesso gratuito.
+- Pode responder a mensagens de investigadores (WF 08).
+- Pode pedir correções a outro contribuidor por mensagem direta.
+- O dashboard mostra os seus datasets, downloads e avaliação média (WF 06).
+- O dashboard mostra "4 datasets · todos publicados".
+- O dashboard mostra a avaliação média na escala -1 a +1 (ex.: 0,34).
+- O dashboard mostra os pedidos de acesso pendentes aos seus datasets privados gratuitos.
+- Pode gerir as versões de um dataset; cada nova versão é imutável.
+- Uma nova versão repõe reviews e certificação.
+
+
+------------------------------------------------------------------
+MODERADOR (papel moderator)
+------------------------------------------------------------------
+- Pode validar pedidos de certificação (WF 13).
+- Aprova ou rejeita com nota de decisão obrigatória.
+- Pode atuar sobre reports e denúncias (WF 12).
+- Pode pedir correções ao contribuidor por mensagem direta.
+- Pode despublicar um dataset em caso de infração grave.
+- Um dataset despublicado nunca é apagado.
+- Pode validar comprovativos de pagamento (WF 15).
+- A nota de decisão do pagamento é obrigatória: fica sempre registado quem validou o acesso.
+- A aprovação do pagamento concede acesso vitalício, sem data de expiração.
+- Pode sinalizar um utilizador para suspensão posterior (flag "sinalizado").
+- Não pode suspender utilizadores; a suspensão é competência do Administrador.
+- Pode consultar métricas da plataforma em modo de leitura.
+- Não pode alterar dados de negócio nem roles.
+- Pode moderar as mensagens entre utilizadores.
+
+
+------------------------------------------------------------------
+ADMINISTRADOR (papel admin)
+------------------------------------------------------------------
+- Pode gerir utilizadores: criar, editar, suspender e reativar contas (WF 11).
+- Pode atribuir e revogar roles a outros utilizadores.
+- Pode dar mais do que um role ao mesmo utilizador (ex.: Contribuidor + Investigador).
+- Pode remover um role sem remover os restantes.
+- É o único ator que pode alterar roles.
+- Pode atuar sobre utilizadores sinalizados pelo moderador.
+- Pode consultar o painel global de analytics (WF 10).
+- O painel mostra utilizadores, datasets, downloads, reports abertos e certificações pendentes.
+- O painel mostra a distribuição por role com o total de atribuições, não o total de contas.
+- Pode gerir as tags da plataforma (WF 18).
+- Pode consultar o audit_log.
+- Todas as suas ações sensíveis ficam registadas no audit_log.
+
+
+------------------------------------------------------------------
+ESTADOS VAZIOS E ERROS (WF 20)
+------------------------------------------------------------------
+- Cada lista vazia mostra uma mensagem explicativa e uma ação sugerida.
+- Cada erro de formulário aparece junto ao campo que o originou.
+- Cada ação destrutiva pede confirmação antes de ser executada.
+- Cada ação concluída mostra feedback de sucesso.

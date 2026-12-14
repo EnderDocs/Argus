@@ -48,6 +48,7 @@ tabela datasets:
     device_model,
     connection ENUM('wired','wireless'),
     file_path (../data/user_id/dataset_id/file.csv),
+    
     created_at,
     updated_at
 

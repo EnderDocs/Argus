@@ -74,8 +74,8 @@ rectangle "Argus — Sistema de Gestão e Certificação de Datasets de Robótic
         usecase "V1 Pesquisar datasets" as V1
         usecase "V2 Consultar ficha\ntécnica do dataset" as V2
         usecase "V3 Pré-visualizar\ndados do dataset" as V3
-        usecase "V4 Consultar\nrankings e IC" as V4
-        usecase "V5 Criar conta" as V5
+        usecase "V4 Consultar\nrankings" as V4
+        usecase "V5 Criar conta\n/ entrar" as V5
     }
 
     ' --------------------------------------------------------------------------
@@ -86,18 +86,18 @@ rectangle "Argus — Sistema de Gestão e Certificação de Datasets de Robótic
         usecase "I2 Comprar / pedir acesso\na dataset privado" as I2
         usecase "I3 Avaliar qualidade\ndo dataset (review)" as I3
         usecase "I4 Reportar problema" as I4
-        usecase "I5 Enviar pedido /\nmensagem ao Contribuidor" as I5
+        usecase "I5 Enviar mensagem\na outro utilizador" as I5
     }
 
     ' --------------------------------------------------------------------------
     ' PUBLICAÇÃO E GESTÃO
     ' --------------------------------------------------------------------------
     package "Publicação e Gestão" {
-        usecase "C1 Submeter dataset\npúblico" as C1
+        usecase "C1 Submeter dataset\npúblico (4 passos)" as C1
         usecase "C2 Submeter dataset\nprivado" as C2
         usecase "C3 Solicitar\ncertificação" as C3
         usecase "C4 Decidir pedido de\nacesso gratuito" as C4
-        usecase "C5 Responder a\npedido / mensagem" as C5
+        usecase "C5 Responder a\nmensagem" as C5
     }
 
     ' --------------------------------------------------------------------------
@@ -109,7 +109,7 @@ rectangle "Argus — Sistema de Gestão e Certificação de Datasets de Robótic
         usecase "M3 Atuar reports\ne denúncias" as M3
         usecase "M4 Moderar datasets\npublicados" as M4
         usecase "M5 Moderar transações\nde acesso" as M5
-        usecase "M6 Moderar pedidos\ne mensagens" as M6
+        usecase "M6 Moderar\nmensagens" as M6
         usecase "M7 Consultar métricas\nda plataforma" as M7
         usecase "M8 Sinalizar\nutilizador" as M8
     }
