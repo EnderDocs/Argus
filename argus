@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -u
 
+if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+  if [[ -n "${SUDO_USER:-}" && "${SUDO_USER}" != "root" ]]; then
+    exec sudo -u "$SUDO_USER" -H -- "$0" "$@"
+  fi
+  printf 'Do not run this script as root; run it as a normal user (sudo is requested only when needed).\n' >&2
+  exit 1
+fi
+
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 RUN_DIR="$ROOT_DIR/.run"
 LOG_DIR="$RUN_DIR/logs"
@@ -8,6 +16,17 @@ ENV_FILE="$ROOT_DIR/.env"
 DB_DATA_DIR="${ARGUS_DB_DATA_DIR:-$ROOT_DIR/.local/mariadb}"
 DB_SERVER="${ARGUS_DB_SERVER:-mariadbd}"
 DB_PORT="${DB_PORT:-}"
+setup_step() {
+  printf '\n==> %s\n' "$1"
+}
+
+setup_info() {
+  printf '    %s\n' "$1"
+}
+
+setup_ok() {
+  printf '    [ok] %s\n' "$1"
+}
 
 config_value() {
   local key="$1" fallback="$2" value
@@ -22,19 +41,27 @@ config_value() {
   printf '%s' "${value:-$fallback}"
 }
 
-DB_PORT="$(config_value DB_PORT 3306)"
-DB_DATA_DIR="$(config_value ARGUS_DB_DATA_DIR "$DB_DATA_DIR")"
-DB_SERVER="$(config_value ARGUS_DB_SERVER "$DB_SERVER")"
-if [[ "$DB_DATA_DIR" != /* ]]; then
-  DB_DATA_DIR="$ROOT_DIR/$DB_DATA_DIR"
-fi
-if [[ ! "$DB_PORT" =~ ^[0-9]{1,5}$ ]] || (( DB_PORT < 1 || DB_PORT > 65535 )); then
-  printf 'Invalid DB_PORT: %s\n' "$DB_PORT" >&2
-  exit 2
-fi
+load_config() {
+  DB_PORT="$(config_value DB_PORT 3306)"
+  DB_HOST="$(config_value DB_HOST 127.0.0.1)"
+  DB_NAME="$(config_value DB_NAME argus_db)"
+  DB_USER="$(config_value DB_USER argus_user)"
+  DB_PASSWORD="$(config_value DB_PASSWORD argus_pass)"
+  DB_DATA_DIR="$(config_value ARGUS_DB_DATA_DIR "$DB_DATA_DIR")"
+  DB_SERVER="$(config_value ARGUS_DB_SERVER "$DB_SERVER")"
+  if [[ "$DB_DATA_DIR" != /* ]]; then
+    DB_DATA_DIR="$ROOT_DIR/$DB_DATA_DIR"
+  fi
+  if [[ ! "$DB_PORT" =~ ^[0-9]{1,5}$ ]] || (( DB_PORT < 1 || DB_PORT > 65535 )); then
+    printf 'Invalid DB_PORT: %s\n' "$DB_PORT" >&2
+    exit 2
+  fi
+}
+
+load_config
 
 usage() {
-  printf 'Usage: ./argus {start|stop|restart|status} [all|db|backend|frontend]\n'
+  printf 'Usage: ./argus {start|stop|restart|status|setup} [all|db|backend|frontend]\n'
 }
 
 pid_file() {
@@ -122,10 +149,446 @@ python_bin() {
   fi
 }
 
+confirm() {
+  local prompt="$1" answer
+  if [[ -t 0 ]]; then
+    read -r -p "$prompt [y/N] " answer || return 1
+  elif { exec 3</dev/tty; } 2>/dev/null; then
+    read -r -p "$prompt [y/N] " answer <&3 || {
+      exec 3<&-
+      return 1
+    }
+    exec 3<&-
+  else
+    return 1
+  fi
+  [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]]
+}
+
+pkg_manager() {
+  if command -v apt-get >/dev/null 2>&1; then
+    printf 'apt-get'
+  elif command -v dnf >/dev/null 2>&1; then
+    printf 'dnf'
+  elif command -v pacman >/dev/null 2>&1; then
+    printf 'pacman'
+  else
+    return 1
+  fi
+}
+
+run_privileged() {
+  if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+    "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    if [[ -n "${SUDO_ASKPASS:-}" ]]; then
+      sudo -A "$@"
+    else
+      sudo "$@"
+    fi
+  else
+    printf 'Root privileges are required to install packages.\n' >&2
+    return 1
+  fi
+}
+
+install_packages() {
+  local pm
+  pm="$(pkg_manager)" || {
+    printf 'No supported package manager found (apt-get/dnf/pacman).\n' >&2
+    return 1
+  }
+  case "$pm" in
+    apt-get)
+      run_privileged apt-get update -qq || return 1
+      run_privileged env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@" || return 1
+      ;;
+    dnf)
+      run_privileged dnf install -y "$@" || return 1
+      ;;
+    pacman)
+      run_privileged pacman -S --noconfirm "$@" || return 1
+      ;;
+  esac
+}
+
+packages_for() {
+  local dep="$1" pm
+  pm="$(pkg_manager 2>/dev/null || true)"
+  case "$pm:$dep" in
+    apt-get:python) printf '%s\n' python3 python3-venv ;;
+    apt-get:python_venv) printf '%s\n' python3-venv ;;
+    apt-get:node) printf '%s\n' nodejs npm ;;
+    apt-get:npm) printf '%s\n' npm ;;
+    apt-get:mariadb) printf '%s\n' mariadb-server-core mariadb-client ;;
+    apt-get:mariadb_dev) printf '%s\n' libmariadb-dev pkg-config ;;
+    apt-get:curl) printf '%s\n' curl ;;
+    dnf:python) printf '%s\n' python3 ;;
+    dnf:python_venv) printf '%s\n' python3 ;;
+    dnf:node) printf '%s\n' nodejs npm ;;
+    dnf:npm) printf '%s\n' npm ;;
+    dnf:mariadb) printf '%s\n' mariadb-server mariadb ;;
+    dnf:mariadb_dev) printf '%s\n' mariadb-devel pkgconf-pkg-config ;;
+    dnf:curl) printf '%s\n' curl ;;
+    pacman:python) printf '%s\n' python ;;
+    pacman:python_venv) printf '%s\n' python ;;
+    pacman:node) printf '%s\n' nodejs npm ;;
+    pacman:npm) printf '%s\n' npm ;;
+    pacman:mariadb) printf '%s\n' mariadb ;;
+    pacman:mariadb_dev) printf '%s\n' mariadb-libs pkgconf ;;
+    pacman:curl) printf '%s\n' curl ;;
+    *) return 1 ;;
+  esac
+}
+
+install_dep() {
+  local dep="$1" pkgs
+  pkgs="$(packages_for "$dep")" || {
+    printf 'No package mapping for %s.\n' "$dep" >&2
+    return 1
+  }
+  # shellcheck disable=SC2086
+  install_packages $pkgs
+}
+
+version_ge() {
+  local IFS=.
+  local -a a=($1) b=($2)
+  local i max=${#a[@]} x y
+  (( ${#b[@]} > max )) && max=${#b[@]}
+  for ((i = 0; i < max; i++)); do
+    x="${a[i]:-0}"
+    y="${b[i]:-0}"
+    ((10#$x > 10#$y)) && return 0
+    ((10#$x < 10#$y)) && return 1
+  done
+  return 0
+}
+
+check_python() {
+  local version
+  if ! command -v python3 >/dev/null 2>&1; then
+    printf 'Python 3 is missing (requires >= 3.10).\n'
+    confirm 'Install Python 3?' || return 1
+    install_dep python || return 1
+  fi
+  version="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || true)"
+  if [[ -z "$version" ]] || ! version_ge "$version" 3.10; then
+    printf 'Python %s is too old (requires >= 3.10).\n' "${version:-unknown}"
+    confirm 'Upgrade Python 3?' || return 1
+    install_dep python || return 1
+    version="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || true)"
+    if [[ -z "$version" ]] || ! version_ge "$version" 3.10; then
+      printf 'Python 3 >= 3.10 is still not available.\n' >&2
+      return 1
+    fi
+  fi
+  setup_ok "Python $version (>= 3.10)"
+  if ! python3 -c 'import venv, ensurepip' >/dev/null 2>&1; then
+    printf 'Python venv module is missing.\n'
+    confirm 'Install python3-venv?' || return 1
+    install_dep python_venv || return 1
+    python3 -c 'import venv, ensurepip' >/dev/null 2>&1 || {
+      printf 'Python venv module is still missing.\n' >&2
+      return 1
+    }
+  fi
+  setup_ok "Python venv module"
+}
+
+check_node() {
+  local version major
+  if ! command -v node >/dev/null 2>&1; then
+    printf 'Node.js is missing (requires >= 22).\n'
+    confirm 'Install Node.js and npm?' || return 1
+    install_dep node || return 1
+  fi
+  version="$(node --version 2>/dev/null | sed 's/^v//')"
+  major="${version%%.*}"
+  if [[ ! "$major" =~ ^[0-9]+$ ]] || (( major < 22 )); then
+    printf 'Node.js %s is too old (requires >= 22).\n' "${version:-unknown}"
+    confirm 'Upgrade Node.js?' || return 1
+    install_dep node || return 1
+    version="$(node --version 2>/dev/null | sed 's/^v//')"
+    major="${version%%.*}"
+    if [[ ! "$major" =~ ^[0-9]+$ ]] || (( major < 22 )); then
+      printf 'Node.js >= 22 is still not available.\n' >&2
+      return 1
+    fi
+  fi
+  setup_ok "Node.js $version (>= 22)"
+  if ! command -v npm >/dev/null 2>&1; then
+    printf 'npm is missing.\n'
+    confirm 'Install npm?' || return 1
+    install_dep npm || return 1
+    command -v npm >/dev/null 2>&1 || {
+      printf 'npm is still missing.\n' >&2
+      return 1
+    }
+  fi
+  setup_ok "npm $(npm --version 2>/dev/null || printf 'unknown')"
+}
+
+check_mariadb() {
+  local version
+  if ! command -v "$DB_SERVER" >/dev/null 2>&1 ||
+    ! command -v mariadb-install-db >/dev/null 2>&1 ||
+    ! command -v mariadb >/dev/null 2>&1 ||
+    ! command -v mariadb-admin >/dev/null 2>&1; then
+    printf 'MariaDB 11.8 is missing (mariadbd, mariadb-install-db, mariadb, mariadb-admin).\n'
+    confirm 'Install MariaDB 11.8?' || return 1
+    install_dep mariadb || return 1
+  fi
+  version="$("$DB_SERVER" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
+  if [[ "$version" != 11.8.* ]]; then
+    printf 'MariaDB %s is not 11.8 (required).\n' "${version:-unknown}"
+    confirm 'Upgrade MariaDB to 11.8?' || return 1
+    install_dep mariadb || return 1
+    version="$("$DB_SERVER" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
+    if [[ "$version" != 11.8.* ]]; then
+      printf 'MariaDB 11.8 is still not available.\n' >&2
+      return 1
+    fi
+  fi
+  setup_ok "MariaDB $version (11.8)"
+}
+
+check_mysqlclient_deps() {
+  local found=0 name
+  if command -v pkg-config >/dev/null 2>&1; then
+    for name in mysqlclient mariadb libmariadb perconaserverclient; do
+      if pkg-config --exists "$name" 2>/dev/null; then
+        found=1
+        break
+      fi
+    done
+  fi
+  if [[ "$found" == 0 ]]; then
+    printf 'MariaDB/MySQL development headers are missing (needed to build mysqlclient).\n'
+    confirm 'Install libmariadb-dev and pkg-config?' || return 1
+    install_dep mariadb_dev || return 1
+    found=0
+    if command -v pkg-config >/dev/null 2>&1; then
+      for name in mysqlclient mariadb libmariadb perconaserverclient; do
+        if pkg-config --exists "$name" 2>/dev/null; then
+          found=1
+          break
+        fi
+      done
+    fi
+    if [[ "$found" == 0 ]]; then
+      printf 'MariaDB/MySQL development headers are still missing.\n' >&2
+      return 1
+    fi
+  fi
+  setup_ok "MariaDB/MySQL development headers (pkg-config: $name)"
+}
+
+check_curl() {
+  if ! command -v curl >/dev/null 2>&1; then
+    printf 'curl is missing.\n'
+    confirm 'Install curl?' || return 1
+    install_dep curl || return 1
+    command -v curl >/dev/null 2>&1 || {
+      printf 'curl is still missing.\n' >&2
+      return 1
+    }
+  fi
+  setup_ok "curl $(curl --version 2>/dev/null | head -n 1 | awk '{print $2}')"
+}
+
+check_dependencies() {
+  local scope="${1:-all}"
+  setup_step "Checking system dependencies"
+  check_curl || return 1
+  if [[ "$scope" == db ]]; then
+    check_mariadb || return 1
+    return 0
+  fi
+  check_python || return 1
+  check_node || return 1
+  check_mariadb || return 1
+  check_mysqlclient_deps || return 1
+}
+
+ensure_env_file() {
+  setup_step "Environment file"
+  if [[ ! -f "$ENV_FILE" ]]; then
+    if [[ -f "$ROOT_DIR/.env.example" ]]; then
+      cp "$ROOT_DIR/.env.example" "$ENV_FILE"
+      printf 'Created .env from .env.example\n'
+      load_config
+    else
+      printf '.env is missing and .env.example was not found.\n' >&2
+      return 1
+    fi
+  else
+    setup_ok ".env already exists"
+  fi
+}
+
+ensure_python() {
+  local python_bin_path
+  setup_step "Python environment"
+  if [[ ! -x "$ROOT_DIR/.venv/bin/python" && -z "${ARGUS_PYTHON:-}" ]]; then
+    if ! command -v python3 >/dev/null 2>&1; then
+      printf 'Python 3 was not found.\n' >&2
+      return 1
+    fi
+    printf 'Creating Python virtual environment in .venv...\n'
+    python3 -m venv "$ROOT_DIR/.venv" || return 1
+  else
+    setup_ok "Virtual environment .venv"
+  fi
+  python_bin_path="$(python_bin)" || {
+    printf 'Python 3 was not found.\n' >&2
+    return 1
+  }
+  if ! "$python_bin_path" -c 'import importlib.util as u, sys; mods = ["django", "ninja", "MySQLdb", "cryptography", "dotenv", "pydantic", "email_validator", "corsheaders", "allauth", "pytest", "pytest_django", "ruff"]; sys.exit(0 if all(u.find_spec(m) for m in mods) else 1)' >/dev/null 2>&1; then
+    printf 'Installing backend dependencies...\n'
+    if ! "$python_bin_path" -m pip install --quiet --disable-pip-version-check \
+      -r "$ROOT_DIR/backend/requirements.txt"; then
+      printf 'Failed to install backend dependencies.\n' >&2
+      printf 'mysqlclient needs MariaDB/MySQL development headers (e.g. sudo apt install libmariadb-dev pkg-config).\n' >&2
+      return 1
+    fi
+  else
+    setup_ok "Backend dependencies (backend/requirements.txt)"
+  fi
+}
+
+ensure_frontend() {
+  setup_step "Frontend dependencies"
+  if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+    printf 'Node.js and npm were not found on PATH.\n' >&2
+    return 1
+  fi
+  if [[ ! -f "$ROOT_DIR/frontend/node_modules/vite/bin/vite.js" ]]; then
+    printf 'Installing frontend dependencies...\n'
+    (cd "$ROOT_DIR/frontend" && npm install --no-audit --no-fund) || return 1
+  else
+    setup_ok "Frontend dependencies (frontend/node_modules)"
+  fi
+}
+
+db_socket() {
+  printf '%s/mariadb.sock' "$RUN_DIR"
+}
+
+db_admin_user() {
+  local user
+  for user in "$(id -un)" root; do
+    if mariadb --no-defaults --socket="$(db_socket)" -u "$user" -e 'SELECT 1' >/dev/null 2>&1; then
+      printf '%s' "$user"
+      return 0
+    fi
+  done
+  return 1
+}
+
+db_admin() {
+  local user
+  user="$(db_admin_user)" || return 1
+  mariadb --no-defaults --socket="$(db_socket)" -u "$user" "$@"
+}
+
+sql_escape() {
+  printf '%s' "${1//\'/\'\'}"
+}
+
+ensure_db_datadir() {
+  setup_step "MariaDB data directory"
+  if [[ -d "$DB_DATA_DIR/mysql" ]]; then
+    setup_ok "Data directory $DB_DATA_DIR"
+    return 0
+  fi
+  if ! command -v mariadb-install-db >/dev/null 2>&1; then
+    printf 'mariadb-install-db was not found.\n' >&2
+    return 1
+  fi
+  printf 'Initializing MariaDB data directory in %s...\n' "$DB_DATA_DIR"
+  mkdir -p "$DB_DATA_DIR" || return 1
+  mariadb-install-db --no-defaults \
+    "--datadir=$DB_DATA_DIR" \
+    --auth-root-authentication-method=socket \
+    --skip-test-db >/dev/null || return 1
+  setup_ok "Initialized $DB_DATA_DIR"
+}
+
+ensure_db_schema() {
+  local has_users
+  setup_step "Database schema"
+  has_users="$(db_admin -N -B -e \
+    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$(sql_escape "$DB_NAME")' AND table_name='users'" 2>/dev/null)" || {
+    printf 'Unable to connect to MariaDB as %s.\n' "$(id -un)" >&2
+    return 1
+  }
+  if [[ "$has_users" == 1 ]]; then
+    setup_ok "Database $DB_NAME already initialized"
+    return 0
+  fi
+  printf 'Creating database %s and loading schema/seed...\n' "$DB_NAME"
+  db_admin -e "
+    CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    CREATE USER IF NOT EXISTS '$(sql_escape "$DB_USER")'@'$(sql_escape "$DB_HOST")' IDENTIFIED BY '$(sql_escape "$DB_PASSWORD")';
+    GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$(sql_escape "$DB_USER")'@'$(sql_escape "$DB_HOST")';
+    FLUSH PRIVILEGES;
+  " || return 1
+  db_admin "$DB_NAME" < "$ROOT_DIR/db/schema.sql" || return 1
+  db_admin "$DB_NAME" < "$ROOT_DIR/db/views.sql" || return 1
+  db_admin "$DB_NAME" < "$ROOT_DIR/db/seed.sql" || return 1
+  setup_ok "Loaded schema.sql, views.sql and seed.sql into $DB_NAME"
+}
+
+ensure_db_migrate() {
+  local python_bin_path output
+  setup_step "Django migrations"
+  python_bin_path="$(python_bin)" || return 0
+  "$python_bin_path" -c 'import django' >/dev/null 2>&1 || return 0
+  if "$python_bin_path" "$ROOT_DIR/backend/manage.py" migrate --check --skip-checks >/dev/null 2>&1; then
+    setup_ok "No pending migrations"
+    return 0
+  fi
+  printf 'Applying Django migrations...\n'
+  if ! output="$("$python_bin_path" "$ROOT_DIR/backend/manage.py" migrate --noinput --skip-checks 2>&1)"; then
+    printf '%s\n' "$output" >&2
+    return 1
+  fi
+  setup_ok "Migrations applied"
+}
+
+setup_db() {
+  local result=0
+  setup_step "Preparing database"
+  stop_service db >/dev/null 2>&1 || true
+  ensure_db_datadir || return 1
+  if ! start_service db >/dev/null 2>&1; then
+    printf 'Failed to start MariaDB; see %s\n' "$LOG_DIR/db.log" >&2
+    return 1
+  fi
+  setup_ok "MariaDB started temporarily"
+  ensure_db_schema || result=1
+  if [[ "$result" == 0 ]]; then
+    ensure_db_migrate || result=1
+  fi
+  setup_step "Stopping MariaDB"
+  stop_service db >/dev/null 2>&1 || true
+  setup_ok "MariaDB stopped"
+  return "$result"
+}
+
+setup_all() {
+  ensure_env_file || return 1
+  ensure_python || return 1
+  ensure_frontend || return 1
+  setup_db || return 1
+}
+
 start_service() {
   local service="$1" file pid log python_bin_path db_version
+  setup_step "Starting $service"
   if pid="$(service_pid "$service")"; then
-    printf '%s is already running (PID %s)\n' "$service" "$pid"
+    setup_ok "$service is already running (PID $pid)"
     return 0
   fi
 
@@ -144,11 +607,7 @@ start_service() {
         printf 'MariaDB 11.8 is required; found: %s\n' "$db_version" >&2
         return 1
       fi
-      if [[ ! -d "$DB_DATA_DIR/mysql" ]]; then
-        printf 'MariaDB data directory is not initialized: %s\n' "$DB_DATA_DIR" >&2
-        printf 'Initialize it explicitly with mariadb-install-db before starting Argus.\n' >&2
-        return 1
-      fi
+      ensure_db_datadir || return 1
       nohup "$DB_SERVER" --no-defaults \
         "--datadir=$DB_DATA_DIR" \
         "--pid-file=$file" \
@@ -158,27 +617,17 @@ start_service() {
         >"$log" 2>&1 </dev/null &
       ;;
     backend)
+      ensure_python || return 1
       python_bin_path="$(python_bin)" || {
         printf 'Python 3 was not found.\n' >&2
         return 1
       }
-      if ! "$python_bin_path" -c 'import django' >/dev/null 2>&1; then
-        printf 'Django is missing; install backend/requirements.txt in the selected Python environment.\n' >&2
-        return 1
-      fi
       nohup "$python_bin_path" "$ROOT_DIR/backend/manage.py" runserver \
         127.0.0.1:8000 --noreload \
         >"$log" 2>&1 </dev/null &
       ;;
     frontend)
-      if ! command -v node >/dev/null 2>&1; then
-        printf 'Node.js was not found on PATH.\n' >&2
-        return 1
-      fi
-      if [[ ! -f "$ROOT_DIR/frontend/node_modules/vite/bin/vite.js" ]]; then
-        printf 'Frontend dependencies are missing; run npm install in frontend/.\n' >&2
-        return 1
-      fi
+      ensure_frontend || return 1
       cd "$ROOT_DIR/frontend" || return 1
       nohup node "$ROOT_DIR/frontend/node_modules/vite/bin/vite.js" \
         --host 127.0.0.1 --port 5173 --strictPort \
@@ -195,7 +644,7 @@ start_service() {
   printf '%s\n' "$pid" > "$file"
   for _ in {1..40}; do
     if service_pid "$service" >/dev/null && service_ready "$service"; then
-      printf '%s started (PID %s, log: %s)\n' "$service" "$pid" "$log"
+      setup_ok "$service started (PID $pid, log: $log)"
       return 0
     fi
     if ! kill -0 "$pid" 2>/dev/null; then
@@ -211,6 +660,7 @@ start_service() {
 
 stop_service() {
   local service="$1" pid file result=0 found=0
+  setup_step "Stopping $service"
   file="$(pid_file "$service")"
   if pid="$(service_pid "$service")"; then
     found=1
@@ -219,7 +669,7 @@ stop_service() {
   else
     if [[ -f "$file" ]]; then
       rm -f "$file"
-      printf '%s has a stale PID file; removed it\n' "$service"
+      setup_info "$service has a stale PID file; removed it"
     fi
   fi
 
@@ -231,9 +681,9 @@ stop_service() {
 
   if [[ "$result" == 0 ]]; then
     if [[ "$found" == 1 ]]; then
-      printf '%s stopped\n' "$service"
+      setup_ok "$service stopped"
     else
-      printf '%s is not running\n' "$service"
+      setup_info "$service is not running"
     fi
   fi
   return "$result"
@@ -262,11 +712,11 @@ stop_process() {
 status_service() {
   local service="$1" pid
   if pid="$(service_pid "$service")"; then
-    printf '%s running (PID %s)\n' "$service" "$pid"
+    setup_ok "$service running (PID $pid)"
   elif pid="$(matching_pids "$service" | head -n 1)" && [[ -n "$pid" ]]; then
-    printf '%s running (untracked PID %s)\n' "$service" "$pid"
+    setup_ok "$service running (untracked PID $pid)"
   else
-    printf '%s stopped\n' "$service"
+    setup_info "$service stopped"
   fi
 }
 
@@ -277,6 +727,7 @@ run_services() {
   if [[ "$target" != all ]]; then
     services=("$target")
   fi
+  [[ "$action" == status ]] && setup_step "Service status"
 
   for service in "${services[@]}"; do
     case "$action" in
@@ -296,9 +747,70 @@ if [[ $# -gt 2 ]] || [[ ! "$target" =~ ^(all|db|backend|frontend)$ ]]; then
   exit 2
 fi
 
+start_services() {
+  local target="$1"
+  if [[ "$target" == all ]]; then
+    start_service db || return 1
+    ensure_db_schema || return 1
+    ensure_db_migrate || return 1
+    start_service backend || return 1
+    start_service frontend || return 1
+  elif [[ "$target" == db ]]; then
+    start_service db || return 1
+    ensure_db_schema || return 1
+    ensure_db_migrate || return 1
+  else
+    start_service "$target" || return 1
+  fi
+}
+
+print_links() {
+  local target="$1"
+  setup_step "Argus is available at"
+  if [[ "$target" == all || "$target" == frontend ]]; then
+    setup_info "Frontend:        http://localhost:5173"
+  fi
+  if [[ "$target" == all || "$target" == backend ]]; then
+    setup_info "API health:      http://localhost:8000/api/v1/health"
+    setup_info "API docs:        http://localhost:8000/api/v1/docs"
+    setup_info "Login:           http://localhost:8000/accounts/login/"
+    setup_info "Admin Django:    http://localhost:8000/admin/"
+  fi
+  if [[ "$target" == all || "$target" == db ]]; then
+    setup_info "MariaDB:         http://localhost:$DB_PORT (127.0.0.1:$DB_PORT)"
+  fi
+}
+
 case "$action" in
+  setup)
+    if [[ "$target" == all ]]; then
+      setup_step "Stopping running services"
+      run_services stop all >/dev/null 2>&1 || true
+      setup_ok "Services stopped"
+      check_dependencies all || exit 1
+      setup_all || exit 1
+      printf '\nsetup ok, all requirements fulfilled\n'
+    elif [[ "$target" == db ]]; then
+      setup_step "Stopping database"
+      stop_service db >/dev/null 2>&1 || true
+      setup_ok "Database stopped"
+      check_dependencies db || exit 1
+      setup_db || exit 1
+      printf '\nsetup ok, all requirements fulfilled\n'
+    else
+      printf 'setup only supports [all|db]\n' >&2
+      exit 2
+    fi
+    ;;
   start|restart)
-    run_services stop "$target" && run_services start "$target"
+    setup_step "Preparing environment"
+    ensure_env_file || exit 1
+    if [[ "$target" == all || "$target" == db ]]; then
+      ensure_db_datadir || exit 1
+    fi
+    run_services stop "$target" || exit 1
+    start_services "$target" || exit 1
+    print_links "$target"
     ;;
   stop|status)
     run_services "$action" "$target"
