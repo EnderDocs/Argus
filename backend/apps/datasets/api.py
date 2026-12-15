@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from apps.audit.services import log_action
-from apps.moderation.models import Certification, Review
-from apps.users.permissions import require_contributor
 from django.db import connection, transaction
 from django.http import HttpRequest
 from ninja import FileEx, Router, UploadedFile
 from ninja.errors import HttpError
 from ninja.security import django_auth
+
+from apps.access.models import DatasetAccess
+from apps.audit.services import log_action
+from apps.moderation.models import Certification, Review
+from apps.users.permissions import require_contributor
 
 from . import storage
 from .domain.csv_validation import build_preview, validate_csv
@@ -171,6 +173,17 @@ def dataset_preview(request: HttpRequest, dataset_id: int):
         dataset = Dataset.objects.get(dataset_id=dataset_id, status='publicado')
     except Dataset.DoesNotExist:
         raise HttpError(404, 'Dataset não encontrado') from None
+
+    user = getattr(request, 'auth', None)
+    if dataset.visibility == 'privado' and not (
+        user and not user.is_suspended and (
+            dataset.owner_id == user.user_id
+            or DatasetAccess.objects.filter(
+                dataset=dataset, user=user, status='aprovado'
+            ).exists()
+        )
+    ):
+        raise HttpError(403, 'É necessário ter acesso aprovado para pré-visualizar este dataset')
 
     preview = dataset.preview_json
     if not preview:

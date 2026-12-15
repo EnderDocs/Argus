@@ -1,8 +1,9 @@
 import json
 
 import pytest
-from apps.users.models import User
 from django.test import Client
+
+from apps.users.models import User
 
 
 def authenticated_client(email):
@@ -59,8 +60,69 @@ def test_admin_updates_roles(db):
 
 
 @pytest.mark.django_db
+def test_admin_cannot_change_own_roles(db):
+    admin = User.objects.get(email='admin@argus.isep.ipp.pt')
+    client = authenticated_client(admin.email)
+    response = client.patch(
+        f'/api/v1/users/{admin.user_id}',
+        data=json.dumps({'roles': ['investigador']}),
+        content_type='application/json',
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.django_db
 def test_notifications(db):
     client = authenticated_client('ana.investigadora@fe.up.pt')
-    response = client.get('/api/v1/users/notifications?since=2020-01-01T00:00:00Z')
+    response = client.get('/api/v1/notifications?since=2020-01-01T00:00:00Z')
     assert response.status_code == 200
     assert isinstance(response.json(), list)
+
+
+@pytest.mark.django_db
+def test_authenticated_user_directory_does_not_expose_emails(db):
+    client = authenticated_client('ana.investigadora@fe.up.pt')
+    response = client.get('/api/v1/users/directory?q=Rui')
+    assert response.status_code == 200
+    assert response.json()
+    assert all('email' not in item for item in response.json())
+
+
+@pytest.mark.django_db
+def test_authentication_page_offers_combined_signup_and_login(db):
+    client = Client(HTTP_HOST='localhost')
+    response = client.get('/accounts/login/')
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert 'Criar conta' in content
+    assert 'Entrar' in content
+    assert 'Continuar com GitHub' in content
+    assert 'Continuar com Google' in content
+
+
+@pytest.mark.django_db
+def test_signup_page_includes_required_account_fields(db):
+    client = Client(HTTP_HOST='localhost')
+    response = client.get('/accounts/signup/')
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert 'name="nome"' in content
+    assert 'name="terms"' in content
+    assert 'name="password1"' in content
+
+
+@pytest.mark.django_db
+def test_signup_creates_investigator_with_profile_data(db):
+    client = Client(HTTP_HOST='localhost')
+    response = client.post('/accounts/signup/', {
+        'nome': 'Novo Investigador',
+        'email': 'novo.investigador@example.test',
+        'affiliation': 'Laboratório Argus',
+        'password1': 'Valid-Argus-Password-8421',
+        'password2': 'Valid-Argus-Password-8421',
+        'terms': 'on',
+    })
+    assert response.status_code == 302
+    user = User.objects.get(email='novo.investigador@example.test')
+    assert user.roles == {'investigador'}
+    assert user.affiliation == 'Laboratório Argus'

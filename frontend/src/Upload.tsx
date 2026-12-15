@@ -1,17 +1,24 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { Check, FileText, Plus, Trash2 } from 'lucide-react';
 import { post } from './api';
-import { Empty, RequireUser, useUser } from './common';
+import { Checkbox, Empty, Panel, Pill, RequireUser, Toggle, useUser } from './common';
 
 type UploadResult = {
   token: string | null;
+  filename?: string;
+  size?: number;
   valid: boolean;
   errors: { line: number; column: string | null; message: string }[];
   warnings: string[];
+  columns?: string[];
+  total_rows?: number;
   preview_json: unknown;
   quality: number;
   metrics: Record<string, unknown>;
 };
+
+const STEPS = ['Informação', 'Sensores', 'Ficheiro', 'Publicação'];
 
 export function UploadWizard() {
   const user = useUser();
@@ -26,12 +33,27 @@ export function UploadWizard() {
   const [upload, setUpload] = useState<UploadResult | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [realData, setRealData] = useState(false);
+  const [acceptRequests, setAcceptRequests] = useState(false);
+
+  const tagList = metadata.tags.split(',').map(tag => tag.trim()).filter(Boolean);
+  const hasSensor = sensors.some(sensor => sensor.model.trim() && sensor.position.trim());
+  const readyToPublish = metadata.name.trim().length > 0
+    && metadata.description.trim().length >= 100
+    && hasSensor
+    && tagList.length > 0
+    && !!upload?.valid;
 
   function updateMetadata(field: string, value: string) {
     setMetadata(current => ({ ...current, [field]: value }));
   }
   function updateSensor(index: number, field: string, value: string) {
     setSensors(current => current.map((sensor, i) => i === index ? { ...sensor, [field]: value } : sensor));
+  }
+  function addTag(value: string) {
+    const clean = value.trim();
+    if (!clean) return;
+    if (!tagList.includes(clean)) updateMetadata('tags', [...tagList, clean].join(', '));
   }
 
   async function validateCsv(e: FormEvent<HTMLFormElement>) {
@@ -58,11 +80,11 @@ export function UploadWizard() {
         ...metadata,
         price: metadata.visibility === 'publico' ? 0 : Number(metadata.price),
         sample_rate: metadata.sample_rate ? Number(metadata.sample_rate) : null,
-        tags: metadata.tags.split(',').map(tag => tag.trim()).filter(Boolean),
+        tags: tagList,
         sensors: sensors.filter(sensor => sensor.model.trim() && sensor.position.trim()),
         upload_token: upload.token,
       };
-      const result = await post<{dataset_id: number}>(id ? `/datasets/${id}/version` : '/datasets', payload);
+      const result = await post<{ dataset_id: number }>(id ? `/datasets/${id}/version` : '/datasets', payload);
       navigate(`/datasets/${result.dataset_id}`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Falha na publicação.');
@@ -72,24 +94,181 @@ export function UploadWizard() {
   }
 
   if (!user?.roles.includes('contribuidor')) {
-    return <RequireUser><section><h1>Submeter dataset</h1><Empty>Esta ação requer o papel Contribuidor.</Empty></section></RequireUser>;
+    return <RequireUser><div className="page-inner"><div className="page-title"><h1>Submeter dataset</h1></div><Empty>Esta ação requer o papel Contribuidor.</Empty></div></RequireUser>;
   }
 
+  const checklist = [
+    { label: 'Metadados completos', ok: metadata.name.trim().length > 0 && metadata.description.trim().length >= 100 },
+    { label: 'Pelo menos 1 sensor', ok: hasSensor },
+    { label: 'Ficheiro CSV validado', ok: !!upload?.valid },
+    { label: 'Pelo menos 1 tag', ok: tagList.length > 0 },
+    { label: 'Descrição com 100+ caracteres', ok: metadata.description.trim().length >= 100 },
+  ];
+
   return (
-    <section>
-      <h1>{id ? 'Nova versão do dataset' : 'Submeter dataset'}</h1>
-      <div className="steps">
-        {[1, 2, 3, 4].map(value => <span className={step === value ? 'active' : ''} key={value}>{value}</span>)}
+    <div className="page-inner">
+      <div className="page-title">
+        <h1>{id ? 'Nova versão do dataset' : 'Submeter dataset'}</h1>
+        <p>Preenche os metadados, associa sensores e carrega o ficheiro CSV</p>
       </div>
+
+      <div className="wizard-steps">
+        {STEPS.map((label, index) => {
+          const value = index + 1;
+          return (
+            <div className={`wizard-step ${step === value ? 'active' : ''} ${step > value ? 'done' : ''}`} key={label}>
+              <span className="step-circle">{step > value ? <Check size={13} /> : value}</span>
+              <span>{label}</span>
+              {index < STEPS.length - 1 && <span className="step-line" />}
+            </div>
+          );
+        })}
+      </div>
+
       {error && <pre className="notice error" role="alert">{error}</pre>}
 
-      {step === 1 && <div className="form"><h2>1. Informação</h2><label>Nome<input value={metadata.name} onChange={e => updateMetadata('name', e.target.value)} required /></label><label>Versão<input value={metadata.dataset_version} onChange={e => updateMetadata('dataset_version', e.target.value)} /></label><label>Descrição<textarea value={metadata.description} onChange={e => updateMetadata('description', e.target.value)} required /></label><div className="grid-two"><label>Visibilidade<select value={metadata.visibility} onChange={e => updateMetadata('visibility', e.target.value)}><option value="publico">Público</option><option value="privado">Privado</option></select></label><label>Preço (€)<input type="number" min="0" step="0.01" value={metadata.visibility === 'publico' ? '0' : metadata.price} disabled={metadata.visibility === 'publico'} onChange={e => updateMetadata('price', e.target.value)} /></label></div><div className="grid-two"><label>Sample rate (Hz)<input type="number" min="0" step="0.001" value={metadata.sample_rate} onChange={e => updateMetadata('sample_rate', e.target.value)} /></label><label>Dispositivo<input value={metadata.device_model} onChange={e => updateMetadata('device_model', e.target.value)} /></label></div><label>Conexão<select value={metadata.connection} onChange={e => updateMetadata('connection', e.target.value)}><option value="wired">Wired</option><option value="wireless">Wireless</option></select></label><label>Tags (separadas por vírgula)<input value={metadata.tags} onChange={e => updateMetadata('tags', e.target.value)} /></label><button disabled={!metadata.name.trim() || metadata.description.length < 100} onClick={() => setStep(2)}>Continuar</button></div>}
+      <div className="wizard-layout">
+        <Panel className="wizard-main">
+          {step === 1 && (
+            <div className="form">
+              <span className="section-label">INFORMAÇÃO GERAL</span>
+              <div className="grid-two">
+                <label>Nome do dataset<input value={metadata.name} onChange={e => updateMetadata('name', e.target.value)} required /></label>
+                <label>Versão (dataset_version)<input value={metadata.dataset_version} onChange={e => updateMetadata('dataset_version', e.target.value)} /></label>
+              </div>
+              <label>Descrição<textarea value={metadata.description} onChange={e => updateMetadata('description', e.target.value)} maxLength={1000} required /><span className="muted small">{metadata.description.length} / 1000</span></label>
+              <div className="grid-three">
+                <div>
+                  <span className="field-label">Visibilidade</span>
+                  <div className="segmented">
+                    <button className={metadata.visibility === 'publico' ? 'active' : ''} onClick={() => updateMetadata('visibility', 'publico')}>Público</button>
+                    <button className={metadata.visibility === 'privado' ? 'active' : ''} onClick={() => updateMetadata('visibility', 'privado')}>Privado</button>
+                  </div>
+                </div>
+                <label className={metadata.visibility === 'publico' ? 'disabled-field' : ''}>Preço (€)<input type="number" min="0" step="0.01" value={metadata.visibility === 'publico' ? '0' : metadata.price} disabled={metadata.visibility === 'publico'} onChange={e => updateMetadata('price', e.target.value)} /><span className="muted small">Só para datasets privados</span></label>
+                <label>Sample rate (Hz)<input type="number" min="0" step="0.001" value={metadata.sample_rate} onChange={e => updateMetadata('sample_rate', e.target.value)} /></label>
+              </div>
+              <span className="section-label">DISPOSITIVO E AQUISIÇÃO</span>
+              <div className="grid-two">
+                <label>Modelo do dispositivo<input value={metadata.device_model} onChange={e => updateMetadata('device_model', e.target.value)} /></label>
+                <div>
+                  <span className="field-label">Conexão</span>
+                  <div className="segmented">
+                    <button className={metadata.connection === 'wired' ? 'active' : ''} onClick={() => updateMetadata('connection', 'wired')}>Wired</button>
+                    <button className={metadata.connection === 'wireless' ? 'active' : ''} onClick={() => updateMetadata('connection', 'wireless')}>Wireless</button>
+                  </div>
+                </div>
+              </div>
+              <div className="row end">
+                <button className="btn primary" disabled={!metadata.name.trim() || metadata.description.length < 100} onClick={() => setStep(2)}>Continuar</button>
+              </div>
+            </div>
+          )}
 
-      {step === 2 && <div className="form"><h2>2. Sensores</h2>{sensors.map((sensor, index) => <div className="grid-two" key={index}><label>Modelo<input value={sensor.model} onChange={e => updateSensor(index, 'model', e.target.value)} /></label><label>Posição<input value={sensor.position} onChange={e => updateSensor(index, 'position', e.target.value)} /></label><label>Detalhes<input value={sensor.details} onChange={e => updateSensor(index, 'details', e.target.value)} /></label></div>)}<div className="row"><button className="secondary" onClick={() => setSensors(current => [...current, { model: '', position: '', details: '' }])}>Adicionar sensor</button><button className="secondary" onClick={() => setStep(1)}>Voltar</button><button onClick={() => setStep(sensors.some(s => s.model.trim() && s.position.trim()) ? 3 : 2)}>Continuar</button></div></div>}
+          {step === 2 && (
+            <div className="form">
+              <span className="section-label">SENSORES</span>
+              <p className="muted small">Indica no campo de detalhes os canais do CSV associados a cada sensor.</p>
+              <div className="sensor-table">
+                <div className="sensor-head"><span>Modelo</span><span>Posição</span><span>Detalhes</span><span /></div>
+                {sensors.map((sensor, index) => (
+                  <div className="sensor-row" key={index}>
+                    <input value={sensor.model} onChange={e => updateSensor(index, 'model', e.target.value)} placeholder="RPLIDAR A2M8" />
+                    <input value={sensor.position} onChange={e => updateSensor(index, 'position', e.target.value)} placeholder="topo / frontal" />
+                    <input value={sensor.details} onChange={e => updateSensor(index, 'details', e.target.value)} placeholder="360°, 12 m" />
+                    <button className="icon-btn" onClick={() => setSensors(current => current.length > 1 ? current.filter((_, i) => i !== index) : current)} aria-label="Remover sensor"><Trash2 size={14} /></button>
+                  </div>
+                ))}
+              </div>
+              <button className="btn ghost sm" onClick={() => setSensors(current => [...current, { model: '', position: '', details: '' }])}><Plus size={14} /> Adicionar sensor</button>
+              <div className="row end">
+                <button className="btn ghost" onClick={() => setStep(1)}>Voltar</button>
+                <button className="btn primary" disabled={!hasSensor} onClick={() => setStep(3)}>Continuar</button>
+              </div>
+            </div>
+          )}
 
-      {step === 3 && <div className="form"><h2>3. Ficheiro CSV</h2><p>Primeira coluna <code>timestamp</code>, separador vírgula e UTF-8.</p><form onSubmit={validateCsv}><label>Ficheiro CSV<input name="file" type="file" accept=".csv,text/csv" required /></label><button disabled={busy}>{busy ? 'A validar…' : 'Validar CSV'}</button></form>{upload?.valid && <div className="notice success"><strong>CSV válido</strong><p>{upload.metrics.rows as number} linhas · qualidade Q {upload.quality}</p>{upload.warnings.map(warning => <p key={warning}>Aviso: {warning}</p>)}</div>}<div className="row"><button className="secondary" onClick={() => setStep(2)}>Voltar</button><button disabled={!upload?.valid} onClick={() => setStep(4)}>Continuar</button></div></div>}
+          {step === 3 && (
+            <div className="form">
+              <span className="section-label">FICHEIRO DE DADOS</span>
+              <p className="muted small">Primeira coluna <code>timestamp</code>, separador vírgula e UTF-8.</p>
+              <form onSubmit={validateCsv} className="upload-form">
+                <label className="file-drop">
+                  <FileText size={18} className="blue" />
+                  <input name="file" type="file" accept=".csv,text/csv" required />
+                </label>
+                <button className="btn primary" disabled={busy}>{busy ? 'A validar…' : 'Validar CSV'}</button>
+              </form>
+              {upload?.valid && (
+                <div className="notice success">
+                  <strong>CSV válido</strong>
+                  <p>{upload.total_rows ?? (upload.metrics.rows as number)} linhas · qualidade Q {upload.quality}</p>
+                  {upload.warnings.map(warning => <p key={warning}>Aviso: {warning}</p>)}
+                  <details><summary>Pré-visualizar amostra</summary><pre>{JSON.stringify(upload.preview_json, null, 2)}</pre></details>
+                </div>
+              )}
+              <div className="row end">
+                <button className="btn ghost" onClick={() => setStep(2)}>Voltar</button>
+                <button className="btn primary" disabled={!upload?.valid} onClick={() => setStep(4)}>Continuar</button>
+              </div>
+            </div>
+          )}
 
-      {step === 4 && <div className="form"><h2>4. Publicação</h2><div className="notice success"><strong>Checklist</strong><p>Metadados completos</p><p>CSV validado</p><p>Sensor associado</p><p>Tag associada</p></div><label><input type="checkbox" /> Declaro que os dados são reais e não simulados.</label><div className="row"><button className="secondary" onClick={() => setStep(3)}>Voltar</button><button disabled={busy} onClick={publish}>{busy ? 'A publicar…' : 'Publicar dataset'}</button></div></div>}
-    </section>
+          {step === 4 && (
+            <div className="form">
+              <span className="section-label">PUBLICAÇÃO</span>
+              <div className="checklist">
+                {checklist.map(item => (
+                  <div className={`checklist-item ${item.ok ? 'ok' : ''}`} key={item.label}>
+                    <span className="check-box">{item.ok && <Check size={12} />}</span>
+                    <span>{item.label}</span>
+                  </div>
+                ))}
+              </div>
+              <Checkbox checked={realData} onChange={setRealData} label="Declaro que os dados foram recolhidos por robôs reais e não são simulados." />
+              <div className="row end">
+                <button className="btn ghost" onClick={() => setStep(3)}>Voltar</button>
+                <button className="btn primary" disabled={busy || !realData || !readyToPublish} onClick={publish}>{busy ? 'A publicar…' : 'Publicar dataset'}</button>
+              </div>
+            </div>
+          )}
+        </Panel>
+
+        <aside className="wizard-side">
+          <Panel title="Checklist de publicação" subtitle="Obrigatório para publicar">
+            <div className="checklist">
+              {checklist.map(item => (
+                <div className={`checklist-item ${item.ok ? 'ok' : ''}`} key={item.label}>
+                  <span className="check-box">{item.ok && <Check size={12} />}</span>
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          </Panel>
+          <Panel title="Tags" subtitle="Ajudam os investigadores a encontrar o dataset">
+            <div className="dataset-tags">{tagList.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}</div>
+            <input
+              placeholder="Adicionar tag…"
+              onKeyDown={e => {
+                if (e.key === 'Enter') { e.preventDefault(); addTag(e.currentTarget.value); e.currentTarget.value = ''; }
+              }}
+            />
+            <p className="muted small">Enter para adicionar</p>
+          </Panel>
+          <Panel title="Visibilidade do dataset">
+            <p className="muted small">Público — visível no catálogo e nos rankings.</p>
+            <p className="muted small">Privado — apenas por pedido de acesso.</p>
+            <div className="pref-row">
+              <div><strong>Aceitar pedidos de acesso</strong><span className="muted small">Só se aplica a datasets privados</span></div>
+              <Toggle checked={metadata.visibility === 'privado' && acceptRequests} onChange={setAcceptRequests} disabled={metadata.visibility === 'publico'} label="Aceitar pedidos de acesso" />
+            </div>
+          </Panel>
+          <div className="row">
+            <button className="btn ghost block">Guardar rascunho</button>
+            <button className="btn primary block" disabled={busy || !realData || !readyToPublish} onClick={publish}>Publicar dataset</button>
+          </div>
+        </aside>
+      </div>
+    </div>
   );
 }

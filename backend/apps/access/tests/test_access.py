@@ -1,6 +1,7 @@
 import json
 
 import pytest
+
 from apps.access.models import DatasetAccess, Download
 from apps.datasets.models import Dataset
 from apps.users.models import User
@@ -91,6 +92,14 @@ def test_contributor_decides_free_access_permanently():
     assert access.status == 'aprovado'
     assert access.decided_by_id == contributor.user_id
     assert access.decision_note
+
+
+def test_contributor_lists_only_owned_free_private_requests():
+    contributor = User.objects.get(email='rui.contribuidor@isep.ipp.pt')
+    response = client_for(contributor).get('/api/v1/access/contributor')
+    assert response.status_code == 200
+    assert all(item['price'] == 0 for item in response.json())
+    assert all(item['status'] in {'pendente', 'aprovado', 'rejeitado'} for item in response.json())
 
 
 def test_paid_decision_requires_moderator(investigator):

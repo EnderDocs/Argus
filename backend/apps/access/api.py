@@ -1,15 +1,16 @@
 from secrets import token_hex
 
-from apps.audit.services import log_action
-from apps.datasets import storage
-from apps.datasets.models import Dataset
-from apps.users.permissions import require_investigator, require_moderator, require_role
 from django.db import transaction
 from django.http import FileResponse, HttpRequest
 from django.utils import timezone
 from ninja import Body, FileEx, FormEx, Router, UploadedFile
 from ninja.errors import HttpError
 from ninja.security import django_auth
+
+from apps.audit.services import log_action
+from apps.datasets import storage
+from apps.datasets.models import Dataset
+from apps.users.permissions import require_investigator, require_moderator, require_role
 
 from .models import DatasetAccess, Download
 from .proofs import validate_proof
@@ -129,6 +130,17 @@ def request_access(
 def my_access_requests(request: HttpRequest):
     user = require_investigator(request)
     items = DatasetAccess.objects.filter(user=user).select_related('dataset', 'user')
+    return [_access_dict(item) for item in items.order_by('-requested_at')]
+
+
+@router.get('/contributor', auth=django_auth)
+def contributor_access_requests(request: HttpRequest):
+    user = require_role(request, 'contribuidor')
+    items = DatasetAccess.objects.filter(
+        dataset__owner=user,
+        dataset__visibility='privado',
+        dataset__price=0,
+    ).select_related('dataset', 'user')
     return [_access_dict(item) for item in items.order_by('-requested_at')]
 
 

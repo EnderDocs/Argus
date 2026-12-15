@@ -1,5 +1,13 @@
 from pathlib import Path
 
+from django.db import transaction
+from django.db.models import Q
+from django.http import FileResponse, HttpRequest
+from django.utils import timezone
+from ninja import Body, FileEx, FormEx, Router, UploadedFile
+from ninja.errors import HttpError
+from ninja.security import django_auth
+
 from apps.access.models import Download
 from apps.audit.services import log_action
 from apps.datasets import storage
@@ -10,13 +18,6 @@ from apps.users.permissions import (
     require_investigator,
     require_moderator,
 )
-from django.db import transaction
-from django.db.models import Q
-from django.http import HttpRequest
-from django.utils import timezone
-from ninja import Body, FileEx, FormEx, Router, UploadedFile
-from ninja.errors import HttpError
-from ninja.security import django_auth
 
 from .models import Certification, Message, Report, Review
 
@@ -93,6 +94,7 @@ def list_reports(request: HttpRequest):
         'report_id': item.report_id,
         'dataset_id': item.dataset_id,
         'dataset_name': item.dataset.name if item.dataset else None,
+        'dataset_owner_id': item.dataset.owner_id if item.dataset else None,
         'target_user_id': item.target_user_id,
         'target_user_name': item.target_user.nome if item.target_user else None,
         'reporter_name': item.reporter.nome,
@@ -101,6 +103,22 @@ def list_reports(request: HttpRequest):
         'status': item.status,
         'created_at': item.created_at,
     } for item in items]
+
+
+@router.post('/reports/{report_id}/review', auth=django_auth)
+def mark_report_in_review(request: HttpRequest, report_id: int):
+    user = require_moderator(request)
+    with transaction.atomic():
+        try:
+            report = Report.objects.select_for_update().get(report_id=report_id)
+        except Report.DoesNotExist:
+            raise HttpError(404, 'Report não encontrado') from None
+        if report.status not in ('aberto', 'em_analise'):
+            raise HttpError(409, 'Este report já foi resolvido')
+        report.status = 'em_analise'
+        report.save(update_fields=['status'])
+    log_action(user.email, 'report_em_analise', f'report_id={report_id}')
+    return {'report_id': report_id, 'status': report.status}
 
 
 @router.post('/reports/{report_id}/decision', auth=django_auth)
@@ -138,6 +156,8 @@ def request_certification(
     dataset_id: int,
     robot_desc: FormEx[str],
     env_desc: FormEx[str],
+    real_robot: FormEx[bool],
+    not_simulated: FormEx[bool],
     evidence: FileEx[UploadedFile | None] = None,
 ):
     user = require_contributor(request)
@@ -147,24 +167,26 @@ def request_certification(
         raise HttpError(404, 'Dataset não encontrado ou não és o proprietário') from None
     if not robot_desc.strip() or not env_desc.strip():
         raise HttpError(400, 'Descrição do robô e do ambiente são obrigatórias')
+    if not real_robot or not not_simulated:
+        raise HttpError(400, 'Confirma que os dados vêm de um robô real e não são simulados')
+    if evidence is None:
+        raise HttpError(400, 'A evidência da recolha é obrigatória')
     if Certification.objects.filter(dataset=dataset, status='pendente').exists():
         raise HttpError(409, 'Já existe um pedido de certificação pendente')
-    if evidence is not None:
-        if evidence.size > MAX_EVIDENCE_BYTES:
-            raise HttpError(413, 'A evidência excede 10 MB')
-        if Path(evidence.name).suffix.lower() not in EVIDENCE_EXTENSIONS:
-            raise HttpError(400, 'Evidência tem de ser PDF, PNG ou JPG')
+    if evidence.size > MAX_EVIDENCE_BYTES:
+        raise HttpError(413, 'A evidência excede 10 MB')
+    if Path(evidence.name).suffix.lower() not in EVIDENCE_EXTENSIONS:
+        raise HttpError(400, 'Evidência tem de ser PDF, PNG ou JPG')
 
     cert = Certification.objects.create(
         dataset=dataset, robot_desc=robot_desc.strip(), env_desc=env_desc.strip()
     )
-    if evidence is not None:
-        rel = f'storage/evidence/{user.user_id}/{cert.cert_id}_{Path(evidence.name).name}'
-        path = storage.resolve(rel)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(evidence.read())
-        cert.evidence_path = rel
-        cert.save(update_fields=['evidence_path'])
+    rel = f'storage/evidence/{user.user_id}/{cert.cert_id}_{Path(evidence.name).name}'
+    path = storage.resolve(rel)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(evidence.read())
+    cert.evidence_path = rel
+    cert.save(update_fields=['evidence_path'])
     log_action(user.email, 'certificacao_pedida', f'cert_id={cert.cert_id}')
     return {'cert_id': cert.cert_id, 'status': cert.status}
 
@@ -208,6 +230,31 @@ def decide_certification(request: HttpRequest, cert_id: int, payload: Body[dict]
         cert.save()
     log_action(user.email, f'certificacao_{decision}', f'cert_id={cert_id}')
     return {'cert_id': cert_id, 'status': cert.status}
+
+
+@router.get('/certifications/{cert_id}/evidence', auth=django_auth)
+def certification_evidence(request: HttpRequest, cert_id: int):
+    user = require_moderator(request)
+    try:
+        cert = Certification.objects.select_related('dataset').get(cert_id=cert_id)
+    except Certification.DoesNotExist:
+        raise HttpError(404, 'Certificação não encontrada') from None
+    rel = cert.evidence_path
+    if not rel or not rel.startswith(f'storage/evidence/{cert.dataset.owner_id}/'):
+        raise HttpError(404, 'Evidência não encontrada')
+    root = (storage.storage_root() / 'evidence').resolve()
+    path = storage.resolve(rel).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise HttpError(404, 'Evidência não encontrada')
+    try:
+        handle = path.open('rb')
+    except OSError:
+        raise HttpError(404, 'Evidência não encontrada') from None
+    log_action(user.email, 'evidencia_certificacao_consultada', f'cert_id={cert_id}')
+    response = FileResponse(handle, as_attachment=True, filename=path.name)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, no-store'
+    return response
 
 
 @router.post('/reviews/{review_id}/visibility', auth=django_auth)
@@ -280,6 +327,8 @@ def send_message(request: HttpRequest, payload: Body[dict]):
         parent = Message.objects.filter(message_id=payload['parent_id']).first()
         if parent is None:
             raise HttpError(404, 'Mensagem original não encontrada')
+        if {parent.sender_id, parent.receiver_id} != {user.user_id, receiver.user_id}:
+            raise HttpError(400, 'A mensagem original pertence a outra conversa')
     message = Message.objects.create(
         sender=user, receiver=receiver, dataset=dataset, parent=parent, body=body
     )

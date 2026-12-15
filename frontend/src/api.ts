@@ -26,8 +26,169 @@ export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: 
 export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method: 'PATCH', body: JSON.stringify(body) });
 export const remove = <T,>(path: string) => api<T>(path, { method: 'DELETE' });
 
-export type User = { user_id: number; nome: string; email: string; roles: string[]; flags: string[]; affiliation: string | null };
-export type Dataset = { dataset_id: number; owner_id: number; owner_name: string; owner_affiliation: string | null; name: string; description: string; dataset_version: string; visibility: string; price: number; sample_rate: number | null; device_model: string | null; connection: string; downloads: number; review_count: number; avg_rating: number | null; is_certified: boolean; tags?: string[]; sensors?: { model: string; position: string; details: string | null }[]; preview_json?: unknown; reviews?: { review_id: number; rating: number; comment: string | null; user__nome: string }[] };
-export type Access = { access_id: number; dataset_id: number; dataset_name: string; user_name: string; status: string; justification: string; price: number; decision_note: string | null; proof_path: string | null };
-export const rating = (value: number | null) => value == null ? 'Sem avaliações' : `${value > 0 ? 'BOM' : value < 0 ? 'MAU' : 'NEUTRA'} · ${Number(value).toFixed(2).replace('.', ',')}`;
-export const login = () => { window.location.href = `/accounts/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`; };
+export type User = {
+  user_id: number;
+  nome: string;
+  email: string;
+  roles: string[];
+  flags: string[];
+  affiliation: string | null;
+  created_at?: string;
+  last_login?: string | null;
+};
+
+export type PreviewJson = {
+  columns?: string[];
+  rows?: string[][];
+  total_rows?: number;
+  truncated?: boolean;
+};
+
+export type Review = {
+  review_id: number;
+  rating: number;
+  comment: string | null;
+  created_at?: string;
+  user__nome: string;
+};
+
+export type Dataset = {
+  dataset_id: number;
+  owner_id: number;
+  owner_name: string;
+  owner_affiliation: string | null;
+  name: string;
+  description: string;
+  dataset_version: string;
+  visibility: string;
+  price: number;
+  sample_rate: number | null;
+  device_model: string | null;
+  connection: string;
+  downloads: number;
+  review_count: number;
+  reviews_bom?: number;
+  reviews_neutra?: number;
+  reviews_mau?: number;
+  avg_rating: number | null;
+  qualitative_label?: string;
+  is_certified: boolean;
+  preview_restricted?: boolean;
+  tags?: string[];
+  sensors?: { model: string; position: string; details: string | null }[];
+  preview_json?: PreviewJson | null;
+  reviews?: Review[];
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type Access = {
+  access_id: number;
+  dataset_id: number;
+  dataset_name: string;
+  user_id?: number;
+  user_name: string;
+  status: string;
+  justification: string;
+  price: number;
+  decision_note: string | null;
+  proof_path: string | null;
+  requested_at?: string;
+  decided_at?: string | null;
+  decided_by?: number | null;
+};
+
+export const formatRating = (value: number | null | undefined) =>
+  value == null ? '—' : Number(value).toFixed(2).replace('.', ',');
+
+export const ratingLabel = (value: number | null | undefined) => {
+  if (value == null) return 'Sem avaliações';
+  if (value <= -0.34) return 'MAU';
+  if (value >= 0.34) return 'BOM';
+  return 'NEUTRA';
+};
+
+export const rating = (value: number | null | undefined) =>
+  value == null ? 'Sem avaliações' : `${ratingLabel(value)} · ${formatRating(value)}`;
+
+export const ratingTone = (value: number | null | undefined): 'green' | 'red' | 'muted' => {
+  if (value == null) return 'muted';
+  if (value <= -0.34) return 'red';
+  if (value >= 0.34) return 'green';
+  return 'muted';
+};
+
+export const formatNumber = (value: number | null | undefined) => {
+  if (value == null) return '—';
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+};
+
+export const formatPrice = (value: number | null | undefined) =>
+  value == null ? '—' : `${Number(value).toFixed(2).replace('.', ',')} €`;
+
+export const formatDate = (value: string | null | undefined) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+};
+
+export const formatDateTime = (value: string | null | undefined) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+
+export const timeAgo = (value: string | null | undefined) => {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const diff = Date.now() - date.getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return 'agora';
+  if (minutes < 60) return `há ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `há ${hours} h`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'ontem';
+  if (days < 7) return `há ${days} d`;
+  if (days < 30) return `há ${Math.floor(days / 7)} sem.`;
+  return formatDate(value);
+};
+
+export const initials = (name: string | null | undefined) => {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+export const login = () => {
+  window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+};
+
+export const signup = () => {
+  window.location.href = `/login/?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+};
+
+export const roleLabel = (role: string) => {
+  const labels: Record<string, string> = {
+    investigador: 'Investigador',
+    contribuidor: 'Contribuidor',
+    moderador: 'Moderador',
+    admin: 'Admin',
+  };
+  return labels[role] ?? role;
+};
+
+export const flagLabel = (flag: string) => {
+  const labels: Record<string, string> = {
+    verificado: 'verificado',
+    sinalizado: 'sinalizado',
+    suspenso: 'suspenso',
+    banido: 'banido',
+  };
+  return labels[flag] ?? flag;
+};

@@ -13,6 +13,7 @@ class AccountAdapter(DefaultAccountAdapter):
         user = super().save_user(request, user, form, commit=False)
         data = form.cleaned_data
         user.nome = data.get('nome') or data.get('email', '').split('@')[0]
+        user.affiliation = (data.get('affiliation') or '').strip() or None
         if commit:
             user.save()
         return user

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Argus · Autenticação{% endblock %}</title>
+  <style>
+    :root{font-family:Inter,system-ui,sans-serif;color:#dce6f2;background:#09111f;color-scheme:dark;--surface:#111c2c;--border:#26364a;--muted:#94a3b8;--accent:#f97316}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh}a{color:#60a5fa}h1{font-size:26px;margin:12px 0 4px}p{color:var(--muted);font-size:14px}
+    .auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}.panel{padding:42px max(32px,calc((100vw - 1320px)/2));background:#0f172a}.panel+ .panel{background:#0a0f1d;border-left:1px solid #1e293b}
+    .brand{font-size:22px;font-weight:800;color:#e2e8f0;text-decoration:none}.brand-mark{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#2563eb;margin-right:12px}
+    .form{margin-top:24px;display:grid;gap:14px}.field{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.03em}
+    input{width:100%;padding:11px 12px;border:1px solid #334155;border-radius:8px;background:#0b1220;color:#e2e8f0;font:inherit;letter-spacing:normal}
+    input[type=checkbox]{width:auto;margin-right:8px}.check{display:flex;align-items:center;color:var(--muted);font-size:13px;font-weight:400}
+    button,.button{display:inline-flex;justify-content:center;align-items:center;padding:12px;border:0;border-radius:8px;background:var(--accent);color:white;font-weight:700;text-decoration:none;cursor:pointer}
+    .social{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.social a{padding:11px;border:1px solid #334155;border-radius:8px;color:#e2e8f0;text-align:center;text-decoration:none;font-size:13px}
+    .divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#64748b;font-size:12px}.divider:before,.divider:after{content:"";height:1px;flex:1;background:#1e293b}
+    .errors{padding:12px;border:1px solid #ef4444;border-radius:8px;color:#fecaca}.role{margin-top:38px;padding:18px;border:1px solid #1e293b;border-radius:12px;background:var(--surface)}.role strong{color:#e2e8f0}.foot{margin-top:22px;text-align:center;font-size:13px}
+    @media(max-width:760px){.auth{grid-template-columns:1fr}.panel{padding:30px 22px}.panel+.panel{border-left:0;border-top:1px solid #1e293b}}
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>

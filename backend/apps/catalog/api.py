@@ -1,11 +1,14 @@
-from apps.access.models import DatasetAccess
-from apps.datasets.models import Dataset, DatasetSensor, Tag
-from apps.users.models import User
 from django.db.models import Q
 from django.http import HttpRequest
-from ninja import Router
+from ninja import Body, Router
 from ninja.errors import HttpError
 from ninja.security import django_auth
+
+from apps.access.models import DatasetAccess
+from apps.audit.services import log_action
+from apps.datasets.models import Dataset, DatasetSensor, Tag
+from apps.users.models import User
+from apps.users.permissions import require_admin
 
 from .models import DatasetCatalog
 
@@ -45,6 +48,7 @@ def list_datasets(
     q: str = '',
     visibility: str = '',
     certified: bool | None = None,
+    price_type: str = '',
     max_price: float | None = None,
     sensor: str = '',
     connection: str = '',
@@ -70,6 +74,10 @@ def list_datasets(
         queryset = queryset.filter(visibility=visibility)
     if certified is not None:
         queryset = queryset.filter(is_certified=certified)
+    if price_type == 'free':
+        queryset = queryset.filter(price=0)
+    elif price_type == 'paid':
+        queryset = queryset.filter(price__gt=0)
     if max_price is not None:
         queryset = queryset.filter(price__lte=max_price)
     if connection in ('wired', 'wireless'):
@@ -111,11 +119,21 @@ def dataset_detail(request: HttpRequest, dataset_id: int):
     except DatasetCatalog.DoesNotExist:
         raise HttpError(404, 'Dataset não encontrado ou não publicado') from None
     dataset = Dataset.objects.get(dataset_id=dataset_id)
+    user = getattr(request, 'auth', None)
+    can_view_preview = dataset.visibility == 'publico' or bool(
+        user and not user.is_suspended and (
+            dataset.owner_id == user.user_id
+            or DatasetAccess.objects.filter(
+                dataset=dataset, user=user, status='aprovado'
+            ).exists()
+        )
+    )
     result = _catalog_dict(item)
     result.update({
         'sensors': list(dataset.sensors.values('model', 'position', 'details')),
         'tags': list(Tag.objects.filter(dataset_tags__dataset=dataset).values_list('name', flat=True)),
-        'preview_json': dataset.preview_json,
+        'preview_json': dataset.preview_json if can_view_preview else None,
+        'preview_restricted': dataset.visibility == 'privado' and not can_view_preview,
         'reviews': list(dataset.reviews.filter(hidden=False).values(
             'review_id', 'rating', 'comment', 'created_at', 'user__nome'
         ).order_by('-created_at')),
@@ -138,7 +156,7 @@ def contributor_profile(request: HttpRequest, user_id: int):
         user = User.objects.get(user_id=user_id)
     except User.DoesNotExist:
         raise HttpError(404, 'Contribuidor não encontrado') from None
-    datasets = DatasetCatalog.objects.filter(owner_id=user_id)
+    datasets = DatasetCatalog.objects.filter(owner_id=user_id, visibility='publico')
     return {
         'user_id': user.user_id,
         'nome': user.nome,
@@ -151,6 +169,51 @@ def contributor_profile(request: HttpRequest, user_id: int):
 @router.get('/tags')
 def list_tags(request: HttpRequest):
     return list(Tag.objects.order_by('name').values('tag_id', 'name'))
+
+
+@router.post('/tags', auth=django_auth)
+def create_tag(request: HttpRequest, payload: Body[dict]):
+    admin = require_admin(request)
+    name = (payload.get('name') or '').strip()
+    if not name or len(name) > 60:
+        raise HttpError(400, 'O nome da tag é obrigatório e deve ter até 60 caracteres')
+    if Tag.objects.filter(name=name).exists():
+        raise HttpError(409, 'Esta tag já existe')
+    tag = Tag.objects.create(name=name)
+    log_action(admin.email, 'tag_criada', f'tag_id={tag.tag_id} name={tag.name!r}')
+    return {'tag_id': tag.tag_id, 'name': tag.name}
+
+
+@router.patch('/tags/{tag_id}', auth=django_auth)
+def update_tag(request: HttpRequest, tag_id: int, payload: Body[dict]):
+    admin = require_admin(request)
+    name = (payload.get('name') or '').strip()
+    if not name or len(name) > 60:
+        raise HttpError(400, 'O nome da tag é obrigatório e deve ter até 60 caracteres')
+    try:
+        tag = Tag.objects.get(tag_id=tag_id)
+    except Tag.DoesNotExist:
+        raise HttpError(404, 'Tag não encontrada') from None
+    if Tag.objects.exclude(tag_id=tag_id).filter(name=name).exists():
+        raise HttpError(409, 'Esta tag já existe')
+    old_name = tag.name
+    tag.name = name
+    tag.save(update_fields=['name'])
+    log_action(admin.email, 'tag_atualizada', f'tag_id={tag_id} old={old_name!r} new={name!r}')
+    return {'tag_id': tag.tag_id, 'name': tag.name}
+
+
+@router.delete('/tags/{tag_id}', auth=django_auth)
+def delete_tag(request: HttpRequest, tag_id: int):
+    admin = require_admin(request)
+    try:
+        tag = Tag.objects.get(tag_id=tag_id)
+    except Tag.DoesNotExist:
+        raise HttpError(404, 'Tag não encontrada') from None
+    tag_name = tag.name
+    tag.delete()
+    log_action(admin.email, 'tag_eliminada', f'tag_id={tag_id} name={tag_name!r}')
+    return {'success': True}
 
 
 @router.get('/library', auth=django_auth)

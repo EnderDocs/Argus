@@ -1,9 +1,5 @@
 from datetime import UTC, datetime
 
-from apps.access.models import DatasetAccess
-from apps.audit.services import log_action
-from apps.datasets.models import Dataset
-from apps.moderation.models import Certification, Message, Review
 from django.contrib.auth import logout
 from django.contrib.sessions.models import Session
 from django.db import transaction
@@ -14,6 +10,11 @@ from django.utils import timezone
 from ninja import Body, Router
 from ninja.errors import HttpError
 from ninja.security import django_auth
+
+from apps.access.models import DatasetAccess
+from apps.audit.services import log_action
+from apps.datasets.models import Dataset
+from apps.moderation.models import Certification, Message, Review
 
 from .models import User
 from .permissions import require_admin
@@ -106,7 +107,10 @@ def delete_account(request: HttpRequest):
 
 @router.get('/notifications', auth=django_auth)
 def notifications(request: HttpRequest, since: datetime | None = None):
-    user = request.auth
+    return notification_items(request.auth, since)
+
+
+def notification_items(user: User, since: datetime | None = None):
     since = since or datetime.min.replace(tzinfo=UTC)
     items = []
     messages = Message.objects.filter(
@@ -116,6 +120,7 @@ def notifications(request: HttpRequest, since: datetime | None = None):
         items.append({
             'type': 'message', 'id': item.message_id, 'created_at': item.created_at,
             'title': f'Mensagem de {item.sender.nome}', 'dataset_id': item.dataset_id,
+            'user_id': item.sender_id,
         })
     accesses = DatasetAccess.objects.filter(
         user=user, decided_at__isnull=False, decided_at__gte=since
@@ -146,6 +151,14 @@ def notifications(request: HttpRequest, since: datetime | None = None):
     return sorted(items, key=lambda item: item['created_at'], reverse=True)
 
 
+notification_router = Router(tags=['Notificações'])
+
+
+@notification_router.get('', auth=django_auth)
+def list_notifications(request: HttpRequest, since: datetime | None = None):
+    return notification_items(request.auth, since)
+
+
 @router.get('', auth=django_auth)
 def list_users(request: HttpRequest, q: str = ''):
     require_admin(request)
@@ -153,6 +166,16 @@ def list_users(request: HttpRequest, q: str = ''):
     if q:
         users = users.filter(Q(nome__icontains=q) | Q(email__icontains=q))
     return [_user_dict(user) for user in users.order_by('nome')]
+
+
+@router.get('/directory', auth=django_auth)
+def user_directory(request: HttpRequest, q: str = ''):
+    if request.auth.is_suspended:
+        raise HttpError(403, 'Conta suspensa ou banida')
+    users = User.objects.exclude(user_id=request.auth.user_id)
+    if q:
+        users = users.filter(Q(nome__icontains=q) | Q(affiliation__icontains=q))
+    return list(users.order_by('nome').values('user_id', 'nome', 'affiliation')[:50])
 
 
 @router.post('', auth=django_auth)
@@ -165,7 +188,10 @@ def create_user(request: HttpRequest, payload: Body[dict]):
         raise HttpError(400, 'Email, nome e password com pelo menos 8 caracteres são obrigatórios')
     if User.objects.filter(email__iexact=email).exists():
         raise HttpError(409, 'Já existe um utilizador com este email')
-    roles = payload.get('roles') or ['investigador']
+    roles = payload.get('roles', ['investigador'])
+    valid_roles = {'investigador', 'contribuidor', 'moderador', 'admin'}
+    if not isinstance(roles, list) or not roles or not set(roles) <= valid_roles:
+        raise HttpError(400, 'Roles inválidos')
     user = User.objects.create_user(
         email=email, nome=nome, password=password,
         role=','.join(roles), affiliation=payload.get('affiliation'),
@@ -182,6 +208,8 @@ def update_user(request: HttpRequest, user_id: int, payload: Body[dict]):
     except User.DoesNotExist:
         raise HttpError(404, 'Utilizador não encontrado') from None
     if 'roles' in payload:
+        if user.user_id == admin.user_id:
+            raise HttpError(403, 'Não podes alterar os teus próprios roles')
         roles = payload['roles']
         valid = {'investigador', 'contribuidor', 'moderador', 'admin'}
         if not isinstance(roles, list) or not roles or not set(roles) <= valid:
