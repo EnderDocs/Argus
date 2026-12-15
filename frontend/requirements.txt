@@ -25,7 +25,7 @@ TRANSVERSAL (aplica-se a todos os utilizadores)
 - Os roles são acumuláveis: um utilizador pode ser, por exemplo, Contribuidor + Investigador.
 - Só o Administrador atribui ou revoga roles a outros utilizadores.
 - O utilizador nunca altera os seus próprios roles.
-- Todas as ações sensíveis ficam registadas no audit_log (aprovações, certificações, despublicações, roles, suspensões).
+- Todas as ações sensíveis ficam registadas no ficheiro diário de auditoria (aprovações, certificações, despublicações, roles, suspensões).
 - A interface está disponível em Português (pt) e Inglês (en); a preferência é guardada por utilizador.
 - O tema é escuro por omissão, com opção de tema claro.
 - Não existe funcionalidade de seguir/seguidores nem feed social.
@@ -62,7 +62,7 @@ VISITANTE (sem sessão iniciada)
 
 
 ------------------------------------------------------------------
-INVESTIGADOR (sessão iniciada, papel researcher)
+INVESTIGADOR (sessão iniciada, papel investigador)
 ------------------------------------------------------------------
 - Pode descarregar datasets públicos sem pedir acesso.
 - Para descarregar um dataset privado tem de ter um acesso ativo concedido.
@@ -92,7 +92,7 @@ INVESTIGADOR (sessão iniciada, papel researcher)
 
 
 ------------------------------------------------------------------
-CONTRIBUIDOR (papel contributor, acumulável com researcher)
+CONTRIBUIDOR (papel contribuidor, acumulável com investigador)
 ------------------------------------------------------------------
 - Pode submeter um dataset público num assistente de 4 passos (WF 07).
 - Os 4 passos são: 1) Informação, 2) Sensores, 3) Ficheiro, 4) Publicação.
@@ -125,7 +125,7 @@ CONTRIBUIDOR (papel contributor, acumulável com researcher)
 
 
 ------------------------------------------------------------------
-MODERADOR (papel moderator)
+MODERADOR (papel moderador)
 ------------------------------------------------------------------
 - Pode validar pedidos de certificação (WF 13).
 - Aprova ou rejeita com nota de decisão obrigatória.
@@ -156,8 +156,8 @@ ADMINISTRADOR (papel admin)
 - O painel mostra utilizadores, datasets, downloads, reports abertos e certificações pendentes.
 - O painel mostra a distribuição por role com o total de atribuições, não o total de contas.
 - Pode gerir as tags da plataforma (WF 18).
-- Pode consultar o audit_log.
-- Todas as suas ações sensíveis ficam registadas no audit_log.
+- Pode consultar o ficheiro diário de auditoria.
+- Todas as suas ações sensíveis ficam registadas no ficheiro diário de auditoria.
 
 
 ------------------------------------------------------------------

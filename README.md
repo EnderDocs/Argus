@@ -1,7 +1,7 @@
 # Argus — Plataforma de Datasets de Robótica
 
 > **Unidade Curricular:** Modelação de Sistemas de Informação (ModSI) — ISEP 2026/27  
-> **Stack Tecnológica:** Django 5 (Python 3.12) + Django Ninja + React (Vite & TypeScript) + mariaDB 8
+> **Stack Tecnológica:** Django 5 (Python 3.12) + Django Ninja + React (Vite & TypeScript) + MariaDB 10.11
 
 ---
 
@@ -11,7 +11,7 @@ O Argus adota uma **Arquitetura Baseada em Serviços (*Service Layer Architectur
 
 - **View (Visão):** SPA desacoplada em React + Vite + Tailwind CSS no cliente (`frontend/`).
 - **Controller (Controlador):** Routers do Django Ninja (`api.py` nas apps) que tratam pedidos HTTP, validação de esquemas (Pydantic) e autenticação.
-- **Model (Modelo):** Composto pela **Camada de Serviços** (`services.py`), que orquestra a lógica de negócio e transações atómicas, apoiada por módulos de **Domínio Puro** (`domain/`) para cálculos e algoritmos, e pelo **Django ORM** (`models.py`) para persistência no MySQL 8.
+- **Model (Modelo):** Composto pela **Camada de Serviços** (`services.py`), que orquestra a lógica de negócio e transações atómicas, apoiada por módulos de **Domínio Puro** (`domain/`) para cálculos e algoritmos, e pelo **Django ORM** (`models.py`) para persistência no MariaDB 10.11.
 
 ---
 
@@ -27,11 +27,10 @@ argus/
 │   └── notes/                           # Notas iniciais de brainstorming
 │
 ├── db/                                  # Scripts SQL (mariaDB 10.11.11)
+│   ├── requirements.txt                 # Especificação do modelo de dados (11 tabelas)
 │   ├── schema.sql                       # DDL das 11 tabelas (executado no arranque)
 │   ├── views.sql                        # Vistas de catálogo, moderação e métricas (executado no arranque)
-│   ├── seed.sql                         # Dados de demonstração (executado no arranque)
-│   ├── queries.sql                      # Consultas de negócio (execução manual)
-│   └── transactions.sql                 # Transações atómicas de exemplo (execução manual)
+│   └── seed.sql                         # Dados de demonstração (executado no arranque)
 │
 ├── data/                             # Armazenamento físico de ficheiros
 │   ├── datasets/                        # Ficheiros CSV de sensores versionados (por user_id)
@@ -57,11 +56,10 @@ argus/
     │   └── settings/                    # Configurações de ambiente (base, development)
     └── apps/                            # Módulos verticais de negócio
         ├── users/                       # Utilizadores, autenticação e papéis
-        ├── catalog/                     # Catálogos de referência (sensores, unidades, etc.)
-        ├── datasets/                    # Datasets, versões imutáveis, nota Q e download
+        ├── datasets/                    # Datasets, sensores, tags, nota Q e download
         ├── access/                      # Pedidos de acesso e transação atómica (RN-12)
         ├── moderation/                  # Certificações, reports, reviews, mensagens e flags
-        ├── audit/                       # Registo de auditoria imutável (AuditLog / RN-18)
+        ├── audit/                       # Registo de auditoria em ficheiro diário (RN-18)
         └── analytics/                   # Consultas e métricas do painel administrativo
 ```
 

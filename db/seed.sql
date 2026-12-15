@@ -7,7 +7,6 @@
 -- ==============================================================================
 
 SET NAMES utf8mb4;
-SET CHARACTER SET utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 TRUNCATE TABLE messages;
@@ -154,11 +153,11 @@ INSERT INTO reviews (review_id, dataset_id, user_id, rating, comment, hidden, cr
 -- ------------------------------------------------------------------------------
 -- 8. Reports (denúncias de datasets + sinalização de utilizador)
 -- ------------------------------------------------------------------------------
-INSERT INTO reports (report_id, reporter_id, dataset_id, target_user_id, category, description, status, resolved_by, resolved_at, resolution_note) VALUES
-(1, 4, 5, NULL, 'metadados_incorretos', 'A frequência indicada na ficha do GPS aparece a 50 Hz mas os pacotes NMEA estão a 10 Hz.', 'aberto', NULL, NULL, NULL),
-(2, 2, NULL, 7, 'comportamento', 'Envio repetido de mensagens comerciais externas não solicitadas.', 'em_analise', NULL, NULL, NULL),
-(3, 5, 6, NULL, 'ficheiro_corrompido', 'Suspeita de valores saturados na coluna az.', 'resolvido', 2, DATE_SUB(NOW(), INTERVAL 2 DAY), 'Contribuidor notificado para rever calibração.'),
-(4, 4, NULL, 9, 'comportamento', 'Utilizador reincidente em comentários ofensivos nas reviews.', 'aberto', NULL, NULL, NULL);
+INSERT INTO reports (report_id, reporter_id, dataset_id, target_user_id, category, description, status, resolved_by, resolved_at, resolution_note, created_at) VALUES
+(1, 4, 5, NULL, 'metadados_incorretos', 'A frequência indicada na ficha do GPS aparece a 50 Hz mas os pacotes NMEA estão a 10 Hz.', 'aberto', NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(2, 2, NULL, 7, 'comportamento', 'Envio repetido de mensagens comerciais externas não solicitadas.', 'em_analise', NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(3, 5, 6, NULL, 'ficheiro_corrompido', 'Suspeita de valores saturados na coluna az.', 'resolvido', 2, DATE_SUB(NOW(), INTERVAL 2 DAY), 'Contribuidor notificado para rever calibração.', DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(4, 4, NULL, 9, 'comportamento', 'Utilizador reincidente em comentários ofensivos nas reviews.', 'aberto', NULL, NULL, NULL, DATE_SUB(NOW(), INTERVAL 1 DAY));
 
 -- ------------------------------------------------------------------------------
 -- 9. Certificações (certifications)

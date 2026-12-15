@@ -6,17 +6,11 @@
 -- ==============================================================================
 
 SET NAMES utf8mb4;
-SET CHARACTER SET utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ------------------------------------------------------------------------------
--- Limpeza (Drop) para garantir recriação limpa e idempotente
+-- Limpeza das 11 tabelas oficiais (ordem inversa das dependências)
 -- ------------------------------------------------------------------------------
-DROP VIEW IF EXISTS vw_monthly_downloads;
-DROP VIEW IF EXISTS vw_moderation_queue;
-DROP VIEW IF EXISTS vw_dataset_catalog;
-
--- Limpeza das 11 tabelas oficiais
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS certifications;
 DROP TABLE IF EXISTS reports;
