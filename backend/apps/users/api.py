@@ -1,0 +1,217 @@
+from datetime import UTC, datetime
+
+from apps.access.models import DatasetAccess
+from apps.audit.services import log_action
+from apps.datasets.models import Dataset
+from apps.moderation.models import Certification, Message, Review
+from django.contrib.auth import logout
+from django.contrib.sessions.models import Session
+from django.db import transaction
+from django.db.models import Q
+from django.http import HttpRequest
+from django.middleware.csrf import get_token
+from django.utils import timezone
+from ninja import Body, Router
+from ninja.errors import HttpError
+from ninja.security import django_auth
+
+from .models import User
+from .permissions import require_admin
+
+router = Router(tags=['Utilizadores'])
+
+
+def _user_dict(user):
+    return {
+        'user_id': user.user_id,
+        'nome': user.nome,
+        'email': user.email,
+        'roles': sorted(user.roles),
+        'flags': sorted(user.flag_set),
+        'affiliation': user.affiliation,
+        'created_at': user.created_at,
+        'last_login': user.last_login,
+    }
+
+
+@router.get('/csrf')
+def csrf(request: HttpRequest):
+    return {'csrf_token': get_token(request)}
+
+
+@router.get('/me', auth=django_auth)
+def me(request: HttpRequest):
+    return _user_dict(request.auth)
+
+
+@router.patch('/me', auth=django_auth)
+def update_me(request: HttpRequest, payload: Body[dict]):
+    user = request.auth
+    if 'nome' in payload:
+        nome = (payload['nome'] or '').strip()
+        if not nome:
+            raise HttpError(400, 'O nome não pode estar vazio')
+        user.nome = nome[:150]
+    if 'affiliation' in payload:
+        user.affiliation = (payload['affiliation'] or '').strip()[:200] or None
+    user.save()
+    return _user_dict(user)
+
+
+@router.get('/sessions', auth=django_auth)
+def active_sessions(request: HttpRequest):
+    sessions = Session.objects.filter(expire_date__gt=timezone.now()).order_by('-expire_date')
+    result = []
+    for session in sessions:
+        data = session.get_decoded()
+        if str(data.get('_auth_user_id')) == str(request.auth.user_id):
+            result.append({
+                'session_key': session.session_key,
+                'expire_date': session.expire_date,
+                'current': session.session_key == request.session.session_key,
+            })
+    return result
+
+
+@router.delete('/sessions/{session_key}', auth=django_auth)
+def terminate_session(request: HttpRequest, session_key: str):
+    session = Session.objects.filter(session_key=session_key).first()
+    if session is None:
+        raise HttpError(404, 'Sessão não encontrada')
+    if str(session.get_decoded().get('_auth_user_id')) != str(request.auth.user_id):
+        raise HttpError(403, 'Não podes terminar a sessão de outro utilizador')
+    session.delete()
+    return {'success': True}
+
+
+@router.delete('/me', auth=django_auth)
+def delete_account(request: HttpRequest):
+    user = request.auth
+    with transaction.atomic():
+        Review.objects.filter(user=user).delete()
+        Message.objects.filter(Q(sender=user) | Q(receiver=user)).delete()
+        DatasetAccess.objects.filter(user=user).delete()
+        Dataset.objects.filter(owner=user).update(status='escondido')
+        flags = (user.flag_set | {'banido'}) - {'verificado', 'sinalizado'}
+        user.flags = ','.join(sorted(flags))
+        user.email = f'deleted-{user.user_id}@deleted.argus.local'
+        user.nome = 'Conta eliminada'
+        user.affiliation = None
+        user.set_unusable_password()
+        user.save()
+    log_action('system', 'conta_eliminada', f'user_id={user.user_id}')
+    logout(request)
+    return {'success': True}
+
+
+@router.get('/notifications', auth=django_auth)
+def notifications(request: HttpRequest, since: datetime | None = None):
+    user = request.auth
+    since = since or datetime.min.replace(tzinfo=UTC)
+    items = []
+    messages = Message.objects.filter(
+        receiver=user, read_at__isnull=True, created_at__gte=since
+    ).select_related('sender', 'dataset')
+    for item in messages:
+        items.append({
+            'type': 'message', 'id': item.message_id, 'created_at': item.created_at,
+            'title': f'Mensagem de {item.sender.nome}', 'dataset_id': item.dataset_id,
+        })
+    accesses = DatasetAccess.objects.filter(
+        user=user, decided_at__isnull=False, decided_at__gte=since
+    ).select_related('dataset')
+    for item in accesses:
+        items.append({
+            'type': 'access', 'id': item.access_id, 'created_at': item.decided_at,
+            'title': f'Acesso {item.status}: {item.dataset.name}', 'dataset_id': item.dataset_id,
+        })
+    reviews = Review.objects.filter(
+        dataset__owner=user, created_at__gte=since
+    ).select_related('dataset', 'user')
+    for item in reviews:
+        items.append({
+            'type': 'review', 'id': item.review_id, 'created_at': item.created_at,
+            'title': f'Nova review de {item.user.nome} em {item.dataset.name}',
+            'dataset_id': item.dataset_id,
+        })
+    certifications = Certification.objects.filter(
+        dataset__owner=user, decided_at__isnull=False, decided_at__gte=since
+    ).select_related('dataset')
+    for item in certifications:
+        items.append({
+            'type': 'certification', 'id': item.cert_id, 'created_at': item.decided_at,
+            'title': f'Certificação {item.status}: {item.dataset.name}',
+            'dataset_id': item.dataset_id,
+        })
+    return sorted(items, key=lambda item: item['created_at'], reverse=True)
+
+
+@router.get('', auth=django_auth)
+def list_users(request: HttpRequest, q: str = ''):
+    require_admin(request)
+    users = User.objects.all()
+    if q:
+        users = users.filter(Q(nome__icontains=q) | Q(email__icontains=q))
+    return [_user_dict(user) for user in users.order_by('nome')]
+
+
+@router.post('', auth=django_auth)
+def create_user(request: HttpRequest, payload: Body[dict]):
+    require_admin(request)
+    email = (payload.get('email') or '').strip().lower()
+    nome = (payload.get('nome') or '').strip()
+    password = payload.get('password') or ''
+    if not email or not nome or len(password) < 8:
+        raise HttpError(400, 'Email, nome e password com pelo menos 8 caracteres são obrigatórios')
+    if User.objects.filter(email__iexact=email).exists():
+        raise HttpError(409, 'Já existe um utilizador com este email')
+    roles = payload.get('roles') or ['investigador']
+    user = User.objects.create_user(
+        email=email, nome=nome, password=password,
+        role=','.join(roles), affiliation=payload.get('affiliation'),
+    )
+    log_action(request.auth.email, 'utilizador_criado', f'user_id={user.user_id}')
+    return _user_dict(user)
+
+
+@router.patch('/{user_id}', auth=django_auth)
+def update_user(request: HttpRequest, user_id: int, payload: Body[dict]):
+    admin = require_admin(request)
+    try:
+        user = User.objects.get(user_id=user_id)
+    except User.DoesNotExist:
+        raise HttpError(404, 'Utilizador não encontrado') from None
+    if 'roles' in payload:
+        roles = payload['roles']
+        valid = {'investigador', 'contribuidor', 'moderador', 'admin'}
+        if not isinstance(roles, list) or not roles or not set(roles) <= valid:
+            raise HttpError(400, 'Roles inválidos')
+        user.role = ','.join(sorted(set(roles)))
+    if 'flags' in payload:
+        flags = payload['flags']
+        valid = {'suspenso', 'banido', 'verificado', 'sinalizado'}
+        if not isinstance(flags, list) or not set(flags) <= valid:
+            raise HttpError(400, 'Flags inválidas')
+        user.flags = ','.join(sorted(set(flags)))
+    if 'nome' in payload:
+        user.nome = (payload['nome'] or '').strip()[:150]
+    if 'affiliation' in payload:
+        user.affiliation = (payload['affiliation'] or '').strip()[:200] or None
+    user.save()
+    log_action(admin.email, 'utilizador_atualizado', f'user_id={user_id}')
+    return _user_dict(user)
+
+
+@router.get('/audit/log', auth=django_auth)
+def audit_log(request: HttpRequest, date: str | None = None):
+    require_admin(request)
+    from django.conf import settings
+    day = date or timezone.now().strftime('%Y_%m_%d')
+    try:
+        datetime.strptime(day, '%Y_%m_%d')
+    except ValueError:
+        raise HttpError(400, 'date tem de usar o formato YYYY_MM_DD') from None
+    path = settings.AUDIT_LOG_DIR / f'{day}.log'
+    if not path.is_file():
+        return {'date': day, 'lines': []}
+    return {'date': day, 'lines': path.read_text(encoding='utf-8').splitlines()}

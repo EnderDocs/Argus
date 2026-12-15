@@ -142,3 +142,34 @@ SELECT
     COUNT(DISTINCT dl.dataset_id) AS active_datasets
 FROM downloads dl
 GROUP BY DATE_FORMAT(dl.downloaded_at, '%Y-%m');
+
+-- ------------------------------------------------------------------------------
+-- Vista 4: vw_admin_dashboard
+-- Métricas do painel global do Administrador (WF 10): utilizadores, datasets,
+-- downloads, reports abertos e certificações pendentes.
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE VIEW vw_admin_dashboard AS
+SELECT
+    (SELECT COUNT(*) FROM users) AS total_users,
+    (SELECT COUNT(*) FROM users WHERE FIND_IN_SET('suspenso', flags)) AS suspended_users,
+    (SELECT COUNT(*) FROM users WHERE FIND_IN_SET('sinalizado', flags)) AS flagged_users,
+    (SELECT COUNT(*) FROM datasets) AS total_datasets,
+    (SELECT COUNT(*) FROM datasets WHERE status = 'publicado') AS published_datasets,
+    (SELECT COUNT(*) FROM downloads) AS total_downloads,
+    (SELECT COUNT(*) FROM reports WHERE status IN ('aberto','em_analise')) AS open_reports,
+    (SELECT COUNT(*) FROM certifications WHERE status = 'pendente') AS pending_certifications,
+    (SELECT COUNT(*) FROM dataset_access WHERE status = 'em_validacao') AS pending_payments;
+
+-- ------------------------------------------------------------------------------
+-- Vista 5: vw_role_distribution
+-- Distribuição por role com o total de ATRIBUIÇÕES (não de contas), pois os
+-- roles são acumuláveis (SET).
+-- ------------------------------------------------------------------------------
+CREATE OR REPLACE VIEW vw_role_distribution AS
+SELECT 'investigador' AS role, COUNT(*) AS total FROM users WHERE FIND_IN_SET('investigador', role)
+UNION ALL
+SELECT 'contribuidor', COUNT(*) FROM users WHERE FIND_IN_SET('contribuidor', role)
+UNION ALL
+SELECT 'moderador', COUNT(*) FROM users WHERE FIND_IN_SET('moderador', role)
+UNION ALL
+SELECT 'admin', COUNT(*) FROM users WHERE FIND_IN_SET('admin', role);

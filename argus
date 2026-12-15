@@ -1,0 +1,310 @@
+#!/usr/bin/env bash
+set -u
+
+ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+RUN_DIR="$ROOT_DIR/.run"
+LOG_DIR="$RUN_DIR/logs"
+ENV_FILE="$ROOT_DIR/.env"
+DB_DATA_DIR="${ARGUS_DB_DATA_DIR:-$ROOT_DIR/.local/mariadb}"
+DB_SERVER="${ARGUS_DB_SERVER:-mariadbd}"
+DB_PORT="${DB_PORT:-}"
+
+config_value() {
+  local key="$1" fallback="$2" value
+  value="$(printenv "$key" 2>/dev/null || true)"
+  if [[ -z "$value" && -f "$ENV_FILE" ]]; then
+    value="$(awk -F= -v key="$key" '$1 == key { sub(/^[^=]*=/, ""); print; exit }' "$ENV_FILE")"
+  fi
+  value="${value%\"}"
+  value="${value#\"}"
+  value="${value%\'}"
+  value="${value#\'}"
+  printf '%s' "${value:-$fallback}"
+}
+
+DB_PORT="$(config_value DB_PORT 3306)"
+DB_DATA_DIR="$(config_value ARGUS_DB_DATA_DIR "$DB_DATA_DIR")"
+DB_SERVER="$(config_value ARGUS_DB_SERVER "$DB_SERVER")"
+if [[ "$DB_DATA_DIR" != /* ]]; then
+  DB_DATA_DIR="$ROOT_DIR/$DB_DATA_DIR"
+fi
+if [[ ! "$DB_PORT" =~ ^[0-9]{1,5}$ ]] || (( DB_PORT < 1 || DB_PORT > 65535 )); then
+  printf 'Invalid DB_PORT: %s\n' "$DB_PORT" >&2
+  exit 2
+fi
+
+usage() {
+  printf 'Usage: ./argus {start|stop|restart|status} [all|db|backend|frontend]\n'
+}
+
+pid_file() {
+  printf '%s/%s.pid' "$RUN_DIR" "$1"
+}
+
+command_marker() {
+  case "$1" in
+    db) printf '%s' "--datadir=$DB_DATA_DIR" ;;
+    backend) printf '%s' 'manage.py runserver 127.0.0.1:8000 --noreload' ;;
+    frontend) printf '%s' 'vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort' ;;
+  esac
+}
+
+service_pid() {
+  local file pid marker command_line
+  file="$(pid_file "$1")"
+  [[ -f "$file" ]] || return 1
+  read -r pid < "$file" || return 1
+  [[ "$pid" =~ ^[0-9]+$ ]] || return 1
+  kill -0 "$pid" 2>/dev/null || return 1
+  marker="$(command_marker "$1")"
+  [[ -r "/proc/$pid/cmdline" ]] || return 1
+  command_line="$(tr '\0' ' ' 2>/dev/null < "/proc/$pid/cmdline")" || return 1
+  [[ "$command_line" == *"$marker"* ]] || return 1
+  printf '%s' "$pid"
+}
+
+process_matches() {
+  local service="$1" pid="$2" command_line working_dir
+  [[ -r "/proc/$pid/cmdline" ]] || return 1
+  command_line="$(tr '\0' ' ' 2>/dev/null < "/proc/$pid/cmdline")" || return 1
+  working_dir="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+  case "$service" in
+    db) [[ "$command_line" == *"--datadir=$DB_DATA_DIR"* ]] ;;
+    backend)
+      [[ "$command_line" == *"$ROOT_DIR/backend/manage.py runserver"* ]]
+      ;;
+    frontend)
+      [[ "$working_dir" == "$ROOT_DIR/frontend" && "$command_line" == *vite* ]]
+      ;;
+  esac
+}
+
+matching_pids() {
+  local service="$1" cmdline_file pid
+  for cmdline_file in /proc/[0-9]*/cmdline; do
+    pid="${cmdline_file#/proc/}"
+    pid="${pid%/cmdline}"
+    [[ "$pid" =~ ^[0-9]+$ ]] || continue
+    if process_matches "$service" "$pid"; then
+      printf '%s\n' "$pid"
+    fi
+  done
+}
+
+service_ready() {
+  case "$1" in
+    db)
+      [[ -S "$RUN_DIR/mariadb.sock" ]] &&
+        mariadb-admin --no-defaults --socket="$RUN_DIR/mariadb.sock" ping >/dev/null 2>&1
+      ;;
+    backend)
+      curl --silent --fail --max-time 1 http://127.0.0.1:8000/api/v1/health >/dev/null
+      ;;
+    frontend)
+      curl --silent --fail --max-time 1 http://127.0.0.1:5173/ >/dev/null
+      ;;
+  esac
+}
+
+python_bin() {
+  if [[ -n "${ARGUS_PYTHON:-}" ]]; then
+    if [[ -x "$ARGUS_PYTHON" ]]; then
+      printf '%s' "$ARGUS_PYTHON"
+      return 0
+    fi
+    command -v "$ARGUS_PYTHON" || return 1
+    return 0
+  fi
+  if [[ -x "$ROOT_DIR/.venv/bin/python" ]]; then
+    printf '%s' "$ROOT_DIR/.venv/bin/python"
+  else
+    command -v python3 || return 1
+  fi
+}
+
+start_service() {
+  local service="$1" file pid log python_bin_path db_version
+  if pid="$(service_pid "$service")"; then
+    printf '%s is already running (PID %s)\n' "$service" "$pid"
+    return 0
+  fi
+
+  mkdir -p "$RUN_DIR" "$LOG_DIR"
+  file="$(pid_file "$service")"
+  log="$LOG_DIR/$service.log"
+
+  case "$service" in
+    db)
+      if ! command -v "$DB_SERVER" >/dev/null 2>&1; then
+        printf 'MariaDB server not found: %s\n' "$DB_SERVER" >&2
+        return 1
+      fi
+      db_version="$("$DB_SERVER" --version 2>&1)"
+      if [[ ! "$db_version" =~ 11\.8\. ]]; then
+        printf 'MariaDB 11.8 is required; found: %s\n' "$db_version" >&2
+        return 1
+      fi
+      if [[ ! -d "$DB_DATA_DIR/mysql" ]]; then
+        printf 'MariaDB data directory is not initialized: %s\n' "$DB_DATA_DIR" >&2
+        printf 'Initialize it explicitly with mariadb-install-db before starting Argus.\n' >&2
+        return 1
+      fi
+      nohup "$DB_SERVER" --no-defaults \
+        "--datadir=$DB_DATA_DIR" \
+        "--pid-file=$file" \
+        "--socket=$RUN_DIR/mariadb.sock" \
+        --bind-address=127.0.0.1 \
+        "--port=$DB_PORT" \
+        >"$log" 2>&1 </dev/null &
+      ;;
+    backend)
+      python_bin_path="$(python_bin)" || {
+        printf 'Python 3 was not found.\n' >&2
+        return 1
+      }
+      if ! "$python_bin_path" -c 'import django' >/dev/null 2>&1; then
+        printf 'Django is missing; install backend/requirements.txt in the selected Python environment.\n' >&2
+        return 1
+      fi
+      nohup "$python_bin_path" "$ROOT_DIR/backend/manage.py" runserver \
+        127.0.0.1:8000 --noreload \
+        >"$log" 2>&1 </dev/null &
+      ;;
+    frontend)
+      if ! command -v node >/dev/null 2>&1; then
+        printf 'Node.js was not found on PATH.\n' >&2
+        return 1
+      fi
+      if [[ ! -f "$ROOT_DIR/frontend/node_modules/vite/bin/vite.js" ]]; then
+        printf 'Frontend dependencies are missing; run npm install in frontend/.\n' >&2
+        return 1
+      fi
+      cd "$ROOT_DIR/frontend" || return 1
+      nohup node "$ROOT_DIR/frontend/node_modules/vite/bin/vite.js" \
+        --host 127.0.0.1 --port 5173 --strictPort \
+        >"$log" 2>&1 </dev/null &
+      cd "$ROOT_DIR" || return 1
+      ;;
+    *)
+      printf 'Unknown service: %s\n' "$service" >&2
+      return 2
+      ;;
+  esac
+
+  pid=$!
+  printf '%s\n' "$pid" > "$file"
+  for _ in {1..40}; do
+    if service_pid "$service" >/dev/null && service_ready "$service"; then
+      printf '%s started (PID %s, log: %s)\n' "$service" "$pid" "$log"
+      return 0
+    fi
+    if ! kill -0 "$pid" 2>/dev/null; then
+      rm -f "$file"
+      printf '%s failed to start; see %s\n' "$service" "$log" >&2
+      return 1
+    fi
+    sleep 0.25
+  done
+  printf '%s did not become ready; see %s\n' "$service" "$log" >&2
+  return 1
+}
+
+stop_service() {
+  local service="$1" pid file result=0 found=0
+  file="$(pid_file "$service")"
+  if pid="$(service_pid "$service")"; then
+    found=1
+    stop_process "$service" "$pid" || result=1
+    rm -f "$file"
+  else
+    if [[ -f "$file" ]]; then
+      rm -f "$file"
+      printf '%s has a stale PID file; removed it\n' "$service"
+    fi
+  fi
+
+  while IFS= read -r pid; do
+    [[ -n "$pid" ]] || continue
+    found=1
+    stop_process "$service" "$pid" || result=1
+  done < <(matching_pids "$service")
+
+  if [[ "$result" == 0 ]]; then
+    if [[ "$found" == 1 ]]; then
+      printf '%s stopped\n' "$service"
+    else
+      printf '%s is not running\n' "$service"
+    fi
+  fi
+  return "$result"
+}
+
+stop_process() {
+  local service="$1" pid="$2"
+  process_matches "$service" "$pid" || return 0
+  if ! kill -TERM "$pid" 2>/dev/null; then
+    if ! process_matches "$service" "$pid"; then
+      return 0
+    fi
+    printf 'Unable to stop %s process PID %s\n' "$service" "$pid" >&2
+    return 1
+  fi
+  for _ in {1..20}; do
+    if ! process_matches "$service" "$pid"; then
+      return 0
+    fi
+    sleep 0.25
+  done
+  printf '%s process PID %s did not stop\n' "$service" "$pid" >&2
+  return 1
+}
+
+status_service() {
+  local service="$1" pid
+  if pid="$(service_pid "$service")"; then
+    printf '%s running (PID %s)\n' "$service" "$pid"
+  elif pid="$(matching_pids "$service" | head -n 1)" && [[ -n "$pid" ]]; then
+    printf '%s running (untracked PID %s)\n' "$service" "$pid"
+  else
+    printf '%s stopped\n' "$service"
+  fi
+}
+
+run_services() {
+  local action="$1" target="$2" service result=0
+  local services=(db backend frontend)
+  [[ "$action" == stop ]] && services=(frontend backend db)
+  if [[ "$target" != all ]]; then
+    services=("$target")
+  fi
+
+  for service in "${services[@]}"; do
+    case "$action" in
+      start) start_service "$service" || return $? ;;
+      stop) stop_service "$service" || result=1 ;;
+      status) status_service "$service" ;;
+      *) usage >&2; return 2 ;;
+    esac
+  done
+  return "$result"
+}
+
+action="${1:-}"
+target="${2:-all}"
+if [[ $# -gt 2 ]] || [[ ! "$target" =~ ^(all|db|backend|frontend)$ ]]; then
+  usage >&2
+  exit 2
+fi
+
+case "$action" in
+  start|restart)
+    run_services stop "$target" && run_services start "$target"
+    ;;
+  stop|status)
+    run_services "$action" "$target"
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

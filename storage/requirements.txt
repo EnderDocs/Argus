@@ -1,0 +1,18 @@
+ARGUS — ARMAZENAMENTO FÍSICO DE FICHEIROS
+=========================================
+
+Root único: storage/ (mapeado para /storage no container).
+
+Estrutura:
+  storage/datasets/{user_id}/{dataset_id}/{filename}.csv
+  storage/payments/{user_id}/{access_id}_{filename}.pdf|png|jpg
+  storage/evidence/{user_id}/{cert_id}_{filename}.pdf|png|jpg
+  storage/staging/{user_id}/{token}.csv (+ {token}.json com metadados)
+
+Regras:
+- O caminho guardado na BD é sempre relativo ao root (ex.: storage/datasets/3/1/imu.csv).
+- O nome do ficheiro pode repetir-se entre utilizadores; a unicidade vem do par user_id/dataset_id.
+- Nada em storage/ é versionado no Git (ver .gitignore).
+- Limite do comprovativo de pagamento: 2 MB (PDF, PNG, JPG).
+- Limite do CSV de dataset: 50 MB.
+- staging/ é temporário: o CSV validado é movido para datasets/ na publicação e o token é de uso único.

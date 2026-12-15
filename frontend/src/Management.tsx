@@ -1,0 +1,35 @@
+import { useState } from 'react';
+import { patch, post, remove, type User } from './api';
+import { Empty, FormAction, Load, RequireUser, useAction, useData, useUser } from './common';
+
+export function ContributorDashboard() {
+  const user = useUser();
+  const { data, isLoading, error } = useData<any>('/analytics/contributor', !!user?.roles.includes('contribuidor'));
+  return <RequireUser><section><h1>Painel do contribuidor</h1><Load loading={isLoading} error={error}>{data && <><div className="cards stats"><article className="card"><span>Datasets</span><strong>{data.total_datasets}</strong></article><article className="card"><span>Publicados</span><strong>{data.published_datasets}</strong></article><article className="card"><span>Downloads</span><strong>{data.downloads}</strong></article><article className="card"><span>Avaliação média</span><strong>{data.avg_rating ?? '—'}</strong></article></div><p>{data.pending_access} pedidos gratuitos pendentes</p></>}</Load></section></RequireUser>;
+}
+
+export function ModerationPage() {
+  const user = useUser();
+  const access = useData<any[]>('/access/pending', !!user && (user.roles.includes('moderador') || user.roles.includes('contribuidor')));
+  const certs = useData<any[]>('/moderation/certifications', !!user?.roles.includes('moderador'));
+  const reports = useData<any[]>('/moderation/reports', !!user?.roles.includes('moderador'));
+  return <RequireUser><section><h1>Moderação</h1><h2>Pedidos de acesso</h2><Load loading={access.isLoading} error={access.error}>{access.data?.length ? access.data.map(item => <article className="notice" key={item.access_id}><strong>{item.dataset_name}</strong><p>{item.user_name} · {item.status}</p>{item.decision_note && <p>{item.decision_note}</p>}<FormAction onSubmit={fd => post(`/access/${item.access_id}/decision`, {decision: fd.get('decision'), decision_note: fd.get('decision_note')})}><label>Decisão<select name="decision"><option value="aprovado">Aprovar</option><option value="rejeitado">Rejeitar</option></select></label><label>Nota<textarea name="decision_note" required /></label></FormAction></article>) : <Empty>Sem pedidos pendentes.</Empty>}</Load>{user?.roles.includes('moderador') && <><h2>Certificações</h2><Load loading={certs.isLoading} error={certs.error}>{certs.data?.length ? certs.data.map(item => <article className="notice" key={item.cert_id}><strong>{item.dataset_name}</strong><p>{item.robot_desc}</p><p>{item.env_desc}</p><FormAction onSubmit={fd => post(`/moderation/certifications/${item.cert_id}/decision`, {decision: fd.get('decision'), decision_note: fd.get('decision_note')})}><label>Decisão<select name="decision"><option value="aprovado">Aprovar</option><option value="rejeitado">Rejeitar</option></select></label><label>Nota<textarea name="decision_note" required /></label></FormAction></article>) : <Empty>Sem certificações pendentes.</Empty>}</Load><h2>Reports</h2><Load loading={reports.isLoading} error={reports.error}>{reports.data?.length ? reports.data.map(item => <article className="notice" key={item.report_id}><strong>{item.category}</strong><p>{item.description}</p><FormAction onSubmit={fd => post(`/moderation/reports/${item.report_id}/decision`, {decision: fd.get('decision'), resolution_note: fd.get('resolution_note'), unpublish: fd.get('unpublish') === 'on'})}><label>Decisão<select name="decision"><option value="resolvido">Resolver</option><option value="rejeitado">Rejeitar</option></select></label><label>Nota<textarea name="resolution_note" required /></label><label><input type="checkbox" name="unpublish" /> Despublicar dataset</label></FormAction></article>) : <Empty>Sem reports abertos.</Empty>}</Load></>}</section></RequireUser>;
+}
+
+export function AdminPage() {
+  const user = useUser();
+  const dashboard = useData<any>('/analytics/admin', !!user?.roles.includes('admin'));
+  const users = useData<User[]>('/users', !!user?.roles.includes('admin'));
+  return <RequireUser><section><h1>Administração</h1>{!user?.roles.includes('admin') ? <Empty>Esta página é apenas para administradores.</Empty> : <><Load loading={dashboard.isLoading} error={dashboard.error}>{dashboard.data && <><div className="cards stats"><article className="card"><span>Utilizadores</span><strong>{dashboard.data.total_users}</strong></article><article className="card"><span>Datasets publicados</span><strong>{dashboard.data.published_datasets}</strong></article><article className="card"><span>Downloads</span><strong>{dashboard.data.total_downloads}</strong></article><article className="card"><span>Reports abertos</span><strong>{dashboard.data.open_reports}</strong></article></div></>}</Load><h2>Utilizadores e roles</h2><Load loading={users.isLoading} error={users.error}>{users.data?.map(item => <article className="notice" key={item.user_id}><strong>{item.nome}</strong><p>{item.email}</p><p>Roles: {item.roles.join(', ') || 'nenhum'} · Flags: {item.flags.join(', ') || 'nenhuma'}</p><FormAction onSubmit={fd => patch(`/users/${item.user_id}`, {roles: String(fd.get('roles')).split(',').filter(Boolean), flags: String(fd.get('flags')).split(',').filter(Boolean)})}><label>Roles<input name="roles" defaultValue={item.roles.join(',')} /></label><label>Flags<input name="flags" defaultValue={item.flags.join(',')} /></label></FormAction></article>)}</Load></>}</section></RequireUser>;
+}
+
+export function AccountPage() {
+  const user = useUser();
+  const sessions = useData<any[]>('/users/sessions', !!user);
+  const action = useAction();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  async function deleteAccount() {
+    await action.run(async () => { await remove('/users/me'); window.location.assign('/accounts/login/'); }, 'Conta eliminada.');
+  }
+  return <RequireUser><section><h1>Definições da conta</h1><h2>Perfil</h2>{user && <FormAction onSubmit={fd => patch('/users/me', {nome: fd.get('nome'), affiliation: fd.get('affiliation')})}><label>Nome<input name="nome" defaultValue={user.nome} required /></label><label>Afiliação<input name="affiliation" defaultValue={user.affiliation || ''} /></label></FormAction>}<h2>Idiomas e tema</h2><p>Português/Inglês e tema são guardados neste navegador.</p><h2>Sessões ativas</h2><Load loading={sessions.isLoading} error={sessions.error}>{sessions.data?.length ? sessions.data.map(s => <article className="notice" key={s.session_key}><p>{s.current ? 'Sessão atual' : 'Outra sessão'} · expira {new Date(s.expire_date).toLocaleString()}</p>{!s.current && <button onClick={() => remove(`/users/sessions/${s.session_key}`)}>Terminar sessão</button>}</article>) : <Empty>Sem sessões adicionais.</Empty>}</Load><h2>Conta</h2>{confirmDelete ? <div className="notice error"><p>Confirmar eliminação da conta?</p><div className="row"><button onClick={deleteAccount}>Eliminar</button><button className="secondary" onClick={() => setConfirmDelete(false)}>Cancelar</button></div></div> : <button className="danger" onClick={() => setConfirmDelete(true)}>Eliminar conta</button>}{action.feedback}</section></RequireUser>;
+}

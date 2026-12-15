@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- Argus — Sistema de Gestão e Certificação de Datasets de Robótica
 -- Ficheiro: db/schema.sql
--- Descrição: DDL das 11 tabelas em MariaDB 10.11 (conforme db/requirements.txt)
+-- Descrição: DDL das 11 tabelas em MariaDB 11.8 (conforme db/requirements.txt)
 -- Disciplina: Modelação de Sistemas de Informação (ModSI) — ISEP 2026/27
 -- ==============================================================================
 
@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS users;
 -- 1. Tabela users
 -- ------------------------------------------------------------------------------
 CREATE TABLE users (
-    user_id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id          BIGINT AUTO_INCREMENT PRIMARY KEY,
     nome             VARCHAR(150) NOT NULL,
     email            VARCHAR(255) NOT NULL,
     password_hash    VARCHAR(255) NOT NULL,
@@ -35,6 +35,7 @@ CREATE TABLE users (
     flags            SET('suspenso','banido','verificado','sinalizado') NOT NULL DEFAULT '',
     affiliation      VARCHAR(200) NULL COMMENT 'Equipa, grupo ou instituição (team/group)',
     created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_login       DATETIME NULL COMMENT 'Preenchido pelo Django (AbstractBaseUser)',
 
     UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -43,8 +44,8 @@ CREATE TABLE users (
 -- 2. Tabela datasets
 -- ------------------------------------------------------------------------------
 CREATE TABLE datasets (
-    dataset_id      BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    owner_id        BIGINT UNSIGNED NOT NULL,
+    dataset_id      BIGINT AUTO_INCREMENT PRIMARY KEY,
+    owner_id        BIGINT NOT NULL,
     name            VARCHAR(200) NOT NULL,
     description     TEXT NOT NULL,
     dataset_version VARCHAR(100) NOT NULL DEFAULT 'v1.0' COMMENT 'Versão indicada pelo utilizador (informativa)',
@@ -54,13 +55,15 @@ CREATE TABLE datasets (
     sample_rate     DECIMAL(10,3) NULL COMMENT 'Taxa de amostragem global do dataset (Hz)',
     device_model    VARCHAR(150) NULL,
     connection      ENUM('wired','wireless') NOT NULL DEFAULT 'wired',
-    file_path       VARCHAR(500) NOT NULL COMMENT 'Caminho relativo: data/datasets/{user_id}/{dataset_id}/{filename}.csv',
+    file_path       VARCHAR(500) NOT NULL COMMENT 'Caminho relativo: storage/datasets/{user_id}/{dataset_id}/{filename}.csv',
+    preview_json    JSON NULL COMMENT 'Amostra da série temporal gerada no upload (preview_json)',
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_datasets_owner
         FOREIGN KEY (owner_id) REFERENCES users(user_id) ON DELETE RESTRICT,
     CONSTRAINT chk_datasets_price CHECK (price >= 0.00),
+    CONSTRAINT chk_datasets_public_price CHECK (visibility = 'privado' OR price = 0.00),
     CONSTRAINT chk_datasets_sample_rate CHECK (sample_rate IS NULL OR sample_rate > 0),
 
     INDEX idx_datasets_catalog (status, visibility, created_at)
@@ -70,8 +73,8 @@ CREATE TABLE datasets (
 -- 3. Tabela dataset_sensors (1 dataset -> N sensores)
 -- ------------------------------------------------------------------------------
 CREATE TABLE dataset_sensors (
-    sensor_id  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id BIGINT UNSIGNED NOT NULL,
+    sensor_id  BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dataset_id BIGINT NOT NULL,
     model      VARCHAR(120) NOT NULL,
     position   VARCHAR(120) NOT NULL,
     details    TEXT NULL,
@@ -84,7 +87,7 @@ CREATE TABLE dataset_sensors (
 -- 4. Tabela tags (taxonomia aberta; exceção à regra de não usar tabela própria)
 -- ------------------------------------------------------------------------------
 CREATE TABLE tags (
-    tag_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    tag_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name   VARCHAR(60) NOT NULL,
 
     UNIQUE KEY uq_tags_name (name)
@@ -94,8 +97,8 @@ CREATE TABLE tags (
 -- 5. Tabela dataset_tags (M:N)
 -- ------------------------------------------------------------------------------
 CREATE TABLE dataset_tags (
-    dataset_id BIGINT UNSIGNED NOT NULL,
-    tag_id     BIGINT UNSIGNED NOT NULL,
+    dataset_id BIGINT NOT NULL,
+    tag_id     BIGINT NOT NULL,
 
     PRIMARY KEY (dataset_id, tag_id),
     CONSTRAINT fk_dataset_tags_dataset
@@ -111,14 +114,14 @@ CREATE TABLE dataset_tags (
 --    A nota de decisão é obrigatória quando o pedido é decidido (RN-24).
 -- ------------------------------------------------------------------------------
 CREATE TABLE dataset_access (
-    access_id     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id    BIGINT UNSIGNED NOT NULL,
-    user_id       BIGINT UNSIGNED NOT NULL,
+    access_id     BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dataset_id    BIGINT NOT NULL,
+    user_id       BIGINT NOT NULL,
     status        ENUM('pendente','em_validacao','aprovado','rejeitado') NOT NULL DEFAULT 'pendente',
     justification TEXT NOT NULL,
-    proof_path    VARCHAR(500) NULL COMMENT 'Comprovativo em /data/payments quando price > 0',
+    proof_path    VARCHAR(500) NULL COMMENT 'Comprovativo em storage/payments quando price > 0',
     requested_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    decided_by    BIGINT UNSIGNED NULL,
+    decided_by    BIGINT NULL,
     decided_at    DATETIME NULL,
     decision_note TEXT NULL,
 
@@ -137,13 +140,26 @@ CREATE TABLE dataset_access (
     INDEX idx_access_status (status, requested_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Um dataset público nunca gera pedidos de acesso (RN: acesso só para privados).
+DELIMITER $$
+CREATE TRIGGER trg_access_only_private
+BEFORE INSERT ON dataset_access
+FOR EACH ROW
+BEGIN
+    IF (SELECT visibility FROM datasets WHERE dataset_id = NEW.dataset_id) = 'publico' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Datasets publicos nao geram pedidos de acesso';
+    END IF;
+END$$
+DELIMITER ;
+
 -- ------------------------------------------------------------------------------
 -- 7. Tabela downloads (evento; permite métricas mensais)
 -- ------------------------------------------------------------------------------
 CREATE TABLE downloads (
-    download_id   BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id    BIGINT UNSIGNED NOT NULL,
-    user_id       BIGINT UNSIGNED NOT NULL,
+    download_id   BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dataset_id    BIGINT NOT NULL,
+    user_id       BIGINT NOT NULL,
     downloaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_downloads_dataset
@@ -158,9 +174,9 @@ CREATE TABLE downloads (
 -- 8. Tabela reviews (-1 = Mau, 0 = Neutro, 1 = Bom)
 -- ------------------------------------------------------------------------------
 CREATE TABLE reviews (
-    review_id  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id BIGINT UNSIGNED NOT NULL,
-    user_id    BIGINT UNSIGNED NOT NULL,
+    review_id  BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dataset_id BIGINT NOT NULL,
+    user_id    BIGINT NOT NULL,
     rating     TINYINT NOT NULL COMMENT '-1 = mau, 0 = neutro, 1 = bom',
     comment    VARCHAR(500) NULL,
     hidden     BOOLEAN NOT NULL DEFAULT FALSE,
@@ -180,14 +196,14 @@ CREATE TABLE reviews (
 -- 9. Tabela reports (denúncias de datasets e sinalizações de utilizadores)
 -- ------------------------------------------------------------------------------
 CREATE TABLE reports (
-    report_id       BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    reporter_id     BIGINT UNSIGNED NOT NULL,
-    dataset_id      BIGINT UNSIGNED NULL,
-    target_user_id  BIGINT UNSIGNED NULL,
+    report_id       BIGINT AUTO_INCREMENT PRIMARY KEY,
+    reporter_id     BIGINT NOT NULL,
+    dataset_id      BIGINT NULL,
+    target_user_id  BIGINT NULL,
     category        ENUM('ficheiro_corrompido','metadados_incorretos','dados_falsos','privacidade','comportamento') NOT NULL,
     description     TEXT NOT NULL,
     status          ENUM('aberto','em_analise','resolvido','rejeitado') NOT NULL DEFAULT 'aberto',
-    resolved_by     BIGINT UNSIGNED NULL,
+    resolved_by     BIGINT NULL,
     resolved_at     DATETIME NULL,
     resolution_note TEXT NULL,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -207,19 +223,23 @@ CREATE TABLE reports (
 
 -- ------------------------------------------------------------------------------
 -- 10. Tabela certifications (selo anti-IA / origem física real validado por moderador)
---     RN-09 (um pedido pendente por dataset) é validada pelo backend antes do INSERT.
+--     RN-09 (um pedido pendente por dataset) é garantida na BD pela coluna gerada
+--     pending_dataset_id + UNIQUE (NULL não colide, logo só restringe os pendentes).
 -- ------------------------------------------------------------------------------
 CREATE TABLE certifications (
-    cert_id       BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id    BIGINT UNSIGNED NOT NULL,
+    cert_id       BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dataset_id    BIGINT NOT NULL,
     status        ENUM('pendente','aprovado','rejeitado') NOT NULL DEFAULT 'pendente',
     robot_desc    TEXT NOT NULL,
     env_desc      TEXT NOT NULL,
-    evidence_path VARCHAR(500) NULL COMMENT 'Evidências em /data/evidence/',
+    evidence_path VARCHAR(500) NULL COMMENT 'Evidências em storage/evidence/',
     requested_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    decided_by    BIGINT UNSIGNED NULL,
+    decided_by    BIGINT NULL,
     decided_at    DATETIME NULL,
     decision_note TEXT NULL,
+    -- Coluna gerada: garante no máximo 1 pedido pendente por dataset (RN-09).
+    pending_dataset_id BIGINT
+        AS (CASE WHEN status = 'pendente' THEN dataset_id ELSE NULL END) PERSISTENT,
 
     CONSTRAINT fk_cert_dataset
         FOREIGN KEY (dataset_id) REFERENCES datasets(dataset_id) ON DELETE CASCADE,
@@ -230,6 +250,7 @@ CREATE TABLE certifications (
         OR (decision_note IS NOT NULL AND TRIM(decision_note) <> '')
     ),
 
+    UNIQUE KEY uq_cert_pending_dataset (pending_dataset_id),
     INDEX idx_cert_dataset_status (dataset_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -238,11 +259,11 @@ CREATE TABLE certifications (
 --     O dataset é apenas contexto da mensagem e pode mudar ao longo da conversa.
 -- ------------------------------------------------------------------------------
 CREATE TABLE messages (
-    message_id  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    dataset_id  BIGINT UNSIGNED NOT NULL COMMENT 'Dataset em contexto (pode mudar entre mensagens)',
-    sender_id   BIGINT UNSIGNED NOT NULL,
-    receiver_id BIGINT UNSIGNED NOT NULL,
-    parent_id   BIGINT UNSIGNED NULL,
+    message_id  BIGINT AUTO_INCREMENT PRIMARY KEY,
+    dataset_id  BIGINT NULL COMMENT 'Dataset em contexto (opcional; pode mudar entre mensagens)',
+    sender_id   BIGINT NOT NULL,
+    receiver_id BIGINT NOT NULL,
+    parent_id   BIGINT NULL,
     body        TEXT NOT NULL,
     created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     read_at     DATETIME NULL,

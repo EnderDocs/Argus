@@ -1,4 +1,4 @@
-usar mariaDB
+usar mariaDB 11.8
 
 notas:
 - SET so onde faz sentido ter varios valores simultaneos (role, flags)
@@ -6,7 +6,10 @@ notas:
 - SET/ENUM nao sao expansiveis sem alterar o backend, por isso so para valores que nunca mudam
 - tags sao a excecao: quantidade variavel -> tabela propria
 - metricas da plataforma = VIEW sobre downloads/reviews/datasets (nao e tabela)
-- sem historico/auditoria global; timestamps + decided_by so em aprovacoes
+- sem historico/auditoria global na BD; timestamps + decided_by so em aprovacoes
+  (a auditoria de acoes sensiveis vive em ficheiro: logs/YYYY_MM_DD.log, append-only)
+- nota de qualidade Q e calculada em memoria pelo backend (nao persiste na BD)
+- preview_json e gerado no upload e persiste em datasets.preview_json (JSON)
 
 
 tabelas (11):
@@ -31,24 +34,28 @@ tabela users:
     password_hash,
     role SET('investigador','contribuidor','moderador','admin'),
     flags SET('suspenso','banido','verificado','sinalizado'),
-    team/group (afiliacao),
-    created_at
+    affiliation (team/group, afiliacao),
+    created_at,
+    last_login (preenchido pelo Django)
 
 
 tabela datasets:
-    dataset_id (PK), 
-    owner_id (FK users), 
+    dataset_id (PK),
+    owner_id (FK users),
     name,
     description,
-    dataset_version (versao indicada pelo utilizador; informativa, sem versionamento na BD) (texto até 100 caracteres),
+    dataset_version (versao indicada pelo utilizador; informativa, sem versionamento na BD) (texto ate 100 caracteres),
     visibility ENUM('publico','privado'),
     status ENUM('publicado','escondido','rascunho'),
     price DECIMAL(10,2) DEFAULT 0.00 (em euros €),
+        CHECK: visibility = 'privado' OR price = 0.00
+        (dataset publico nunca tem preco; privado tem price >= 0, mesmo 0, para exigir aprovacao)
     sample_rate DECIMAL(10,3) (em Hertz),
     device_model,
     connection ENUM('wired','wireless'),
-    file_path (../data/user_id/dataset_id/file.csv),
-    
+    file_path (storage/datasets/{user_id}/{dataset_id}/{filename}.csv),
+    preview_json JSON NULL (amostra da serie temporal gerada no upload),
+
     created_at,
     updated_at
 
@@ -78,13 +85,15 @@ tabela dataset_access:  (pedido + concessao na mesma linha; o workflow e o statu
     user_id (FK),
     status ENUM('pendente','em_validacao','aprovado','rejeitado'),
     justification,
-    proof_path (comprovativo, so quando price > 0) (pathing para o /data/payments),
+    proof_path (comprovativo, so quando price > 0) (pathing para storage/payments),
     requested_at,
     decided_by (FK users),
     decided_at,
     decision_note,
     UNIQUE(dataset_id, user_id)  -> 1 pedido por par; re-pedido reutiliza a linha
-nota: 'pendente' decide-se pelo contribuidor (price = 0)?, 'em_validacao' pelo moderador (price > 0)
+    TRIGGER: so aceita INSERT se o dataset for 'privado' (publico nunca gera acesso)
+    nota: 'pendente' decide-se pelo contribuidor (price = 0)?, 'em_validacao' pelo moderador (price > 0)
+    nota: aprovado = acesso vitalicio (sem expiracao, sem renovacao)
 
 
 tabela downloads:  (permite metricas mensais)
@@ -106,7 +115,7 @@ tabela reviews:
     UNIQUE(dataset_id, user_id)
 
 
-tabela reports:  (denuncias de datasets e sinalizaçoes de users na mesma tabela)
+tabela reports:  (denuncias de datasets e sinalizacoes de users na mesma tabela)
     report_id (PK),
     reporter_id (FK users),
     dataset_id (FK, NULL),
@@ -127,22 +136,28 @@ tabela certifications:
     status ENUM('pendente','aprovado','rejeitado'),
     robot_desc,
     env_desc,
-    evidence_path (pathing para /data/evidence/),
+    evidence_path (pathing para storage/evidence/),
     requested_at,
     decided_by (FK users),
     decided_at,
-    decision_note
+    decision_note,
+    pending_dataset_id (coluna gerada: dataset_id se status='pendente', senao NULL)
+        UNIQUE -> garante no maximo 1 pedido pendente por dataset (RN-09)
+    nota: uma nova versao do dataset apaga a certificacao anterior (RN-03)
+
 
 tabela messages:  (I5/C5; thread pelo parent_id)
     message_id (PK),
-    dataset_id (FK),
+    dataset_id (FK, NULL) -> contexto opcional; obrigatorio apenas em pedidos de dataset
     sender_id (FK users),
     receiver_id (FK users),
     parent_id (FK messages, NULL),
-    body, 
-    created_at, 
+    body,
+    created_at,
     read_at
 
 
 pathing:
-data/datasets/{user_id}/{dataset_id}/{filename}.csv -> guardar o caminho relativo em datasets.file_path
+storage/datasets/{user_id}/{dataset_id}/{filename}.csv -> guardar o caminho relativo em datasets.file_path
+storage/payments/{user_id}/{access_id}_{filename}     -> comprovativos (max 2 MB: PDF/PNG/JPG)
+storage/evidence/{user_id}/{cert_id}_{filename}       -> evidencias de certificacao

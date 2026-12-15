@@ -37,21 +37,22 @@ INSERT INTO users (user_id, nome, email, password_hash, role, flags, affiliation
 (9, 'Tiago Sinalizado', 'tiago.sinalizado@isep.ipp.pt', 'pbkdf2_sha256$600000$NYXX39xT7YMO2Xsv$/nfjL5oB71Jw8CqVNMxY9bNaOskDjSumk0r4zZ/BNfI=', 'investigador', 'sinalizado', 'Ex-Estudante ISEP', DATE_SUB(NOW(), INTERVAL 18 MONTH));
 
 -- ------------------------------------------------------------------------------
--- 2. Datasets (12 registos com pathing data/datasets/{user_id}/{dataset_id}/...)
+-- 2. Datasets (12 registos com pathing storage/datasets/{user_id}/{dataset_id}/...)
 -- ------------------------------------------------------------------------------
-INSERT INTO datasets (dataset_id, owner_id, name, description, dataset_version, visibility, status, price, sample_rate, device_model, connection, file_path) VALUES
-(1, 3, 'IMU e Odometria em Corredor Fechado', 'Série temporal de navegação indoor com robô móvel diferencial em piso cerâmico.', 'v1.2', 'publico', 'publicado', 0.00, 100.000, 'TurtleBot4 / Xsens MTi-3', 'wired', 'data/datasets/3/1/imu_odometria_corredor.csv'),
-(2, 6, 'Deslizamento de Rodas em Piso Molhado', 'Testes controlados de derrapagem com robô omnidirecional em ambiente industrial.', 'v2.0', 'publico', 'publicado', 0.00, 200.000, 'Robotino Festo + Bosch BNO055', 'wired', 'data/datasets/6/2/deslizamento_piso_molhado.csv'),
-(3, 3, 'Subida de Degraus e Obstáculos com Quadrúpede', 'Força de contacto e IMU durante subida de escadas de 18 cm.', 'v1.0', 'privado', 'publicado', 0.00, 400.000, 'Boston Dynamics Spot', 'wireless', 'data/datasets/3/3/quadrupede_degraus.csv'),
-(4, 6, 'Vibração Espectral de Braço Robótico Industrial', 'Sinais de vibração em 6-DOF durante operações de fresagem leve.', 'v1.0', 'privado', 'publicado', 15.00, 1000.000, 'UR5e + PCB Piezotronics', 'wired', 'data/datasets/6/4/vibracao_ur5e.csv'),
-(5, 3, 'Navegação Exterior em Robô Agrícola com GPS e IMU', 'Recolha em vinha com declive entre 5% e 15%.', 'v1.1', 'publico', 'publicado', 0.00, 50.000, 'Husky A200 + u-blox ZED-F9P', 'wireless', 'data/datasets/3/5/agro_gps_imu.csv'),
-(6, 6, 'Voo Estacionário de Drone sob Rajadas de Vento', 'Telemetria de quadrotor sujeito a perturbações laterais em túnel de vento.', 'v1.0', 'publico', 'publicado', 0.00, 250.000, 'PX4 Holybro S500', 'wireless', 'data/datasets/6/6/drone_vento.csv'),
-(7, 3, 'Trajetórias de Calibração Sensor-to-Sensor', 'Movimentos em 8 para calibração extrínseca IMU-Odometria.', 'v1.0', 'publico', 'publicado', 0.00, 200.000, 'Clearpath Jackal', 'wired', 'data/datasets/3/7/calibracao_sensor_to_sensor.csv'),
-(8, 6, 'Locomoção em Relva Alta e Lama (Quadrúpede)', 'Marcha trote e crawl em terreno deformável exterior.', 'v1.0', 'privado', 'publicado', 20.00, 300.000, 'Unitree Go1 Edu', 'wireless', 'data/datasets/6/8/relva_lama_go1.csv'),
-(9, 3, 'Impacto e Choque em Manipulação Robótica', 'Picos de força e torque durante contacto rígido de garra paralela.', 'v1.0', 'publico', 'publicado', 0.00, 500.000, 'Franka Emika Panda', 'wired', 'data/datasets/3/9/impacto_manipulador.csv'),
-(10, 6, 'Navegação em Pomares Sem Cobertura GPS', 'Dead-reckoning puro por encoders e giroscópio sob copa densa.', 'v1.0', 'publico', 'publicado', 0.00, 100.000, 'AgriBot Custom V2', 'wired', 'data/datasets/6/10/pomar_dead_reckoning.csv'),
-(11, 3, 'Manobras Agressivas de Quadrotor em Espaço Confinado', 'Acelerações até 3G e inversões rápidas em arena indoor.', 'v1.0', 'publico', 'publicado', 0.00, 500.000, 'Crazyflie 2.1 + Optitrack', 'wireless', 'data/datasets/3/11/quadrotor_confinado.csv'),
-(12, 6, 'Repetibilidade de Trajetória em Robô de Entrega', '10 voltas idênticas em corredor hospitalar para estudo de deriva.', 'v1.0', 'privado', 'rascunho', 0.00, 100.000, 'MiR100 Autonomous', 'wired', 'data/datasets/6/12/entrega_repetibilidade.csv');
+INSERT INTO datasets (dataset_id, owner_id, name, description, dataset_version, visibility, status, price, sample_rate, device_model, connection, file_path, preview_json) VALUES
+(1, 3, 'IMU e Odometria em Corredor Fechado', 'Série temporal de navegação indoor com robô móvel diferencial em piso cerâmico.', 'v1.2', 'publico', 'publicado', 0.00, 100.000, 'TurtleBot4 / Xsens MTi-3', 'wired', 'storage/datasets/3/1/imu_odometria_corredor.csv',
+ JSON_OBJECT('columns', JSON_ARRAY('timestamp','ax','ay','az'), 'rows', JSON_ARRAY(JSON_ARRAY('0.00','0.1','0.2','9.8'),JSON_ARRAY('0.01','0.1','0.2','9.8')), 'total_rows', 2, 'truncated', false)),
+(2, 6, 'Deslizamento de Rodas em Piso Molhado', 'Testes controlados de derrapagem com robô omnidirecional em ambiente industrial.', 'v2.0', 'publico', 'publicado', 0.00, 200.000, 'Robotino Festo + Bosch BNO055', 'wired', 'storage/datasets/6/2/deslizamento_piso_molhado.csv', NULL),
+(3, 3, 'Subida de Degraus e Obstáculos com Quadrúpede', 'Força de contacto e IMU durante subida de escadas de 18 cm.', 'v1.0', 'privado', 'publicado', 0.00, 400.000, 'Boston Dynamics Spot', 'wireless', 'storage/datasets/3/3/quadrupede_degraus.csv', NULL),
+(4, 6, 'Vibração Espectral de Braço Robótico Industrial', 'Sinais de vibração em 6-DOF durante operações de fresagem leve.', 'v1.0', 'privado', 'publicado', 15.00, 1000.000, 'UR5e + PCB Piezotronics', 'wired', 'storage/datasets/6/4/vibracao_ur5e.csv', NULL),
+(5, 3, 'Navegação Exterior em Robô Agrícola com GPS e IMU', 'Recolha em vinha com declive entre 5% e 15%.', 'v1.1', 'publico', 'publicado', 0.00, 50.000, 'Husky A200 + u-blox ZED-F9P', 'wireless', 'storage/datasets/3/5/agro_gps_imu.csv', NULL),
+(6, 6, 'Voo Estacionário de Drone sob Rajadas de Vento', 'Telemetria de quadrotor sujeito a perturbações laterais em túnel de vento.', 'v1.0', 'publico', 'publicado', 0.00, 250.000, 'PX4 Holybro S500', 'wireless', 'storage/datasets/6/6/drone_vento.csv', NULL),
+(7, 3, 'Trajetórias de Calibração Sensor-to-Sensor', 'Movimentos em 8 para calibração extrínseca IMU-Odometria.', 'v1.0', 'publico', 'publicado', 0.00, 200.000, 'Clearpath Jackal', 'wired', 'storage/datasets/3/7/calibracao_sensor_to_sensor.csv', NULL),
+(8, 6, 'Locomoção em Relva Alta e Lama (Quadrúpede)', 'Marcha trote e crawl em terreno deformável exterior.', 'v1.0', 'privado', 'publicado', 20.00, 300.000, 'Unitree Go1 Edu', 'wireless', 'storage/datasets/6/8/relva_lama_go1.csv', NULL),
+(9, 3, 'Impacto e Choque em Manipulação Robótica', 'Picos de força e torque durante contacto rígido de garra paralela.', 'v1.0', 'publico', 'publicado', 0.00, 500.000, 'Franka Emika Panda', 'wired', 'storage/datasets/3/9/impacto_manipulador.csv', NULL),
+(10, 6, 'Navegação em Pomares Sem Cobertura GPS', 'Dead-reckoning puro por encoders e giroscópio sob copa densa.', 'v1.0', 'publico', 'publicado', 0.00, 100.000, 'AgriBot Custom V2', 'wired', 'storage/datasets/6/10/pomar_dead_reckoning.csv', NULL),
+(11, 3, 'Manobras Agressivas de Quadrotor em Espaço Confinado', 'Acelerações até 3G e inversões rápidas em arena indoor.', 'v1.0', 'publico', 'publicado', 0.00, 500.000, 'Crazyflie 2.1 + Optitrack', 'wireless', 'storage/datasets/3/11/quadrotor_confinado.csv', NULL),
+(12, 6, 'Repetibilidade de Trajetória em Robô de Entrega', '10 voltas idênticas em corredor hospitalar para estudo de deriva.', 'v1.0', 'privado', 'rascunho', 0.00, 100.000, 'MiR100 Autonomous', 'wired', 'storage/datasets/6/12/entrega_repetibilidade.csv', NULL);
 
 -- ------------------------------------------------------------------------------
 -- 3. Sensores dos Datasets (dataset_sensors)
@@ -105,9 +106,9 @@ INSERT INTO dataset_tags (dataset_id, tag_id) VALUES
 -- ------------------------------------------------------------------------------
 INSERT INTO dataset_access (access_id, dataset_id, user_id, status, justification, proof_path, requested_at, decided_by, decided_at, decision_note) VALUES
 (1, 3, 4, 'aprovado', 'Validação de algoritmo de locomoção em escadas no mestrado FEUP.', NULL, DATE_SUB(NOW(), INTERVAL 10 DAY), 3, DATE_SUB(NOW(), INTERVAL 9 DAY), 'Acesso académico aprovado pelo autor.'),
-(2, 4, 5, 'em_validacao', 'Análise espectral de vibração em robôs industriais (UA).', '/data/payments/req_2_carlos_ur5e.pdf', DATE_SUB(NOW(), INTERVAL 2 DAY), NULL, NULL, NULL),
+(2, 4, 5, 'em_validacao', 'Análise espectral de vibração em robôs industriais (UA).', 'storage/payments/req_2_carlos_ur5e.pdf', DATE_SUB(NOW(), INTERVAL 2 DAY), NULL, NULL, NULL),
 (3, 3, 6, 'pendente', 'Benchmark comparativo entre quadrúpedes em ambiente indoor.', NULL, DATE_SUB(NOW(), INTERVAL 1 DAY), NULL, NULL, NULL),
-(4, 8, 4, 'rejeitado', 'Teste exploratório de terreno deformável.', '/data/payments/req_4_ana_ilegivel.png', DATE_SUB(NOW(), INTERVAL 6 DAY), 2, DATE_SUB(NOW(), INTERVAL 5 DAY), 'Comprovativo cortado e ilegível.');
+(4, 8, 4, 'rejeitado', 'Teste exploratório de terreno deformável.', 'storage/payments/req_4_ana_ilegivel.png', DATE_SUB(NOW(), INTERVAL 6 DAY), 2, DATE_SUB(NOW(), INTERVAL 5 DAY), 'Comprovativo cortado e ilegível.');
 
 -- ------------------------------------------------------------------------------
 -- 6. Downloads (múltiplos meses para vw_monthly_downloads)
@@ -163,9 +164,9 @@ INSERT INTO reports (report_id, reporter_id, dataset_id, target_user_id, categor
 -- 9. Certificações (certifications)
 -- ------------------------------------------------------------------------------
 INSERT INTO certifications (cert_id, dataset_id, status, robot_desc, env_desc, evidence_path, requested_at, decided_by, decided_at, decision_note) VALUES
-(1, 1, 'aprovado', 'TurtleBot4 com Xsens MTi-3 montada no centro geométrico.', 'Corredor do piso 2 do ISEP, temperatura controlada a 21 C.', '/data/evidence/cert_1_turtlebot_setup.jpg', DATE_SUB(NOW(), INTERVAL 20 DAY), 2, DATE_SUB(NOW(), INTERVAL 18 DAY), 'Evidências fotográficas e folha de calibração verificadas.'),
-(2, 2, 'aprovado', 'Robotino Festo omnidirecional com Bosch BNO055 e proteção IP.', 'Pavilhão de ensaios industriais com película de água controlada.', '/data/evidence/cert_2_robotino_piso.pdf', DATE_SUB(NOW(), INTERVAL 15 DAY), 2, DATE_SUB(NOW(), INTERVAL 14 DAY), 'Setup real validado sem indícios de geração sintética.'),
-(3, 3, 'pendente', 'Boston Dynamics Spot com payload IMU adicional no dorso.', 'Escadaria de betão interior de 12 degraus.', '/data/evidence/cert_3_spot_degraus.jpg', DATE_SUB(NOW(), INTERVAL 1 DAY), NULL, NULL, NULL);
+(1, 1, 'aprovado', 'TurtleBot4 com Xsens MTi-3 montada no centro geométrico.', 'Corredor do piso 2 do ISEP, temperatura controlada a 21 C.', 'storage/evidence/cert_1_turtlebot_setup.jpg', DATE_SUB(NOW(), INTERVAL 20 DAY), 2, DATE_SUB(NOW(), INTERVAL 18 DAY), 'Evidências fotográficas e folha de calibração verificadas.'),
+(2, 2, 'aprovado', 'Robotino Festo omnidirecional com Bosch BNO055 e proteção IP.', 'Pavilhão de ensaios industriais com película de água controlada.', 'storage/evidence/cert_2_robotino_piso.pdf', DATE_SUB(NOW(), INTERVAL 15 DAY), 2, DATE_SUB(NOW(), INTERVAL 14 DAY), 'Setup real validado sem indícios de geração sintética.'),
+(3, 3, 'pendente', 'Boston Dynamics Spot com payload IMU adicional no dorso.', 'Escadaria de betão interior de 12 degraus.', 'storage/evidence/cert_3_spot_degraus.jpg', DATE_SUB(NOW(), INTERVAL 1 DAY), NULL, NULL, NULL);
 
 -- ------------------------------------------------------------------------------
 -- 10. Mensagens (messages — thread via parent_id)

@@ -39,9 +39,11 @@ pnpm-debug.log*
 # Armazenamento físico de datasets, comprovativos e evidências
 storage/*
 !storage/.gitignore
+!storage/requirements.txt
 
-# Dados locais do container MySQL
-data/mysql/
+# Logs de auditoria (ficheiro diário append-only)
+logs/*
+!logs/.gitkeep
 
 # IDE, Sistema Operativo e Temporários (Draw.io / Office / Editores)
 .vscode/
@@ -60,3 +62,7 @@ Desktop.ini
 
 # Ficheiros de logs
 *.log
+
+# Local process state and MariaDB data
+.run/
+.local/

@@ -15,19 +15,19 @@ TRANSVERSAL (aplica-se a todos os utilizadores)
 - A avaliação global de um dataset é a média das reviews visíveis, na escala -1 a +1.
 - Reviews ocultadas pela moderação não contam para a média.
 - A certificação é independente das reviews: significa apenas que os dados são reais e vieram de robôs reais.
-- A certificação está ligada a uma versão concreta; uma nova versão repõe a certificação a "não certificada".
-- Uma nova versão apaga/reset as reviews antigas e a certificação, e atualiza o updated_at.
+- A certificação está ligada a uma versão concreta; uma nova versão apaga a certificação anterior (o dataset fica "não certificado").
+- Uma nova versão apaga as reviews antigas e a certificação, e atualiza o updated_at.
 - Datasets gratuitos não mostram etiqueta de preço; só mostram o ícone/botão de download.
 - O preço só aparece quando é maior do que 0 €.
 - Um dataset pago dá acesso vitalício: não tem data de expiração e não é preciso renovar nem voltar a pagar.
-- Um dataset privado gratuito continua a exigir aprovação de acesso pelo contribuidor.
+- Um dataset privado (gratuito ou pago) exige sempre aprovação de acesso; o gratuito é decidido pelo contribuidor e o pago pelo moderador.
 - Um dataset público nunca gera pedidos de acesso.
 - Os roles são acumuláveis: um utilizador pode ser, por exemplo, Contribuidor + Investigador.
 - Só o Administrador atribui ou revoga roles a outros utilizadores.
 - O utilizador nunca altera os seus próprios roles.
-- Todas as ações sensíveis ficam registadas no ficheiro diário de auditoria (aprovações, certificações, despublicações, roles, suspensões).
-- A interface está disponível em Português (pt) e Inglês (en); a preferência é guardada por utilizador.
-- O tema é escuro por omissão, com opção de tema claro.
+- Todas as ações sensíveis ficam registadas no ficheiro diário de auditoria `logs/YYYY_MM_DD.log` (aprovações, certificações, despublicações, roles, suspensões).
+- A interface está disponível em Português (pt) e Inglês (en); a preferência é guardada no cliente (localStorage).
+- O tema é escuro por omissão, com opção de tema claro; a preferência é guardada no cliente (localStorage).
 - Não existe funcionalidade de seguir/seguidores nem feed social.
 - Não existe SSO institucional (ISEP); a autenticação social é feita com GitHub e Google.
 - Não existe notificação de "pico de downloads".
@@ -80,14 +80,14 @@ INVESTIGADOR (sessão iniciada, papel investigador)
 - Pode mudar o dataset em contexto sem sair da mesma conversa.
 - Pode pedir correções a um contribuidor por mensagem direta, referindo o dataset XYZ.
 - A biblioteca pessoal lista os datasets a que tem acesso (WF 16).
-- A biblioteca mostra "Acessos ativos" e "Acessos permanentes".
-- Os acessos pagos aparecem como vitalícios, sem data de expiração.
+- A biblioteca mostra os acessos concedidos; todos os acessos aprovados são permanentes (vitalícios).
+- Todos os acessos aprovados são vitalícios, sem data de expiração.
 - Pode consultar e alterar os seus dados pessoais, preferências e segurança (WF 21).
 - Pode terminar as sessões ativas.
-- Pode apagar a conta; apagar a conta remove reviews e mensagens.
-- Apagar a conta não apaga os datasets publicados.
-- Para remover os datasets tem de contactar test@datasets.com diretamente.
-- Recebe notificações de novas mensagens, decisões de acesso, reviews e certificações (WF 17).
+- Pode apagar a conta; apagar a conta remove reviews e mensagens e desativa o acesso (soft-delete), preservando os datasets.
+- Apagar a conta não apaga os datasets; estes ficam indisponíveis para acesso externo e só são removíveis por manipulação direta na BD.
+- Para remover os datasets é necessária intervenção direta na base de dados (não há remoção pela UI).
+- Recebe notificações de novas mensagens, decisões de acesso, reviews e certificações (WF 17), derivadas do estado da BD via GET /api/v1/notifications?since= (não há tabela de notificações).
 - Não recebe notificações de novos seguidores nem de picos de downloads.
 
 
@@ -103,6 +103,7 @@ CONTRIBUIDOR (papel contribuidor, acumulável com investigador)
 - O sistema valida o CSV antes de avançar: UTF-8, separador vírgula, primeira coluna timestamp estritamente crescente.
 - Se o CSV for inválido, o sistema indica a linha e a coluna do erro.
 - O sistema calcula a nota de qualidade técnica Q e gera o preview_json.
+- O passo 3 envia o CSV para POST /api/v1/datasets/upload (multipart/form-data, campo file) e recebe token, preview_json, quality e metrics; o passo 4 envia POST /api/v1/datasets com o upload_token (uso único) e o preview_json fica persistido no dataset.
 - Pode submeter um dataset privado e definir preço ≥ 0 €.
 - Se a visibilidade for "Público", o campo de preço fica desativado (greyed out).
 - Se a visibilidade for "Público", a opção "Aceitar pedidos de acesso" fica desativada (greyed out).
@@ -117,10 +118,10 @@ CONTRIBUIDOR (papel contribuidor, acumulável com investigador)
 - Pode responder a mensagens de investigadores (WF 08).
 - Pode pedir correções a outro contribuidor por mensagem direta.
 - O dashboard mostra os seus datasets, downloads e avaliação média (WF 06).
-- O dashboard mostra "4 datasets · todos publicados".
+- O dashboard mostra o total de datasets e quantos estão publicados.
 - O dashboard mostra a avaliação média na escala -1 a +1 (ex.: 0,34).
 - O dashboard mostra os pedidos de acesso pendentes aos seus datasets privados gratuitos.
-- Pode gerir as versões de um dataset; cada nova versão é imutável.
+- Pode gerir as versões de um dataset; cada nova versão é imutável e apaga reviews e certificação anteriores.
 - Uma nova versão repõe reviews e certificação.
 
 
@@ -138,7 +139,7 @@ MODERADOR (papel moderador)
 - A aprovação do pagamento concede acesso vitalício, sem data de expiração.
 - Pode sinalizar um utilizador para suspensão posterior (flag "sinalizado").
 - Não pode suspender utilizadores; a suspensão é competência do Administrador.
-- Pode consultar métricas da plataforma em modo de leitura.
+- Pode consultar métricas da plataforma em modo de leitura (vw_admin_dashboard).
 - Não pode alterar dados de negócio nem roles.
 - Pode moderar as mensagens entre utilizadores.
 
@@ -154,7 +155,7 @@ ADMINISTRADOR (papel admin)
 - Pode atuar sobre utilizadores sinalizados pelo moderador.
 - Pode consultar o painel global de analytics (WF 10).
 - O painel mostra utilizadores, datasets, downloads, reports abertos e certificações pendentes.
-- O painel mostra a distribuição por role com o total de atribuições, não o total de contas.
+- O painel mostra a distribuição por role com o total de atribuições, não o total de contas (vw_role_distribution).
 - Pode gerir as tags da plataforma (WF 18).
 - Pode consultar o ficheiro diário de auditoria.
 - Todas as suas ações sensíveis ficam registadas no ficheiro diário de auditoria.

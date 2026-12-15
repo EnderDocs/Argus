@@ -5,8 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Argus — Repositório de Datasets de Robótica</title>
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem('argus_theme') === 'light' ? 'light' : 'dark';
+    </script>
   </head>
-  <body class="bg-argus-dark-bg text-slate-100 min-h-screen antialiased selection:bg-argus-orange-500 selection:text-white">
+  <body class="min-h-screen antialiased selection:bg-argus-orange-500 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

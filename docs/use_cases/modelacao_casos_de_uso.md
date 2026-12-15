@@ -167,7 +167,15 @@ Q ∈ [0.00, 1.00] calculada automaticamente no módulo Python puro `backend/app
    - Se inválido → rejeita com indicação da linha e coluna do erro; Contribuidor corrige e volta ao passo 3.
    - Se válido → calcula a **Nota Q** (ver §4.2) e gera `preview_json` (amostra das primeiras linhas).
 5. **Passo 4 — Publicação:** o checklist de publicação tem de estar completo (metadados completos, ≥ 1 sensor, ficheiro validado, ≥ 1 tag, descrição com 100+ caracteres). Contribuidor declara integridade dos dados e confirma.
-6. Sistema grava ficheiro em `data/datasets/{user_id}/{dataset_id}/{filename}.csv` e cria registos em `datasets`, `dataset_sensors` e `dataset_tags`.
+6. Sistema grava ficheiro em `storage/datasets/{user_id}/{dataset_id}/{filename}.csv` e cria registos em `datasets`, `dataset_sensors` e `dataset_tags`.
+
+**Contrato de upload (passo 3 → passo 4):**
+
+| Passo | Endpoint | Descrição |
+| :--- | :--- | :--- |
+| Validar | `POST /api/v1/datasets/upload` (`multipart/form-data`, campo `file`) | Valida o CSV em memória (UTF-8, vírgula, `timestamp` crescente). Se válido, guarda o ficheiro em `storage/staging/{user_id}/{token}.csv` e devolve `token`, `preview_json`, `quality` e `metrics`. Se inválido, devolve `valid=false` com `errors[]` (`line`, `column`, `message`) e não guarda nada. |
+| Publicar | `POST /api/v1/datasets` (JSON, inclui `upload_token`) | Cria o dataset, move o CSV de staging para `storage/datasets/{user_id}/{dataset_id}/{filename}.csv` e persiste sensores e tags na mesma transação. O token é de uso único. |
+| Pré-visualizar | `GET /api/v1/datasets/{dataset_id}/preview` | Devolve o `preview_json` persistido em `datasets.preview_json`; se estiver vazio, regenera-o a partir do CSV em storage. |
 
 **Pós-condição:** Dataset em estado `publicado`, com nota Q calculada em memória e `updated_at` atualizado.
 
@@ -281,7 +289,7 @@ Idêntico a C1, exceto no **passo 1**:
 | RN-15 | Reviews ocultadas por moderação (`hidden = TRUE`) não entram no cálculo da avaliação média |
 | RN-16 | A password deve ter no mínimo 8 caracteres e não pode ser uma senha comum |
 | RN-17 | Utilizadores com a flag `suspenso` não podem efetuar login nem interagir com a plataforma |
-| RN-18 | Todas as ações sensíveis (aprovações, suspensões, certificações, despublicações) são registadas no ficheiro diário de auditoria (`logs/audit_YYYY-MM-DD.log`), append-only |
+| RN-18 | Todas as ações sensíveis (aprovações, suspensões, certificações, despublicações) são registadas no ficheiro diário de auditoria (`logs/YYYY_MM_DD.log`), append-only |
 | RN-19 | Um dataset despublicado não aparece no catálogo mas os seus registos são **preservados** na base de dados |
 | RN-20 | A plataforma suporta os idiomas **Português (pt)** e **Inglês (en)**; a preferência é guardada no cliente |
 | RN-21 | Um dataset pago concede acesso **vitalício**: `dataset_access` não tem data de expiração e não é necessário renovar nem voltar a pagar |

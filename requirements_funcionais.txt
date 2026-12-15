@@ -8,12 +8,12 @@ Não existe índice de confiança (IC) em nenhuma vista, cálculo ou wireframe.
 
 wired/wireless robôs que transmitem dados sem fios para logging podem perder alguns dados ou podem chegar a tempos diferentes da recolha, se for wired significa que os dados viajam por cabo diretamente para o pc para fazer logging ou são guardados localmente no robô de imediato, isto reduz o tempo de sample até logging.
 
-versão do dataset, com nova atualização reviews antigas e certificação são eliminadas/reset para dar espaço para novas, o updated_at do dataset também é atualizada.
+versão do dataset, com nova atualização reviews antigas e certificação são eliminadas (a certificação anterior é apagada, não reposta) para dar espaço para novas, o updated_at do dataset também é atualizado.
 
-audit_log, ter um ficheiro day_log_XXMMYYYY.log que guarda ações de user e server (criado user X, dataset Y sinalizado, dataset Z certificado)
+audit_log, ter um ficheiro logs/YYYY_MM_DD.log (append-only) que guarda ações de user e server (criado user X, dataset Y sinalizado, dataset Z certificado)
 
-Um dataset público nunca gera pedidos de acesso. Um dataset privado gratuito exige aprovação de acesso pelo contribuidor. Um dataset privado pago exige validação do comprovativo de pagamento pelo moderador.
-Um dataset pago dá acesso vitalício: não tem data de expiração, não é renovável e não é preciso voltar a pagar.
+Um dataset público nunca gera pedidos de acesso (garantido por trigger na BD). Um dataset privado gratuito exige aprovação de acesso pelo contribuidor. Um dataset privado pago exige validação do comprovativo de pagamento pelo moderador.
+Qualquer acesso aprovado (gratuito ou pago) é vitalício: não tem data de expiração, não é renovável e não é preciso voltar a pagar.
 A nota de decisão de quem valida um pagamento/acesso é obrigatória, para ficar sempre registado quem autorizou.
 
 Os roles são acumuláveis: um utilizador pode ter, por exemplo, Contribuidor + Investigador em simultâneo.
@@ -23,5 +23,12 @@ O moderador não suspende utilizadores: apenas os sinaliza (flag) para decisão 
 As mensagens são entre utilizadores (user-to-user) e não por dataset. O dataset aparece apenas como contexto da conversa e pode ser trocado sem sair da mesma conversa.
 Pedir correções a um contribuidor é uma mensagem direta do investigador/moderador ao contribuidor, referindo o dataset em causa.
 
-Autenticação: e-mail + password, GitHub ou Google. Não existe SSO institucional (ISEP).
+Autenticação: e-mail + password, GitHub ou Google (django-allauth). Não existe SSO institucional (ISEP).
 Não existe funcionalidade de seguir/seguidores, nem notificação de pico de downloads.
+
+Notificações são derivadas do estado da BD (mensagens, decisões de acesso, reviews, certificações); não existe tabela de notificações.
+Contrato: GET /api/v1/notifications?since=<ISO8601> devolve um UNION de mensagens não lidas, decisões de acesso, reviews e certificações com timestamp >= since, ordenado por data desc.
+
+A nota de qualidade Q é calculada em memória pelo backend e não persiste na BD.
+O preview_json é gerado no upload e persiste em datasets.preview_json (JSON).
+O upload do CSV é feito em dois passos: POST /api/v1/datasets/upload valida o ficheiro e guarda-o em storage/staging/{user_id}/{token}.csv (devolve token, preview_json, quality e metrics); POST /api/v1/datasets consome o token (uso único), move o CSV para storage/datasets/{user_id}/{dataset_id}/{filename}.csv e persiste o preview_json no dataset. GET /api/v1/datasets/{dataset_id}/preview devolve o preview_json persistido (regenera a partir do CSV se estiver vazio).
