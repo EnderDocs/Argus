@@ -1,7 +1,7 @@
 # Argus — Plataforma de Datasets de Robótica
 
 > **Unidade Curricular:** Modelação de Sistemas de Informação (ModSI) — ISEP 2026/27  
-> **Stack Tecnológica:** Django 5 (Python 3.12) + Django Ninja + React (Vite & TypeScript) + MySQL 8
+> **Stack Tecnológica:** Django 5 (Python 3.12) + Django Ninja + React (Vite & TypeScript) + mariaDB 8
 
 ---
 
@@ -27,6 +27,11 @@ argus/
 │   └── notes/                           # Notas iniciais de brainstorming
 │
 ├── db/                                  # Scripts SQL (mariaDB 10.11.11)
+│   ├── schema.sql                       # DDL das 11 tabelas (executado no arranque)
+│   ├── views.sql                        # Vistas de catálogo, moderação e métricas (executado no arranque)
+│   ├── seed.sql                         # Dados de demonstração (executado no arranque)
+│   ├── queries.sql                      # Consultas de negócio (execução manual)
+│   └── transactions.sql                 # Transações atómicas de exemplo (execução manual)
 │
 ├── data/                             # Armazenamento físico de ficheiros
 │   ├── datasets/                        # Ficheiros CSV de sensores versionados (por user_id)
