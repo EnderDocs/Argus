@@ -89,26 +89,14 @@ def test_authenticated_user_directory_does_not_expose_emails(db):
 
 
 @pytest.mark.django_db
-def test_authentication_page_offers_combined_signup_and_login(db):
+def test_legacy_auth_pages_redirect_to_combined_frontend_login(db):
     client = Client(HTTP_HOST='localhost')
-    response = client.get('/accounts/login/')
-    assert response.status_code == 200
-    content = response.content.decode()
-    assert 'Criar conta' in content
-    assert 'Entrar' in content
-    assert 'Continuar com GitHub' in content
-    assert 'Continuar com Google' in content
-
-
-@pytest.mark.django_db
-def test_signup_page_includes_required_account_fields(db):
-    client = Client(HTTP_HOST='localhost')
-    response = client.get('/accounts/signup/')
-    assert response.status_code == 200
-    content = response.content.decode()
-    assert 'name="nome"' in content
-    assert 'name="terms"' in content
-    assert 'name="password1"' in content
+    login_response = client.get('/accounts/login/')
+    signup_response = client.get('/accounts/signup/?next=%2Fdatasets%2F')
+    assert login_response.status_code == 302
+    assert login_response['Location'] == '/login/'
+    assert signup_response.status_code == 302
+    assert signup_response['Location'] == '/login/?next=%2Fdatasets%2F'
 
 
 @pytest.mark.django_db
