@@ -2,16 +2,16 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import i18next from 'i18next';
-import { initReactI18next } from 'react-i18next';
 import {
-  Bell, BarChart3, Box, Check, Download, Flag, Grid2x2, KeyRound, Mail,
+  Bell, BarChart3, Box, Check, Download, FileText, Flag, Grid2x2, KeyRound, Mail,
   Plus, Search, Settings, Tag, Users, User as UserIcon, LogOut, Sun, Moon,
 } from 'lucide-react';
 import { ApiError, api, type User } from './api';
+import { applyDomLanguage, getSavedLanguage, type Language } from './i18n';
 import { Avatar, UserContext } from './common';
 import { Catalog, Contributor, Detail, Library, Rankings } from './Catalog';
 import {
-  AccountPage, AdminPage, AdminUsersPage, ContributorAccessPage, ContributorDashboard,
+  AccountPage, AdminPage, AdminUsersPage, AuditLogPage, ContributorAccessPage, ContributorDashboard,
   ModerationPage, CertificationsPage, PaymentsPage, TagsPage,
 } from './Management';
 import { UploadWizard } from './Upload';
@@ -19,18 +19,7 @@ import { Messages } from './Messages';
 import { Notifications } from './Notifications';
 import { AuthPage } from './Auth';
 
-const translations = {
-  pt: { translation: { catalog: 'Catálogo', rankings: 'Rankings', library: 'Biblioteca', upload: 'Submeter dataset', messages: 'Mensagens', settings: 'Definições', enter: 'Entrar', logout: 'Sair' } },
-  en: { translation: { catalog: 'Catalog', rankings: 'Rankings', library: 'Library', upload: 'Submit dataset', messages: 'Messages', settings: 'Settings', enter: 'Login', logout: 'Logout' } },
-};
-
-const savedLanguage = localStorage.getItem('argus_language') === 'en' ? 'en' : 'pt';
-void i18next.use(initReactI18next).init({
-  resources: translations,
-  lng: savedLanguage,
-  fallbackLng: 'pt',
-  interpolation: { escapeValue: false },
-});
+const savedLanguage: Language = getSavedLanguage();
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
@@ -93,7 +82,7 @@ function useSidebar(user: User | null, pendingAccess: number, unreadMessages: nu
           ] : []),
         ],
       },
-      ...(isModerator && !isAdmin ? [{
+      ...(isModerator ? [{
         label: 'MODERAÇÃO',
         items: [
           { label: 'Reports', to: '/moderation', icon: <Flag size={16} />, end: true },
@@ -104,7 +93,10 @@ function useSidebar(user: User | null, pendingAccess: number, unreadMessages: nu
       {
         label: 'SISTEMA',
         items: [
-          ...(isAdmin ? [{ label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> }] : []),
+          ...(isAdmin ? [
+            { label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> },
+            { label: 'Auditoria', to: '/admin/audit', icon: <FileText size={16} /> },
+          ] : []),
           { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
         ],
       },
@@ -162,10 +154,9 @@ function Sidebar({ sections }: { sections: SidebarSection[] }) {
   );
 }
 
-function Topbar({ user, notificationCount }: { user: User | null; notificationCount: number }) {
+function Topbar({ user, notificationCount, language, onLanguageChange }: { user: User | null; notificationCount: number; language: Language; onLanguageChange: (v: Language) => void }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [language, setLanguage] = useState(savedLanguage);
   const [theme, setTheme] = useState(localStorage.getItem('argus_theme') === 'light' ? 'light' : 'dark');
 
   useEffect(() => {
@@ -184,10 +175,8 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  function changeLanguage(value: 'pt' | 'en') {
-    setLanguage(value);
-    localStorage.setItem('argus_language', value);
-    void i18next.changeLanguage(value);
+  function changeLanguage(value: Language) {
+    onLanguageChange(value);
   }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -228,21 +217,22 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
               <Bell size={17} />
               {notificationCount > 0 && <span className="dot" />}
             </Link>
-            <Link className="icon-btn" to="/rankings" aria-label="Rankings"><BarChart3 size={17} /></Link>
             <Link to="/settings" className="avatar-link" title={user.nome}><Avatar name={user.nome} size={30} /></Link>
-            <select className="lang-select" aria-label="Idioma" value={language} onChange={e => changeLanguage(e.target.value as 'pt' | 'en')}>
-              <option value="pt">PT</option><option value="en">EN</option>
-            </select>
-            <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Alternar tema">
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-            <a className="icon-btn" href="/accounts/logout/?next=%2Flogin%2F" aria-label="Sair" title="Sair"><LogOut size={16} /></a>
           </>
         ) : (
           <>
             <Link className="btn ghost sm" to="/login/">Entrar</Link>
             <Link className="btn primary sm" to="/login/">Criar conta</Link>
           </>
+        )}
+        <select className="lang-select" aria-label="Idioma" value={language} onChange={e => changeLanguage(e.target.value as 'pt' | 'en')}>
+          <option value="pt">PT</option><option value="en">EN</option>
+        </select>
+        <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Alternar tema">
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+        {user && (
+          <a className="icon-btn" href="/accounts/logout/?next=%2Flogin%2F" aria-label="Sair" title="Sair"><LogOut size={16} /></a>
         )}
       </div>
     </header>
@@ -252,6 +242,32 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
 function Shell() {
   const location = useLocation();
   const isAuthPage = location.pathname.replace(/\/+$/, '') === '/login';
+  const [language, setLanguage] = useState<Language>(savedLanguage);
+
+  function handleLanguageChange(next: Language) {
+    setLanguage(next);
+    localStorage.setItem('argus_language', next);
+    void i18next.changeLanguage(next);
+    applyDomLanguage(next);
+  }
+
+  useEffect(() => {
+    applyDomLanguage(language);
+    if (language !== 'en') return;
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        applyDomLanguage('en');
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [language, location.pathname]);
   const { data: user } = useQuery<User | null>({
     queryKey: ['me'],
     queryFn: async () => {
@@ -259,11 +275,12 @@ function Shell() {
       catch (error) { if (error instanceof ApiError && error.status === 401) return null; throw error; }
     },
   });
-  const notificationSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const [notificationSince] = useState(() => new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
   const { data: notificationItems } = useQuery<{ id: number }[]>({
     queryKey: ['notification-count', notificationSince],
     queryFn: () => api<{ id: number }[]>(`/notifications?since=${encodeURIComponent(notificationSince)}`),
     enabled: !!user,
+    refetchInterval: 60_000,
     retry: false,
   });
   const { data: messages } = useQuery<{ receiver_id: number; read_at: string | null }[]>({
@@ -278,21 +295,23 @@ function Shell() {
     enabled: !!user && (user.roles.includes('contribuidor') || user.roles.includes('moderador')),
     retry: false,
   });
-  const { data: contributorRequests } = useQuery<unknown[]>({
+  const { data: contributorRequests } = useQuery<{ status: string }[]>({
     queryKey: ['contributor-access-count'],
-    queryFn: () => api<unknown[]>('/access/contributor'),
+    queryFn: () => api<{ status: string }[]>('/access/contributor'),
     enabled: !!user && user.roles.includes('contribuidor'),
     retry: false,
   });
 
   const unreadMessages = (messages ?? []).filter(m => m.receiver_id === user?.user_id && !m.read_at).length;
-  const pendingCount = user?.roles.includes('contribuidor') ? (contributorRequests?.length ?? 0) : (pendingAccess?.length ?? 0);
+  const pendingCount = user?.roles.includes('contribuidor')
+    ? (contributorRequests ?? []).filter(r => r.status === 'pendente').length
+    : (pendingAccess?.length ?? 0);
   const sections = useSidebar(user ?? null, pendingCount, unreadMessages);
   const hasSidebar = !!user && sections.length > 0;
 
   return (
     <UserContext.Provider value={user ?? null}>
-      {!isAuthPage && <Topbar user={user ?? null} notificationCount={notificationItems?.length ?? 0} />}
+      {!isAuthPage && <Topbar user={user ?? null} notificationCount={notificationItems?.length ?? 0} language={language} onLanguageChange={handleLanguageChange} />}
       <div className={`app-shell ${hasSidebar && !isAuthPage ? 'with-sidebar' : ''} ${isAuthPage ? 'auth-shell' : ''}`}>
         {hasSidebar && !isAuthPage && <Sidebar sections={sections} />}
         <main className={isAuthPage ? 'auth-route' : 'page'}>
@@ -314,6 +333,7 @@ function Shell() {
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/tags" element={<TagsPage />} />
+            <Route path="/admin/audit" element={<AuditLogPage />} />
             <Route path="/contributor" element={<ContributorDashboard />} />
             <Route path="/contributor/access-requests" element={<ContributorAccessPage />} />
             <Route path="/about" element={<About />} />

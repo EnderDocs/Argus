@@ -23,12 +23,13 @@ const SENSOR_OPTIONS = [
 ];
 
 export function Catalog() {
+  const user = useUser();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState<'list' | 'grid'>('list');
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [sensor, setSensor] = useState('');
   const [minRate, setMinRate] = useState(0);
-  const [maxRate, setMaxRate] = useState(500);
+  const [maxRate, setMaxRate] = useState(1000);
 
   const q = params.get('q') ?? '';
   const visibility = params.get('visibility') ?? '';
@@ -48,7 +49,7 @@ export function Catalog() {
     if (connection) search.set('connection', connection);
     if (sensor) search.set('sensor', sensor);
     if (minRate > 0) search.set('min_sample_rate', String(minRate));
-    if (maxRate < 500) search.set('max_sample_rate', String(maxRate));
+    if (maxRate < 1000) search.set('max_sample_rate', String(maxRate));
     search.set('ordering', ordering);
     search.set('limit', String(limit));
     search.set('offset', String(offset));
@@ -74,7 +75,7 @@ export function Catalog() {
   function clearFilters() {
     setSensor('');
     setMinRate(0);
-    setMaxRate(500);
+    setMaxRate(1000);
     setParams(new URLSearchParams());
   }
 
@@ -136,8 +137,8 @@ export function Catalog() {
             <div className="filter-group">
               <span className="filter-label">SAMPLE RATE (HZ)</span>
               <div className="range-pair">
-                <input type="range" min={0} max={500} step={10} value={minRate} onChange={e => setMinRate(Math.min(Number(e.target.value), maxRate))} aria-label="Sample rate mínimo" />
-                <input type="range" min={0} max={500} step={10} value={maxRate} onChange={e => setMaxRate(Math.max(Number(e.target.value), minRate))} aria-label="Sample rate máximo" />
+                <input type="range" min={0} max={1000} step={10} value={minRate} onChange={e => setMinRate(Math.min(Number(e.target.value), maxRate))} aria-label="Sample rate mínimo" />
+                <input type="range" min={0} max={1000} step={10} value={maxRate} onChange={e => setMaxRate(Math.max(Number(e.target.value), minRate))} aria-label="Sample rate máximo" />
               </div>
               <div className="range-labels"><span>{minRate}</span><span>{maxRate}</span></div>
             </div>
@@ -149,7 +150,7 @@ export function Catalog() {
             <div className="results-info">
               <strong>{data?.total ?? 0} datasets</strong>
               {q && <span className="muted">· filtro: {q}</span>}
-              <span className="muted">· download requer sessão iniciada</span>
+              {!user && <span className="muted">· download requer sessão iniciada</span>}
             </div>
             <div className="results-tools">
               <select value={ordering} onChange={e => updateParam('ordering', e.target.value)} aria-label="Ordenar">
@@ -433,10 +434,24 @@ export function Detail() {
                     )}
                     {!user && <button className="btn primary sm" onClick={login}>Avaliar</button>}
                     {dataset.reviews?.length ? dataset.reviews.map(review => (
-                      <article className="review-item" key={review.review_id}>
-                        <div className="row">
-                          <strong>{review.user__nome}</strong>
-                          <RatingPill value={review.rating} />
+                      <article className="review-item" key={review.review_id} style={review.hidden ? { opacity: 0.55 } : undefined}>
+                        <div className="row-between">
+                          <div className="row">
+                            <strong>{review.user__nome}</strong>
+                            <RatingPill value={review.rating} />
+                            {review.hidden && <Pill tone="orange">ocultada</Pill>}
+                          </div>
+                          {user?.roles.includes('moderador') && (
+                            <button
+                              className="btn ghost xs"
+                              onClick={() => void action.run(
+                                () => post(`/moderation/reviews/${review.review_id}/visibility`, { hidden: !review.hidden }),
+                                review.hidden ? 'Review reposta.' : 'Review ocultada.',
+                              )}
+                            >
+                              {review.hidden ? 'Repor review' : 'Ocultar review'}
+                            </button>
+                          )}
                         </div>
                         <p>{review.comment || 'Sem comentário.'}</p>
                         {review.created_at && <small className="muted">{timeAgo(review.created_at)}</small>}
@@ -460,9 +475,9 @@ export function Detail() {
               </div>
 
               <aside className="detail-side">
-                <Panel title="Obter dataset" subtitle={`Licença CC-BY-4.0 · ${dataset.dataset_version} · CSV`}>
+                <Panel title="Obter dataset" subtitle={`${dataset.dataset_version} · CSV`}>
                   <button className="btn primary block" onClick={download}><Download size={15} /> Descarregar CSV</button>
-                  <p className="muted small">Requer sessão iniciada · sem sessão vai para login</p>
+                  {!user && <p className="muted small">Requer sessão iniciada · sem sessão vai para login</p>}
                   {isPrivate && !isOwner && (
                     user ? (
                       <details className="inline-details">
@@ -789,7 +804,7 @@ export function Contributor() {
                         <div className="dataset-icon"><Box size={18} /></div>
                         <div>
                           <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
-                          <span className="muted small">{dataset.dataset_version} · {dataset.sensors?.length ?? 0} sensores</span>
+                          <span className="muted small">{dataset.dataset_version} · {dataset.sensor_count ?? dataset.sensors?.length ?? 0} sensores</span>
                         </div>
                       </div>
                       {dataset.is_certified && <Pill tone="green">certificado</Pill>}

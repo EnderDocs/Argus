@@ -20,13 +20,56 @@ function readFormError(html: string): string | null {
 }
 
 export function AuthPage() {
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get('next') ?? '';
+  const initialError = params.get('error') === 'inactive'
+    ? 'A tua conta encontra-se suspensa ou desativada. Contacta um administrador.'
+    : null;
+
   const [busy, setBusy] = useState<AuthForm | null>(null);
-  const [errors, setErrors] = useState<Record<AuthForm, string | null>>({ signup: null, login: null });
+  const [errors, setErrors] = useState<Record<AuthForm, string | null>>({
+    signup: null,
+    login: initialError,
+  });
+  const [socialNotice, setSocialNotice] = useState<string | null>(null);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+
   const csrf = useQuery({
     queryKey: ['auth-csrf'],
     queryFn: () => api<{ csrf_token: string }>('/users/csrf'),
   });
-  const next = new URLSearchParams(window.location.search).get('next') ?? '';
+  const providers = useQuery({
+    queryKey: ['auth-providers'],
+    queryFn: () => api<{ github: boolean; google: boolean }>('/users/auth-providers'),
+  });
+
+  function handleSocialClick(event: React.MouseEvent<HTMLAnchorElement>, provider: 'github' | 'google', label: string) {
+    if (providers.data && !providers.data[provider]) {
+      event.preventDefault();
+      setSocialNotice(`A autenticação com ${label} não está configurada neste ambiente (.env). Usa e-mail e password.`);
+    }
+  }
+
+  async function submitReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!resetEmail.trim()) return;
+    setResetBusy(true);
+    setResetFeedback(null);
+    try {
+      await api('/users/password-reset', {
+        method: 'POST',
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      setResetFeedback('Se existir uma conta com este e-mail, enviámos instruções de recuperação (em dev, verifica a consola do servidor).');
+    } catch (error) {
+      setResetFeedback(error instanceof Error ? error.message : 'Não foi possível enviar o pedido de recuperação.');
+    } finally {
+      setResetBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>, type: AuthForm) {
     event.preventDefault();
@@ -37,6 +80,7 @@ export function AuthPage() {
     formData.set('csrfmiddlewaretoken', csrf.data.csrf_token);
     setBusy(type);
     setErrors(current => ({ ...current, [type]: null }));
+    setSocialNotice(null);
 
     try {
       const response = await fetch(form.action, {
@@ -90,9 +134,10 @@ export function AuthPage() {
             <h1>Criar conta</h1>
             <p className="auth-intro">Leva menos de um minuto.</p>
             <div className="auth-social">
-              <a href="/accounts/github/login/">Continuar com GitHub</a>
-              <a href="/accounts/google/login/">Continuar com Google</a>
+              <a href="/accounts/github/login/" onClick={e => handleSocialClick(e, 'github', 'GitHub')}>Continuar com GitHub</a>
+              <a href="/accounts/google/login/" onClick={e => handleSocialClick(e, 'google', 'Google')}>Continuar com Google</a>
             </div>
+            {socialNotice && <p className="auth-error" role="status">{socialNotice}</p>}
             <div className="auth-divider">ou com e-mail</div>
             <form className="auth-form" action="/accounts/signup/" method="post" onSubmit={event => void submit(event, 'signup')}>
               <input type="hidden" name="next" value={next} />
@@ -119,20 +164,44 @@ export function AuthPage() {
             <h1>Entrar</h1>
             <p className="auth-intro">Bem-vindo de volta. Introduz os teus dados.</p>
             <div className="auth-social">
-              <a href="/accounts/github/login/">Continuar com GitHub</a>
-              <a href="/accounts/google/login/">Continuar com Google</a>
+              <a href="/accounts/github/login/" onClick={e => handleSocialClick(e, 'github', 'GitHub')}>Continuar com GitHub</a>
+              <a href="/accounts/google/login/" onClick={e => handleSocialClick(e, 'google', 'Google')}>Continuar com Google</a>
             </div>
             <div className="auth-divider">ou com e-mail</div>
             <form className="auth-form auth-login-form" action="/accounts/login/" method="post" onSubmit={event => void submit(event, 'login')}>
               <input type="hidden" name="next" value={next} />
               <label>E-MAIL<input type="email" name="login" autoComplete="email" required /></label>
               <label>PASSWORD<input type="password" name="password" autoComplete="current-password" required /></label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                <label className="auth-checkbox" style={{ margin: 0 }}>
+                  <input type="checkbox" name="remember" defaultChecked />Manter sessão iniciada
+                </label>
+                <button
+                  type="button"
+                  style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent)', fontSize: 12, cursor: 'pointer', width: 'auto' }}
+                  onClick={() => { setShowReset(v => !v); setResetFeedback(null); }}
+                >
+                  Esqueceste-te da password?
+                </button>
+              </div>
               {csrfError && <p className="auth-error" role="alert">{csrfError}</p>}
               {errors.login && <p className="auth-error" role="alert">{errors.login}</p>}
               <button type="submit" disabled={!csrf.data || !!csrf.error || busy !== null}>
                 {busy === 'login' ? 'A entrar…' : 'Entrar'}
               </button>
             </form>
+            {showReset && (
+              <form className="auth-form" style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }} onSubmit={event => void submitReset(event)}>
+                <label>
+                  RECUPERAR PASSWORD (E-MAIL)
+                  <input type="email" value={resetEmail} onChange={e => setResetEmail(e.target.value)} required placeholder="o.teu@email.pt" />
+                </label>
+                {resetFeedback && <p className="auth-error" role="status">{resetFeedback}</p>}
+                <button type="submit" disabled={resetBusy}>
+                  {resetBusy ? 'A enviar…' : 'Enviar link de recuperação'}
+                </button>
+              </form>
+            )}
             <aside className="auth-role">
               <small>O TEU PAPEL INICIAL</small>
               <p><strong>Investigador</strong><br />Podes pesquisar, descarregar e avaliar datasets.<br />Pede ao administrador para te tornar Contribuidor.</p>

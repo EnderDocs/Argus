@@ -40,6 +40,30 @@ def csrf(request: HttpRequest):
     return {'csrf_token': get_token(request)}
 
 
+@router.get('/auth-providers')
+def auth_providers(request: HttpRequest):
+    from django.conf import settings
+    providers = settings.SOCIALACCOUNT_PROVIDERS
+    return {
+        'github': bool(providers.get('github', {}).get('APP', {}).get('client_id')
+                       and providers.get('github', {}).get('APP', {}).get('secret')),
+        'google': bool(providers.get('google', {}).get('APP', {}).get('client_id')
+                       and providers.get('google', {}).get('APP', {}).get('secret')),
+    }
+
+
+@router.post('/password-reset')
+def request_password_reset(request: HttpRequest, payload: Body[dict]):
+    from django.contrib.auth.forms import PasswordResetForm
+    email = (payload.get('email') or '').strip().lower()
+    if not email:
+        raise HttpError(400, 'Indica o teu endereço de e-mail')
+    form = PasswordResetForm({'email': email})
+    if form.is_valid():
+        form.save(request=request, use_https=request.is_secure())
+    return {'success': True}
+
+
 @router.get('/me', auth=django_auth)
 def me(request: HttpRequest):
     return _user_dict(request.auth)
@@ -220,6 +244,8 @@ def update_user(request: HttpRequest, user_id: int, payload: Body[dict]):
         valid = {'suspenso', 'banido', 'verificado', 'sinalizado'}
         if not isinstance(flags, list) or not set(flags) <= valid:
             raise HttpError(400, 'Flags inválidas')
+        if user.user_id == admin.user_id and ({'suspenso', 'banido'} & set(flags)):
+            raise HttpError(403, 'Não podes suspender ou banir a tua própria conta')
         user.flags = ','.join(sorted(set(flags)))
     if 'nome' in payload:
         user.nome = (payload['nome'] or '').strip()[:150]

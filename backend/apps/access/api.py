@@ -145,17 +145,20 @@ def contributor_access_requests(request: HttpRequest):
 
 
 @router.get('/pending', auth=django_auth)
-def pending_access(request: HttpRequest):
+def pending_access(request: HttpRequest, include_decided: bool = False):
     from django.db.models import Q
 
     user = require_role(request, 'moderador', 'contribuidor')
     query = Q(pk__in=[])
     if user.has_role('moderador'):
-        query |= Q(status='em_validacao')
+        if include_decided:
+            query |= Q(dataset__price__gt=0)
+        else:
+            query |= Q(status='em_validacao')
     if user.has_role('contribuidor'):
         query |= Q(status='pendente', dataset__owner=user, dataset__price=0)
     items = DatasetAccess.objects.filter(query).select_related('dataset', 'user')
-    return [_access_dict(item) for item in items.order_by('requested_at')]
+    return [_access_dict(item) for item in items.order_by('-requested_at' if include_decided else 'requested_at')]
 
 
 @router.post('/{access_id}/decision', auth=django_auth)

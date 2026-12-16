@@ -760,8 +760,24 @@ label { display: grid; gap: 6px; font-size: 11px; color: var(--muted); }
   .auth-panel + .auth-panel { border-left: 0; border-top: 1px solid #1e293b; }
 }
 @media (max-width: 900px) {
-  .sidebar { display: none; }
-  .page { padding: 20px 16px 50px; }
+  .app-shell.with-sidebar { flex-direction: column; grid-template-columns: 1fr; }
+  .sidebar {
+    width: 100%;
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sidebar-section { display: flex; flex-direction: row; align-items: center; gap: 4px; margin: 0; flex-shrink: 0; }
+  .sidebar-label { display: none; }
+  .sidebar-item { white-space: nowrap; padding: 6px 10px; }
+  .page { padding: 20px 16px 50px; min-width: 0; }
   .catalog-hero { margin: -20px -16px 16px; padding: 20px 16px; }
   .catalog-layout { grid-template-columns: 1fr; }
   .filter-panel { position: static; }
@@ -771,13 +787,20 @@ label { display: grid; gap: 6px; font-size: 11px; color: var(--muted); }
   .global-search { display: none; }
   .topnav { gap: 14px; }
   .messages-layout { grid-template-columns: 1fr; }
-  .grid-three { grid-template-columns: 1fr; }
+  .grid-three, .grid-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
+  html, body { overflow-x: hidden; }
   .auth-social { grid-template-columns: 1fr; }
-  .stats-grid.four, .stats-grid.five, .grid-two, .specs, .evidence-grid { grid-template-columns: 1fr; }
+  .stats-grid.four, .stats-grid.five, .grid-two, .specs, .evidence-grid, .profile-stats { grid-template-columns: 1fr; }
   .detail-header, .profile-hero { flex-direction: column; align-items: flex-start; }
-  .detail-actions, .profile-hero-actions { align-items: flex-start; }
-  .topbar { gap: 10px; padding: 0 12px; }
+  .detail-actions, .profile-hero-actions { align-items: flex-start; flex-wrap: wrap; }
+  .topbar { height: auto; min-height: 54px; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .topbar-actions { flex-wrap: wrap; gap: 6px; }
+  .topnav { order: 3; width: 100%; justify-content: flex-start; gap: 14px; padding-top: 4px; border-top: 1px solid var(--border); }
   .brand-pill { display: none; }
+  .toolbar, .row-between, .results-bar, .action-row, .wizard-steps, .tabs { flex-wrap: wrap; gap: 8px; }
+  .sensor-head { display: none; }
+  .sensor-row { grid-template-columns: 1fr; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 }

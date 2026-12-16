@@ -65,7 +65,12 @@ export function ContributorDashboard() {
   }, [data?.downloads]);
 
   async function decide(accessId: number, decision: 'aprovado' | 'rejeitado') {
-    await action.run(() => post(`/access/${accessId}/decision`, { decision, decision_note: decision === 'aprovado' ? 'Aprovado pelo contribuidor.' : 'Rejeitado pelo contribuidor.' }), decision === 'aprovado' ? 'Pedido aprovado.' : 'Pedido rejeitado.');
+    const note = window.prompt(decision === 'aprovado' ? 'Nota de aprovação (obrigatória):' : 'Nota de rejeição (obrigatória):');
+    if (!note || !note.trim()) return;
+    await action.run(
+      () => post(`/access/${accessId}/decision`, { decision, decision_note: note.trim() }),
+      decision === 'aprovado' ? 'Pedido aprovado.' : 'Pedido rejeitado.',
+    );
   }
 
   return (
@@ -87,7 +92,7 @@ export function ContributorDashboard() {
               <>
                 <div className="stats-grid four">
                   <StatCard label="Datasets publicados" value={data.total_datasets} delta={`${data.published_datasets} publicados`} />
-                  <StatCard label="Downloads totais" value={formatNumber(data.downloads)} delta="+18,2%" />
+                  <StatCard label="Downloads totais" value={formatNumber(data.downloads)} delta="acumulados" />
                   <StatCard label="Pedidos pendentes" value={data.pending_access} delta="a decidir" tone="orange" deltaTone="orange" />
                   <StatCard label="Avaliação média" value={formatRating(data.avg_rating)} delta="reviews visíveis" />
                 </div>
@@ -177,6 +182,7 @@ export function ContributorAccessPage() {
   const [query, setQuery] = useState('');
   const [datasetFilter, setDatasetFilter] = useState('');
   const [sort, setSort] = useState<'recent' | 'old'>('recent');
+  const [notes, setNotes] = useState<Record<number, string>>({});
   const action = useAction();
 
   const all = requests.data ?? [];
@@ -197,7 +203,16 @@ export function ContributorAccessPage() {
   }, [all, tab, query, datasetFilter, sort]);
 
   async function decide(accessId: number, decision: 'aprovado' | 'rejeitado') {
-    await action.run(() => post(`/access/${accessId}/decision`, { decision, decision_note: decision === 'aprovado' ? 'Aprovado pelo contribuidor.' : 'Rejeitado pelo contribuidor.' }), decision === 'aprovado' ? 'Pedido aprovado.' : 'Pedido rejeitado.');
+    const note = (notes[accessId] ?? '').trim();
+    if (!note) {
+      await action.run(() => Promise.reject(new Error('A nota de decisão é obrigatória.')), '');
+      return;
+    }
+    const ok = await action.run(
+      () => post(`/access/${accessId}/decision`, { decision, decision_note: note }),
+      decision === 'aprovado' ? 'Pedido aprovado.' : 'Pedido rejeitado.',
+    );
+    if (ok) setNotes(prev => ({ ...prev, [accessId]: '' }));
   }
 
   return (
@@ -256,7 +271,15 @@ export function ContributorAccessPage() {
                             <td><Pill tone={request.status === 'pendente' ? 'orange' : request.status === 'aprovado' ? 'green' : 'red'}>{request.status}</Pill></td>
                             <td className="right">
                               {request.status === 'pendente' ? (
-                                <div className="row end">
+                                <div className="row end" style={{ gap: 6, flexWrap: 'wrap' }}>
+                                  <input
+                                    className="inline-input"
+                                    style={{ minWidth: 160 }}
+                                    value={notes[request.access_id] ?? ''}
+                                    onChange={e => setNotes(prev => ({ ...prev, [request.access_id]: e.target.value }))}
+                                    placeholder="Nota de decisão (obrigatória)…"
+                                    aria-label="Nota de decisão"
+                                  />
                                   <button className="btn success xs" onClick={() => void decide(request.access_id, 'aprovado')}>Aprovar</button>
                                   <button className="btn danger xs" onClick={() => void decide(request.access_id, 'rejeitado')}>Rejeitar</button>
                                 </div>
@@ -297,13 +320,24 @@ type AdminAnalytics = {
   total_users: number; suspended_users: number; flagged_users: number;
   total_datasets: number; published_datasets: number; total_downloads: number;
   open_reports: number; pending_certifications: number; pending_payments: number;
+  storage_bytes?: number;
   roles: { role: string; total: number }[];
   monthly_downloads: { year_month: string; total_downloads: number; unique_users: number; active_datasets: number }[];
 };
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2).replace('.', ',')} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2).replace('.', ',')} GB`;
+}
+
 export function AdminPage() {
   const user = useUser();
-  const dashboard = useData<AdminAnalytics>('/analytics/admin', !!user?.roles.includes('admin'));
+  const isAdmin = !!user?.roles.includes('admin');
+  const isModerator = !!user?.roles.includes('moderador');
+  const canView = isAdmin || isModerator;
+  const dashboard = useData<AdminAnalytics>('/analytics/admin', canView);
 
   const roleColors: Record<string, string> = { investigador: '#3b82f6', contribuidor: '#fb923c', moderador: '#10b981', admin: '#f87171' };
   const maxRole = Math.max(1, ...(dashboard.data?.roles ?? []).map(r => r.total));
@@ -321,28 +355,24 @@ export function AdminPage() {
       <div className="page-inner">
         <div className="page-title row-between">
           <div>
-            <h1>Painel de administração</h1>
-            <p>Estado global da plataforma Argus</p>
-          </div>
-          <div className="row">
-            <select className="select-sm" aria-label="Período"><option>Últimos 30 dias</option><option>Últimos 7 dias</option><option>Últimos 90 dias</option></select>
-            <button className="btn ghost sm">Exportar</button>
+            <h1>{isAdmin ? 'Painel de administração' : 'Visão geral da plataforma'}</h1>
+            <p>{isAdmin ? 'Estado global da plataforma Argus' : 'Métricas da plataforma em modo de leitura'}</p>
           </div>
         </div>
-        {!user?.roles.includes('admin') ? <Empty>Esta página é apenas para administradores.</Empty> : (
+        {!canView ? <Empty>Esta página é apenas para administradores e moderadores.</Empty> : (
           <Load loading={dashboard.isLoading} error={dashboard.error}>
             {dashboard.data && (
               <>
                 <div className="stats-grid five">
-                  <StatCard label="Utilizadores" value={formatNumber(dashboard.data.total_users)} delta={`+${dashboard.data.flagged_users} sinalizados`} />
+                  <StatCard label="Utilizadores" value={formatNumber(dashboard.data.total_users)} delta={`${dashboard.data.flagged_users} sinalizados`} />
                   <StatCard label="Datasets" value={formatNumber(dashboard.data.published_datasets)} delta={`${dashboard.data.total_datasets} total`} />
-                  <StatCard label="Downloads" value={formatNumber(dashboard.data.total_downloads)} delta="+8,4%" />
+                  <StatCard label="Downloads" value={formatNumber(dashboard.data.total_downloads)} delta="acumulados" />
                   <StatCard label="Reports abertos" value={dashboard.data.open_reports} delta="a rever" tone="orange" deltaTone="orange" />
                   <StatCard label="Certificações" value={dashboard.data.pending_certifications} delta="pendentes" tone="orange" deltaTone="orange" />
                 </div>
 
                 <div className="dashboard-grid">
-                  <Panel title="Crescimento de utilizadores" subtitle="Registos por mês · 12 meses">
+                  <Panel title="Downloads mensais" subtitle="Evolução registada na plataforma">
                     <MiniAreaChart values={chartValues} />
                   </Panel>
                   <Panel title="Distribuição por role" subtitle={`${formatNumber(dashboard.data.total_users)} contas · ${formatNumber(totalAssignments)} atribuições (roles acumuláveis)`}>
@@ -358,15 +388,31 @@ export function AdminPage() {
                   </Panel>
                 </div>
 
-                <Panel title="Ações administrativas">
-                    <div className="quick-actions">
-                      <Link to="/admin/users"><Users size={15} /> Gerir utilizadores e permissões <ChevronRight size={15} /></Link>
-                      <Link to="/admin/tags"><Tag size={15} /> Gerir tags <ChevronRight size={15} /></Link>
-                    </div>
+                <Panel title={isAdmin ? 'Ações administrativas' : 'Filas de moderação'}>
+                  <div className="quick-actions">
+                    {isAdmin && (
+                      <>
+                        <Link to="/admin/users"><Users size={15} /> Gerir utilizadores e permissões <ChevronRight size={15} /></Link>
+                        <Link to="/admin/tags"><Tag size={15} /> Gerir tags <ChevronRight size={15} /></Link>
+                        <Link to="/admin/audit"><FileText size={15} /> Consultar registo de auditoria <ChevronRight size={15} /></Link>
+                      </>
+                    )}
+                    {isModerator && (
+                      <>
+                        <Link to="/moderation"><AlertTriangle size={15} /> Moderar reports ({dashboard.data.open_reports}) <ChevronRight size={15} /></Link>
+                        <Link to="/moderation/certifications"><Check size={15} /> Validar certificações ({dashboard.data.pending_certifications}) <ChevronRight size={15} /></Link>
+                        <Link to="/moderation/payments"><Lock size={15} /> Validar pagamentos ({dashboard.data.pending_payments}) <ChevronRight size={15} /></Link>
+                      </>
+                    )}
+                  </div>
+                  {isAdmin && dashboard.data.storage_bytes !== undefined && (
                     <div className="storage-row">
-                      <div className="row-between"><span className="muted small">Armazenamento</span><span className="muted small">62% de 500 GB</span></div>
-                      <div className="bar-track"><span style={{ width: '62%', background: '#fb923c' }} /></div>
+                      <div className="row-between">
+                        <span className="muted small">Armazenamento utilizado (storage/)</span>
+                        <span className="muted small">{formatBytes(dashboard.data.storage_bytes)}</span>
+                      </div>
                     </div>
+                  )}
                 </Panel>
               </>
             )}
@@ -407,7 +453,12 @@ export function AdminUsersPage() {
   }, [users.data]);
 
   async function toggleFlag(target: User, flag: string) {
-    const next = target.flags.includes(flag) ? target.flags.filter(f => f !== flag) : [...target.flags, flag];
+    if (target.user_id === user?.user_id && (flag === 'suspenso' || flag === 'banido')) return;
+    const adding = !target.flags.includes(flag);
+    if (adding && (flag === 'suspenso' || flag === 'banido')) {
+      if (!window.confirm(`Tens a certeza que queres marcar “${target.nome}” como ${flag}?`)) return;
+    }
+    const next = adding ? [...target.flags, flag] : target.flags.filter(f => f !== flag);
     await action.run(() => patch(`/users/${target.user_id}`, { flags: next }), 'Flags atualizadas.');
   }
 
@@ -475,11 +526,25 @@ export function AdminUsersPage() {
                             </td>
                             <td>
                               <div className="row wrap">
-                                {item.roles.map(role => (
-                                  <button key={role} className="pill-btn" onClick={() => void toggleRole(item, role)} disabled={item.user_id === user.user_id} title={item.user_id === user.user_id ? 'Não podes alterar os teus próprios roles' : 'Alternar role'}>
-                                    <Pill tone={role === 'investigador' ? 'blue' : role === 'contribuidor' ? 'orange' : role === 'moderador' ? 'green' : 'red'}>{role}</Pill>
-                                  </button>
-                                ))}
+                                {roles.map(role => {
+                                  const active = item.roles.includes(role);
+                                  const isSelf = item.user_id === user.user_id;
+                                  const disabled = isSelf || (active && item.roles.length === 1);
+                                  return (
+                                    <button
+                                      key={role}
+                                      className="pill-btn"
+                                      style={{ opacity: active ? 1 : 0.45 }}
+                                      onClick={() => void toggleRole(item, role)}
+                                      disabled={disabled}
+                                      title={isSelf ? 'Não podes alterar os teus próprios roles' : active ? `Remover ${role}` : `Atribuir ${role}`}
+                                    >
+                                      <Pill tone={active ? (role === 'investigador' ? 'blue' : role === 'contribuidor' ? 'orange' : role === 'moderador' ? 'green' : 'red') : 'muted'}>
+                                        {active ? role : `+ ${role}`}
+                                      </Pill>
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </td>
                             <td>
@@ -495,7 +560,14 @@ export function AdminUsersPage() {
                             <td className="muted">{formatDate(item.created_at)}</td>
                             <td className="right">
                               <div className="row end">
-                                <button className="icon-btn" title="Suspender / reativar" onClick={() => void toggleFlag(item, 'suspenso')}><Shield size={15} /></button>
+                                <button
+                                  className="icon-btn"
+                                  title={item.user_id === user.user_id ? 'Não podes suspender a tua própria conta' : 'Suspender / reativar'}
+                                  disabled={item.user_id === user.user_id}
+                                  onClick={() => void toggleFlag(item, 'suspenso')}
+                                >
+                                  <Shield size={15} />
+                                </button>
                                 <button className="icon-btn" title="Verificado" onClick={() => void toggleFlag(item, 'verificado')}><Check size={15} /></button>
                               </div>
                             </td>
@@ -524,13 +596,14 @@ export function AdminUsersPage() {
 type ReportItem = {
   report_id: number; dataset_id: number | null; dataset_owner_id: number | null;
   dataset_name: string | null; target_user_id: number | null; target_user_name: string | null;
-  reporter_name: string; category: string; description: string; status: string; created_at: string;
+  reporter_name: string; category: string; description: string; status: string;
+  resolution_note?: string | null; resolved_at?: string | null; created_at: string;
 };
 
 export function ModerationPage() {
   const user = useUser();
   const action = useAction();
-  const reports = useData<ReportItem[]>('/moderation/reports', !!user?.roles.includes('moderador'));
+  const reports = useData<ReportItem[]>('/moderation/reports?include_closed=true', !!user?.roles.includes('moderador'));
   const [tab, setTab] = useState('aberto');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -555,8 +628,17 @@ export function ModerationPage() {
   async function decide(decision: 'resolvido' | 'rejeitado') {
     if (!selected) return;
     if (!note.trim()) { await action.run(() => Promise.reject(new Error('A nota de resolução é obrigatória.')), ''); return; }
-    await action.run(() => post(`/moderation/reports/${selected.report_id}/decision`, { decision, resolution_note: note, unpublish }), decision === 'resolvido' ? 'Report resolvido.' : 'Report rejeitado.');
-    setNote('');
+    if (decision === 'resolvido' && unpublish && selected.dataset_id) {
+      if (!window.confirm(`Confirmas esconder/despublicar o dataset “${selected.dataset_name}”?`)) return;
+    }
+    const ok = await action.run(
+      () => post(`/moderation/reports/${selected.report_id}/decision`, { decision, resolution_note: note, unpublish }),
+      decision === 'resolvido' ? 'Report resolvido.' : 'Report rejeitado.',
+    );
+    if (ok) {
+      setNote('');
+      setUnpublish(false);
+    }
   }
 
   async function markInReview() {
@@ -636,26 +718,35 @@ export function ModerationPage() {
                         {selected.dataset_id && <Link className="link-blue small" to={`/datasets/${selected.dataset_id}`}>Ver ficha</Link>}
                       </div>
                       <span className="section-label">DECISÃO</span>
-                      <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Nota de resolução (visível ao autor do report)…" />
-                      <div className="check-stack">
-                        {selected.target_user_id && (
-                          <Checkbox checked={flagUser} onChange={setFlagUser} label="Sinalizar utilizador para suspensão (flag 'sinalizado')" />
-                        )}
-                        {selected.dataset_id && (
-                          <Checkbox checked={unpublish} onChange={setUnpublish} label="Esconder dataset até correção" />
-                        )}
-                      </div>
-                      <div className="action-row">
-                        <button className="btn ghost" onClick={() => void markInReview()}>Em análise</button>
-                        <button className="btn danger" onClick={() => void decide('rejeitado')}>Rejeitar</button>
-                        {selected.dataset_owner_id && (
-                          <Link className="btn ghost" to={`/messages?user=${selected.dataset_owner_id}${selected.dataset_id ? `&dataset=${selected.dataset_id}` : ''}`}>Pedir correções</Link>
-                        )}
-                        {selected.target_user_id && flagUser && (
-                          <button className="btn ghost" onClick={() => void signalUser()}>Sinalizar utilizador</button>
-                        )}
-                        <button className="btn success" onClick={() => void decide('resolvido')}>Resolver</button>
-                      </div>
+                      {selected.status === 'aberto' || selected.status === 'em_analise' ? (
+                        <>
+                          <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="Nota de resolução (visível ao autor do report)…" />
+                          <div className="check-stack">
+                            {selected.target_user_id && (
+                              <Checkbox checked={flagUser} onChange={setFlagUser} label="Sinalizar utilizador para suspensão (flag 'sinalizado')" />
+                            )}
+                            {selected.dataset_id && (
+                              <Checkbox checked={unpublish} onChange={setUnpublish} label="Esconder dataset até correção" />
+                            )}
+                          </div>
+                          <div className="action-row">
+                            <button className="btn ghost" onClick={() => void markInReview()}>Em análise</button>
+                            <button className="btn danger" onClick={() => void decide('rejeitado')}>Rejeitar</button>
+                            {selected.dataset_owner_id && (
+                              <Link className="btn ghost" to={`/messages?user=${selected.dataset_owner_id}${selected.dataset_id ? `&dataset=${selected.dataset_id}` : ''}`}>Pedir correções</Link>
+                            )}
+                            {selected.target_user_id && flagUser && (
+                              <button className="btn ghost" onClick={() => void signalUser()}>Sinalizar utilizador</button>
+                            )}
+                            <button className="btn success" onClick={() => void decide('resolvido')}>Resolver</button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="readonly-box">
+                          <strong>{selected.resolution_note || 'Sem nota registada.'}</strong>
+                          {selected.resolved_at && <p className="muted small">Decidido em {formatDateTime(selected.resolved_at)}</p>}
+                        </div>
+                      )}
                       <p className="muted small">Suspender utilizadores é competência do admin (A3). O moderador apenas sinaliza.</p>
                     </>
                   ) : <Empty>Seleciona um report para ver os detalhes.</Empty>}
@@ -671,12 +762,13 @@ export function ModerationPage() {
 
 type CertificationItem = {
   cert_id: number; dataset_id: number; dataset_name: string; owner_name: string;
-  robot_desc: string; env_desc: string; evidence_path: string | null; requested_at: string;
+  status: string; robot_desc: string; env_desc: string; evidence_path: string | null;
+  requested_at: string; decided_at?: string | null; decision_note?: string | null;
 };
 
 export function CertificationsPage() {
   const user = useUser();
-  const certs = useData<CertificationItem[]>('/moderation/certifications', !!user?.roles.includes('moderador'));
+  const certs = useData<CertificationItem[]>('/moderation/certifications?include_decided=true', !!user?.roles.includes('moderador'));
   const [tab, setTab] = useState('pendente');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -686,7 +778,7 @@ export function CertificationsPage() {
 
   const all = certs.data ?? [];
   const filtered = useMemo(() => {
-    let list = all.filter(() => tab === 'pendente');
+    let list = all.filter(c => c.status === tab);
     if (query) list = list.filter(c => `${c.dataset_name} ${c.owner_name}`.toLowerCase().includes(query.toLowerCase()));
     return list;
   }, [all, tab, query]);
@@ -712,9 +804,9 @@ export function CertificationsPage() {
               active={tab}
               onChange={setTab}
               items={[
-                { key: 'pendente', label: 'Pendentes', count: all.length },
-                { key: 'aprovado', label: 'Aprovadas', count: 0 },
-                { key: 'rejeitado', label: 'Rejeitadas', count: 0 },
+                { key: 'pendente', label: 'Pendentes', count: all.filter(c => c.status === 'pendente').length },
+                { key: 'aprovado', label: 'Aprovadas', count: all.filter(c => c.status === 'aprovado').length },
+                { key: 'rejeitado', label: 'Rejeitadas', count: all.filter(c => c.status === 'rejeitado').length },
               ]}
             />
             {action.feedback}
@@ -731,9 +823,9 @@ export function CertificationsPage() {
                         </div>
                         <strong>{cert.dataset_name}</strong>
                         <span className="muted small">{cert.owner_name}</span>
-                        <Pill tone="orange">pendente</Pill>
+                        <Pill tone={cert.status === 'aprovado' ? 'green' : cert.status === 'rejeitado' ? 'red' : 'orange'}>{cert.status}</Pill>
                       </button>
-                    )) : <Empty>Sem certificações pendentes.</Empty>}
+                    )) : <Empty>Sem certificações neste estado.</Empty>}
                   </div>
                 </Panel>
 
@@ -743,7 +835,7 @@ export function CertificationsPage() {
                       <div className="row-between">
                         <div className="row">
                           <h2>Certificação #C-{selected.cert_id}</h2>
-                          <Pill tone="orange">pendente</Pill>
+                          <Pill tone={selected.status === 'aprovado' ? 'green' : selected.status === 'rejeitado' ? 'red' : 'orange'}>{selected.status}</Pill>
                         </div>
                         <span className="muted small">Pedido {timeAgo(selected.requested_at)}</span>
                       </div>
@@ -769,12 +861,21 @@ export function CertificationsPage() {
                         <Checkbox checked={criteria.calibration} onChange={v => setCriteria(c => ({ ...c, calibration: v }))} label="Calibração dos sensores documentada (altamente recomendado)" />
                       </div>
                       <span className="section-label">NOTA DE DECISÃO</span>
-                      <input value={note} onChange={e => setNote(e.target.value)} placeholder="Justificação para o contribuidor…" />
-                      <div className="action-row">
-                        <button className="btn danger" onClick={() => void decide('rejeitado')}>Rejeitar</button>
-                        <Link className="btn ghost" to={`/messages?dataset=${selected.dataset_id}`}>Pedir correções</Link>
-                        <button className="btn success" onClick={() => void decide('aprovado')}>Certificar</button>
-                      </div>
+                      {selected.status === 'pendente' ? (
+                        <>
+                          <input value={note} onChange={e => setNote(e.target.value)} placeholder="Justificação para o contribuidor…" />
+                          <div className="action-row">
+                            <button className="btn danger" onClick={() => void decide('rejeitado')}>Rejeitar</button>
+                            <Link className="btn ghost" to={`/messages?dataset=${selected.dataset_id}`}>Pedir correções</Link>
+                            <button className="btn success" onClick={() => void decide('aprovado')}>Certificar</button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="readonly-box">
+                          <strong>{selected.decision_note || 'Sem nota registada.'}</strong>
+                          {selected.decided_at && <p className="muted small">Decidido em {formatDateTime(selected.decided_at)}</p>}
+                        </div>
+                      )}
 
                     </>
                   ) : <Empty>Seleciona uma certificação para rever.</Empty>}
@@ -790,7 +891,7 @@ export function CertificationsPage() {
 
 export function PaymentsPage() {
   const user = useUser();
-  const requests = useData<Access[]>('/access/pending', !!user?.roles.includes('moderador'));
+  const requests = useData<Access[]>('/access/pending?include_decided=true', !!user?.roles.includes('moderador'));
   const [tab, setTab] = useState('em_validacao');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [note, setNote] = useState('');
@@ -884,11 +985,20 @@ export function PaymentsPage() {
                         <div><span>Submetido</span><strong>{timeAgo(selected.requested_at)}</strong></div>
                       </div>
                       <span className="section-label">NOTA DE DECISÃO (obrigatória)</span>
-                      <input value={note} onChange={e => setNote(e.target.value)} placeholder="Comentário de quem validou o acesso…" />
-                      <div className="action-row">
-                        <button className="btn danger" onClick={() => void decide('rejeitado')}>Rejeitar</button>
-                        <button className="btn success" onClick={() => void decide('aprovado')}>Validar acesso</button>
-                      </div>
+                      {selected.status === 'em_validacao' ? (
+                        <>
+                          <input value={note} onChange={e => setNote(e.target.value)} placeholder="Comentário de quem validou o acesso…" />
+                          <div className="action-row">
+                            <button className="btn danger" onClick={() => void decide('rejeitado')}>Rejeitar</button>
+                            <button className="btn success" onClick={() => void decide('aprovado')}>Validar acesso</button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="readonly-box">
+                          <strong>{selected.decision_note || 'Sem nota registada.'}</strong>
+                          {selected.decided_at && <p className="muted small">Decidido em {formatDateTime(selected.decided_at)}</p>}
+                        </div>
+                      )}
 
                     </>
                   ) : <Empty>Seleciona um pedido para validar.</Empty>}
@@ -904,7 +1014,7 @@ export function PaymentsPage() {
 
 export function TagsPage() {
   const user = useUser();
-  const tags = useData<{ tag_id: number; name: string }[]>('/catalog/tags', !!user?.roles.includes('admin'));
+  const tags = useData<{ tag_id: number; name: string; dataset_count?: number }[]>('/catalog/tags', !!user?.roles.includes('admin'));
   const datasets = useData<{ total: number; items: Dataset[] }>('/catalog/datasets?limit=100', !!user?.roles.includes('admin'));
   const [query, setQuery] = useState('');
   const [newTag, setNewTag] = useState('');
@@ -912,18 +1022,13 @@ export function TagsPage() {
   const [editName, setEditName] = useState('');
   const action = useAction();
 
-  const usage = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const dataset of datasets.data?.items ?? []) {
-      for (const tag of dataset.tags ?? []) map.set(tag, (map.get(tag) ?? 0) + 1);
-    }
-    return map;
-  }, [datasets.data]);
-
-  const list = (tags.data ?? []).filter(tag => tag.name.toLowerCase().includes(query.toLowerCase()));
-  const unused = (tags.data ?? []).filter(tag => (usage.get(tag.name) ?? 0) === 0);
-  const totalAssociations = [...usage.values()].reduce((sum, value) => sum + value, 0);
-  const avgPerDataset = datasets.data?.items.length ? totalAssociations / datasets.data.items.length : 0;
+  const list = (tags.data ?? [])
+    .filter(tag => tag.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => (b.dataset_count ?? 0) - (a.dataset_count ?? 0) || a.name.localeCompare(b.name));
+  const unused = (tags.data ?? []).filter(tag => (tag.dataset_count ?? 0) === 0);
+  const totalAssociations = (tags.data ?? []).reduce((sum, tag) => sum + (tag.dataset_count ?? 0), 0);
+  const totalDatasets = datasets.data?.total ?? datasets.data?.items.length ?? 0;
+  const avgPerDataset = totalDatasets ? totalAssociations / totalDatasets : 0;
 
   async function createTag() {
     if (!newTag.trim()) return;
@@ -955,7 +1060,7 @@ export function TagsPage() {
         {!user?.roles.includes('admin') ? <Empty>Esta página é apenas para administradores.</Empty> : (
           <>
             <div className="stats-grid four">
-              <StatCard label="Tags ativas" value={tags.data?.length ?? 0} delta="+6 este mês" />
+              <StatCard label="Tags ativas" value={tags.data?.length ?? 0} delta="na taxonomia" />
               <StatCard label="Sem uso" value={unused.length} delta="candidatas a remoção" tone="orange" deltaTone="orange" />
               <StatCard label="Associações" value={formatNumber(totalAssociations)} delta="dataset_tags" />
               <StatCard label="Média por dataset" value={avgPerDataset.toFixed(1).replace('.', ',')} delta="recomendado 3–8" />
@@ -973,7 +1078,7 @@ export function TagsPage() {
                         <thead><tr><th>TAG</th><th>DATASETS</th><th>ESTADO</th><th className="right">AÇÕES</th></tr></thead>
                         <tbody>
                           {list.map(tag => {
-                            const count = usage.get(tag.name) ?? 0;
+                            const count = tag.dataset_count ?? 0;
                             return (
                               <tr key={tag.tag_id}>
                                 <td>
@@ -1021,7 +1126,7 @@ export function TagsPage() {
                     <div className="suggestion-row" key={tag.tag_id}>
                       <Tag size={14} className="orange" />
                       <strong>{tag.name}</strong>
-                      <span className="muted small">{usage.get(tag.name) ?? 0} datasets</span>
+                      <span className="muted small">{tag.dataset_count ?? 0} datasets</span>
                       <button className="btn ghost xs" onClick={() => void action.run(() => patch(`/catalog/tags/${tag.tag_id}`, { name: tag.name }), 'Tag promovida.')}>Promover</button>
                     </div>
                   )) : <Empty>Sem sugestões.</Empty>}
@@ -1231,6 +1336,62 @@ export function AccountPage() {
             </Load>
             <button className="btn ghost block sm" onClick={() => void terminateOthers()}>Terminar todas as outras sessões</button>
           </Panel>
+        )}
+      </div>
+    </RequireUser>
+  );
+}
+
+
+export function AuditLogPage() {
+  const user = useUser();
+  const isAdmin = !!user?.roles.includes('admin');
+  const today = new Date().toISOString().slice(0, 10);
+  const [dateInput, setDateInput] = useState(today);
+  const apiDate = dateInput.replace(/-/g, '_');
+  const log = useData<{ date: string; lines: string[] }>(
+    `/users/audit/log?date=${encodeURIComponent(apiDate)}`,
+    isAdmin && /^\d{4}_\d{2}_\d{2}$/.test(apiDate),
+  );
+
+  return (
+    <RequireUser>
+      <div className="page-inner">
+        <div className="page-title row-between">
+          <div>
+            <h1>Registo de auditoria</h1>
+            <p>Ficheiro diário append-only (logs/YYYY_MM_DD.log)</p>
+          </div>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span className="muted small">Data</span>
+            <input type="date" value={dateInput} onChange={e => setDateInput(e.target.value)} />
+          </label>
+        </div>
+        {!isAdmin ? <Empty>Esta página é apenas para administradores.</Empty> : (
+          <Load loading={log.isLoading} error={log.error}>
+            <Panel title={`logs/${apiDate}.log`} subtitle={`${log.data?.lines.length ?? 0} registos`}>
+              {log.data?.lines.length ? (
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead><tr><th>TIMESTAMP</th><th>ATOR</th><th>AÇÃO</th><th>DETALHES</th></tr></thead>
+                    <tbody>
+                      {log.data.lines.map((line, index) => {
+                        const parts = line.split(' | ');
+                        return (
+                          <tr key={index}>
+                            <td className="mono small muted">{parts[0] ?? '—'}</td>
+                            <td><strong>{parts[1] ?? '—'}</strong></td>
+                            <td><Pill tone="blue">{parts[2] ?? '—'}</Pill></td>
+                            <td className="mono small muted">{parts.slice(3).join(' | ') || '—'}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <Empty>Sem registos de auditoria para {dateInput}.</Empty>}
+            </Panel>
+          </Load>
         )}
       </div>
     </RequireUser>

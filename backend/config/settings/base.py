@@ -131,7 +131,7 @@ ACCOUNT_SESSION_REMEMBER = True
 ACCOUNT_RATE_LIMITS = {
     'login_failed': '10/m/ip,5/300s/key',
 }
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+FRONTEND_URL = os.getenv('FRONTEND_URL', '/')
 LOGIN_REDIRECT_URL = FRONTEND_URL
 ACCOUNT_LOGOUT_REDIRECT_URL = FRONTEND_URL
 SOCIALACCOUNT_ADAPTER = 'apps.users.adapters.SocialAccountAdapter'
