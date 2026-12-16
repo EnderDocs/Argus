@@ -119,7 +119,7 @@ export function Messages() {
               <div className="new-conversation">
                 <span className="section-label">NOVA CONVERSA</span>
                 <div className="input-icon"><Search size={14} /><input value={contactQuery} onFocus={() => setContactPickerOpen(true)} onChange={e => setContactQuery(e.target.value)} placeholder="Pesquisar utilizador…" /></div>
-                {contactPickerOpen && filteredContacts.map(contact => (
+                {contactPickerOpen && filteredContacts.slice(0, 5).map(contact => (
                   <button className="conversation-item" key={contact.user_id} onClick={() => chooseContact(contact.user_id)}>
                     <Avatar name={contact.nome} size={26} />
                     <div className="conversation-main"><strong>{contact.nome}</strong><span className="muted small">{contact.affiliation || 'Utilizador Argus'}</span></div>
