@@ -86,7 +86,7 @@ export function Catalog() {
         <div className="catalog-search-row">
           <form className="catalog-search" onSubmit={submitSearch}>
             <Search size={18} />
-            <input name="q" defaultValue={q} key={q} placeholder="Pesquisar datasets, tags, utilizadores…" aria-label="Pesquisar datasets" />
+            <input id="catalog-search" name="q" defaultValue={q} key={q} placeholder="Pesquisar datasets, tags, utilizadores…" aria-label="Pesquisar datasets" />
             <button className="btn blue sm" type="submit">Enter</button>
           </form>
           <div className="suggestions">

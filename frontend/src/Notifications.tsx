@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, KeyRound, Mail, Star } from 'lucide-react';
-import { timeAgo } from './api';
+import { notificationSince, timeAgo } from './api';
 import { Empty, Load, Panel, RequireUser, Tabs, Toggle, useData } from './common';
 
 type NotificationItem = {
@@ -13,8 +13,6 @@ type NotificationItem = {
   user_id?: number;
 };
 
-const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-
 const typeMeta: Record<NotificationItem['type'], { icon: React.ReactNode; tone: string; label: string }> = {
   access: { icon: <KeyRound size={15} />, tone: 'orange', label: 'Pedidos' },
   message: { icon: <Mail size={15} />, tone: 'blue', label: 'Mensagens' },
@@ -24,7 +22,7 @@ const typeMeta: Record<NotificationItem['type'], { icon: React.ReactNode; tone: 
 
 export function Notifications() {
   const { data, isLoading, error } = useData<NotificationItem[]>(
-    `/notifications?since=${encodeURIComponent(since)}`,
+    `/notifications?since=${encodeURIComponent(notificationSince)}`,
   );
   const [tab, setTab] = useState('todas');
   const [readIds, setReadIds] = useState<Set<string>>(new Set());

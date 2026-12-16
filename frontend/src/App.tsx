@@ -4,10 +4,10 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import {
-  Bell, BarChart3, Box, Check, Download, Flag, Grid2x2, KeyRound, Mail,
-  Plus, Search, Settings, Tag, Users, User as UserIcon, LogOut, Sun, Moon,
+  Bell, BarChart3, Box, Check, Download, Flag, Grid2x2, KeyRound, Mail, Search,
+  Plus, Settings, Tag, Users, User as UserIcon, LogOut, Sun, Moon,
 } from 'lucide-react';
-import { ApiError, api, type User } from './api';
+import { ApiError, api, notificationSince, type User } from './api';
 import { Avatar, UserContext } from './common';
 import { Catalog, Contributor, Detail, Library, Rankings } from './Catalog';
 import {
@@ -33,7 +33,14 @@ void i18next.use(initReactI18next).init({
 });
 
 const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
+  defaultOptions: {
+    queries: {
+      retry: false,
+      staleTime: 5 * 60_000,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+    },
+  },
 });
 
 function NotFound() {
@@ -75,67 +82,73 @@ function About() {
 type SidebarItem = { label: string; to: string; icon: React.ReactNode; badge?: number; end?: boolean };
 type SidebarSection = { label: string; items: SidebarItem[] };
 
-function useSidebar(user: User | null, pendingAccess: number, unreadMessages: number): SidebarSection[] {
+function useSidebar(user: User | null, pathname: string, notificationCount: number): SidebarSection[] {
   if (!user) return [];
-  const isContributor = user.roles.includes('contribuidor');
-  const isModerator = user.roles.includes('moderador');
-  const isAdmin = user.roles.includes('admin');
-  const isInvestigator = user.roles.includes('investigador');
+  const roles = new Set(user.roles);
+  const isAdmin = roles.has('admin');
+  const isModerator = roles.has('moderador');
+  const isContributor = roles.has('contribuidor');
+  const isInvestigator = roles.has('investigador');
+  const route = pathname.replace(/\/+$/, '') || '/';
+  const isAccountArea = ['/notifications', '/settings', '/messages'].includes(route);
+  const isAdminArea = isAdmin && route.startsWith('/admin');
+  const isModeratorArea = isModerator && (route.startsWith('/moderation') || route === '/admin');
+  const isContributorArea = isContributor && (route.startsWith('/contributor') || route.startsWith('/upload'));
+  const isInvestigatorArea = isInvestigator && route === '/library';
+  if (!isAccountArea && !isAdminArea && !isModeratorArea && !isContributorArea && !isInvestigatorArea) return [];
 
-  if (isAdmin || isModerator) {
-    const sections: SidebarSection[] = [
-      {
-        label: 'PAINEL',
-        items: [
-          { label: 'Visão geral', to: '/admin', icon: <Grid2x2 size={16} />, end: true },
-          ...(isAdmin ? [
-            { label: 'Utilizadores & permissões', to: '/admin/users', icon: <Users size={16} />, end: true },
-          ] : []),
-        ],
-      },
-      ...(isModerator && !isAdmin ? [{
-        label: 'MODERAÇÃO',
-        items: [
-          { label: 'Reports', to: '/moderation', icon: <Flag size={16} />, end: true },
-          { label: 'Certificações', to: '/moderation/certifications', icon: <Check size={16} /> },
-          { label: 'Pagamentos', to: '/moderation/payments', icon: <KeyRound size={16} /> },
-        ],
-      }] : []),
-      {
-        label: 'SISTEMA',
-        items: [
-          ...(isAdmin ? [{ label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> }] : []),
-          { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
-        ],
-      },
-    ];
-    return sections;
-  }
+  const sections: SidebarSection[] = [{
+    label: 'CONTA',
+    items: [
+      { label: 'Notificações', to: '/notifications', icon: <Bell size={16} />, badge: notificationCount || undefined },
+      ...(isContributor || isInvestigator ? [{ label: 'Mensagens', to: '/messages', icon: <Mail size={16} /> }] : []),
+      { label: 'Perfil', to: '/settings', icon: <UserIcon size={16} /> },
+      ...(isContributor ? [
+        { label: 'Visão geral', to: '/contributor', icon: <Grid2x2 size={16} />, end: true },
+        { label: 'Os meus datasets', to: '/contributor', icon: <Box size={16} /> },
+      ] : []),
+      ...(isInvestigator ? [{ label: 'Biblioteca', to: '/library', icon: <Download size={16} /> }] : []),
+    ],
+  }];
 
-  const accountItems: SidebarItem[] = [
-    { label: 'Visão geral', to: isContributor ? '/contributor' : '/library', icon: <Grid2x2 size={16} />, end: true },
-  ];
   if (isContributor) {
-    accountItems.push({ label: 'Os meus datasets', to: '/contributor', icon: <Box size={16} /> });
+    sections.push({ label: 'GESTÃO', items: [
+      { label: 'Submeter dataset', to: '/upload', icon: <Plus size={16} /> },
+      { label: 'Pedidos de acesso', to: '/contributor/access-requests', icon: <KeyRound size={16} /> },
+      { label: 'Estatísticas', to: '/contributor', icon: <BarChart3 size={16} /> },
+      { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
+    ] });
   }
   if (isInvestigator) {
-    accountItems.push({ label: 'Biblioteca', to: '/library', icon: <Download size={16} /> });
+    sections.push({ label: 'EXPLORAR', items: [
+      { label: 'Pedidos de acesso', to: '/library#access-requests', icon: <KeyRound size={16} /> },
+      { label: 'Rankings', to: '/rankings', icon: <BarChart3 size={16} /> },
+    ] });
   }
-  accountItems.push(
-    { label: 'Mensagens', to: '/messages', icon: <Mail size={16} />, badge: unreadMessages || undefined },
-    { label: 'Pedidos de acesso', to: isContributor ? '/contributor/access-requests' : '/library', icon: <KeyRound size={16} />, badge: pendingAccess || undefined },
-    { label: 'Perfil', to: '/settings', icon: <UserIcon size={16} /> },
-  );
-  return [
-    { label: 'CONTA', items: accountItems },
-    {
-      label: 'EXPLORAR',
-      items: [
-        { label: 'Catálogo', to: '/', icon: <Search size={16} />, end: true },
-        { label: 'Rankings', to: '/rankings', icon: <BarChart3 size={16} /> },
-      ],
-    },
-  ];
+  if (isAdminArea) {
+    sections.push({ label: 'PAINEL', items: [
+      { label: 'Visão geral', to: '/admin', icon: <Grid2x2 size={16} />, end: true },
+      { label: 'Analytics', to: '/admin', icon: <BarChart3 size={16} /> },
+      { label: 'Utilizadores', to: '/admin/users', icon: <Users size={16} /> },
+      { label: 'Permissões', to: '/admin/users', icon: <KeyRound size={16} /> },
+      { label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> },
+    ] });
+    sections.push({ label: 'SISTEMA', items: [
+      { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
+    ] });
+  }
+  if (isModerator && !isAdminArea) {
+    sections.push({ label: 'PAINEL', items: [
+      { label: 'Visão geral', to: '/admin', icon: <Grid2x2 size={16} />, end: true },
+      { label: 'Analytics', to: '/admin', icon: <BarChart3 size={16} /> },
+    ] });
+    sections.push({ label: 'MODERAÇÃO', items: [
+      { label: 'Reports', to: '/moderation', icon: <Flag size={16} /> },
+      { label: 'Certificações', to: '/moderation/certifications', icon: <Check size={16} /> },
+      { label: 'Pagamentos', to: '/moderation/payments', icon: <KeyRound size={16} /> },
+    ] });
+  }
+  return sections;
 }
 
 function Sidebar({ sections }: { sections: SidebarSection[] }) {
@@ -164,6 +177,7 @@ function Sidebar({ sections }: { sections: SidebarSection[] }) {
 
 function Topbar({ user, notificationCount }: { user: User | null; notificationCount: number }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState(savedLanguage);
   const [theme, setTheme] = useState(localStorage.getItem('argus_theme') === 'light' ? 'light' : 'dark');
@@ -177,12 +191,12 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        document.getElementById('global-search')?.focus();
+        document.getElementById(location.pathname === '/' ? 'catalog-search' : 'global-search')?.focus();
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [location.pathname]);
 
   function changeLanguage(value: 'pt' | 'en') {
     setLanguage(value);
@@ -204,7 +218,7 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
         <span className="brand-name">Argus</span>
         <span className="brand-pill">ModSI</span>
       </Link>
-      <form className="global-search" onSubmit={submitSearch}>
+      {location.pathname !== '/' && <form className="global-search" onSubmit={submitSearch}>
         <Search size={15} />
         <input
           id="global-search"
@@ -214,7 +228,7 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
           aria-label="Pesquisa global"
         />
         <kbd>Ctrl K</kbd>
-      </form>
+      </form>}
       <nav className="topnav">
         <NavLink to="/" end className={({ isActive }) => (isActive || location.pathname.startsWith('/datasets') ? 'active' : '')}>Datasets</NavLink>
         <NavLink to="/rankings" className={({ isActive }) => (isActive ? 'active' : '')}>Rankings</NavLink>
@@ -259,35 +273,14 @@ function Shell() {
       catch (error) { if (error instanceof ApiError && error.status === 401) return null; throw error; }
     },
   });
-  const notificationSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const { data: notificationItems } = useQuery<{ id: number }[]>({
-    queryKey: ['notification-count', notificationSince],
+    queryKey: [`/notifications?since=${encodeURIComponent(notificationSince)}`],
     queryFn: () => api<{ id: number }[]>(`/notifications?since=${encodeURIComponent(notificationSince)}`),
     enabled: !!user,
+    staleTime: 5 * 60_000,
     retry: false,
   });
-  const { data: messages } = useQuery<{ receiver_id: number; read_at: string | null }[]>({
-    queryKey: ['messages-unread'],
-    queryFn: () => api<{ receiver_id: number; read_at: string | null }[]>('/moderation/messages'),
-    enabled: !!user,
-    retry: false,
-  });
-  const { data: pendingAccess } = useQuery<unknown[]>({
-    queryKey: ['pending-access-count'],
-    queryFn: () => api<unknown[]>('/access/pending'),
-    enabled: !!user && (user.roles.includes('contribuidor') || user.roles.includes('moderador')),
-    retry: false,
-  });
-  const { data: contributorRequests } = useQuery<unknown[]>({
-    queryKey: ['contributor-access-count'],
-    queryFn: () => api<unknown[]>('/access/contributor'),
-    enabled: !!user && user.roles.includes('contribuidor'),
-    retry: false,
-  });
-
-  const unreadMessages = (messages ?? []).filter(m => m.receiver_id === user?.user_id && !m.read_at).length;
-  const pendingCount = user?.roles.includes('contribuidor') ? (contributorRequests?.length ?? 0) : (pendingAccess?.length ?? 0);
-  const sections = useSidebar(user ?? null, pendingCount, unreadMessages);
+  const sections = useSidebar(user ?? null, location.pathname, notificationItems?.length ?? 0);
   const hasSidebar = !!user && sections.length > 0;
 
   return (
