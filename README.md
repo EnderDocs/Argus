@@ -14,15 +14,24 @@ Plataforma para publicar, pesquisar, certificar e descarregar datasets de sensor
 ## 2. Estrutura
 
 ```text
-backend/   API, autenticação e serviços Django
-db/        schema.sql, views.sql, seed.sql e dependências SQL
-frontend/  aplicação React/Vite
-storage/   datasets, comprovativos e evidências
-logs/      auditoria append-only
-docs/      casos de uso e wireframes
+backend/            API Django Ninja, autenticação allauth e serviços (77 testes pytest)
+db/                 schema.sql, views.sql, seed.sql, queries.sql, transactions.sql, argus_dump.sql
+frontend/           aplicação React/Vite/TypeScript PT+EN (12 testes Vitest)
+storage/            datasets CSV, comprovativos e evidências
+logs/               auditoria diária append-only (YYYY_MM_DD.log)
+docs/               use_cases/, der/, wireframes/, sequence_diagrams/, class_diagrams/, relatorio_anexos/
+docker-compose.yml  arranque portátil 1-comando (MariaDB 11.8 + Backend + Frontend)
 ```
 
-## 3. Arranque local
+## 3. Arranque portátil (Docker — Windows / Linux / Servidor)
+
+```bash
+docker compose up -d --build
+```
+
+Arranca MariaDB 11.8, carrega `schema.sql`, `views.sql` e `seed.sql` automaticamente na primeira execução, gera os CSVs de demonstração em `storage/datasets/` (`ensure_seed_files`), aplica migrações e expõe Frontend (`:5173`), API (`:8000`) e MariaDB (`:3306`).
+
+### Arranque nativo Linux (`./argus`)
 
 Requer Python 3.10+, Node.js 22+, MariaDB 11.8 (incluindo `mariadb-install-db`), `curl` e, para compilar `mysqlclient`, `libmariadb-dev`/`pkg-config`.
 
@@ -56,3 +65,17 @@ Password comum: `argus2026!`
 | `ines.moderadora@argus.isep.ipp.pt` | moderador |
 | `rui.contribuidor@isep.ipp.pt` | investigador + contribuidor |
 | `ana.investigadora@fe.up.pt` | investigador |
+
+## 4. Testes Automatizados (89 testes)
+
+```bash
+# Backend: 77 testes (BD/Triggers/Vistas + Serviços Unitários + Controllers/USs)
+docker exec -e MYSQL_ROOT_PASSWORD=argus_root_pass argus_backend pytest -v
+
+# Frontend: 12 testes (Unitários + UI Components + i18n PT/EN)
+docker exec argus_frontend npm test
+```
+
+## 5. Documentação e Modelação
+
+Ver índice completo em **[docs/README.md](./docs/README.md)** (Casos de Uso `V1–A6`, DER 11 tabelas, Diagrama de Classes de Domínio + 29 diagramas por US, 29 Diagramas de Sequência, Wireframes/Wireflow, Matriz de Rastreabilidade, Ficha de KPIs/BI, Arquitetura/Instalação e Diagrama de Estados).

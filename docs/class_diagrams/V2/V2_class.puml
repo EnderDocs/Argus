@@ -1,0 +1,39 @@
+@startuml V2_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title V2 — Consultar Ficha Técnica do Dataset · Diagrama de Classes (Visitante)
+
+class CatalogRouter <<Router>> {
+  +dataset_detail(request, dataset_id)
+}
+class DatasetCatalog <<SQL View>> {
+  +dataset_id: int
+  +avg_rating: Decimal
+  +qualitative_label: str
+  +is_certified: bool
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +description: str
+  +dataset_version: str
+  +visibility: str
+  +preview_json: JSON
+}
+class DatasetSensor <<Model>> {
+  +model: str
+  +position: str
+  +details: str
+}
+class Review <<Model>> {
+  +review_id: int
+  +rating: int
+  +comment: str
+  +hidden: bool
+}
+
+CatalogRouter --> DatasetCatalog : lê resumo
+CatalogRouter --> Dataset : lê detalhe
+Dataset --> DatasetSensor : 1..*
+Dataset --> Review : 0..*
+@enduml

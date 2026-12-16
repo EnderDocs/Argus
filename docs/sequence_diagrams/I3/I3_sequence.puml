@@ -1,0 +1,32 @@
+@startuml I3_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title I3 — Avaliar Qualidade do Dataset (Review) (Investigador)
+
+actor "Investigador" as Investigador
+participant "DetailUI\n<<Tab Reviews>>" as DetailUI
+participant "ModerationRouter\n<</api/v1/moderation>>" as ModerationRouter
+participant "MariaDB\n<<downloads/reviews>>" as MariaDB
+
+activate Investigador
+Investigador -> DetailUI : 1. Escolhe BOM (+1)/NEUTRA (0)/MAU (-1), comentário e submete
+activate DetailUI
+DetailUI -> ModerationRouter : 2. POST /api/v1/moderation/datasets/{id}/reviews { rating, comment }
+activate ModerationRouter
+ModerationRouter -> MariaDB : 3. SELECT 1 FROM downloads WHERE dataset_id=? AND user_id=? (RN-07)
+activate MariaDB
+ModerationRouter -> MariaDB : 4. SELECT 1 FROM reviews WHERE dataset_id=? AND user_id=? (RN-06)
+ModerationRouter -> MariaDB : 5. INSERT INTO reviews (dataset_id, user_id, rating, comment, hidden=FALSE)
+MariaDB --> ModerationRouter : 6. review_id (CHECK rating IN (-1,0,1))
+deactivate MariaDB
+ModerationRouter --> DetailUI : 7. 200 OK { review_id, rating, comment, created_at }
+deactivate ModerationRouter
+DetailUI --> Investigador : 8. Atualiza lista de reviews e gauge quantitativa/qualitativa
+deactivate DetailUI
+deactivate Investigador
+
+note over Investigador, MariaDB: Sem download prévio -> 403 Forbidden. Review duplicada -> 409 Conflict.
+@enduml

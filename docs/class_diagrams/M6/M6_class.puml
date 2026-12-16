@@ -1,0 +1,26 @@
+@startuml M6_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M6 — Moderar Mensagens · Diagrama de Classes (Moderador)
+
+class ModerationRouter <<Router>> {
+  +conversations(request)
+  +send_message(request, payload)
+  +flag_user(request, user_id)
+}
+class Message <<Model>> {
+  +message_id: int
+  +sender_id: int
+  +receiver_id: int
+  +body: str
+}
+class Report <<Model>> {
+  +report_id: int
+  +category: 'comportamento'
+  +target_user_id: int
+}
+
+ModerationRouter --> Message : comunica
+ModerationRouter --> Report : atua
+@enduml

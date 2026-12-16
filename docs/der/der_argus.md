@@ -13,26 +13,26 @@ Diagrama vetorial pronto para impressão/relatório: [der_argus.svg](./der_argus
 ```mermaid
 erDiagram
     users ||--o{ datasets : "publica (owner_id)"
-    datasets ||--o{ dataset_sensors : "possui"
+    datasets ||--|{ dataset_sensors : "possui (>=1)"
     datasets ||--o{ dataset_tags : "tem"
     tags ||--o{ dataset_tags : "classifica"
     datasets ||--o{ dataset_access : "gera pedido (privado)"
     users ||--o{ dataset_access : "pede (user_id)"
-    users ||--o{ dataset_access : "decide (decided_by)"
+    users |o--o{ dataset_access : "decide (decided_by)"
     datasets ||--o{ downloads : "regista"
     users ||--o{ downloads : "descarrega"
     datasets ||--o{ reviews : "recebe"
     users ||--o{ reviews : "avalia"
     datasets ||--o{ certifications : "solicita"
-    users ||--o{ certifications : "valida (decided_by)"
+    users |o--o{ certifications : "valida (decided_by)"
     users ||--o{ reports : "reporta (reporter_id)"
-    datasets ||--o{ reports : "alvo (dataset_id)"
-    users ||--o{ reports : "alvo (target_user_id)"
-    users ||--o{ reports : "resolve (resolved_by)"
+    datasets |o--o{ reports : "alvo opcional (dataset_id)"
+    users |o--o{ reports : "alvo opcional (target_user_id)"
+    users |o--o{ reports : "resolve (resolved_by)"
     users ||--o{ messages : "envia (sender_id)"
     users ||--o{ messages : "recebe (receiver_id)"
-    datasets ||--o{ messages : "contexto (dataset_id)"
-    messages ||--o{ messages : "responde (parent_id)"
+    datasets |o--o{ messages : "contexto opcional (dataset_id)"
+    messages |o--o{ messages : "responde (parent_id)"
 
     users {
         BIGINT user_id PK
@@ -177,3 +177,10 @@ erDiagram
 3. **`vw_admin_dashboard`** — Resumo global de utilizadores, datasets, downloads e filas pendentes.
 4. **`vw_role_distribution`** — Distribuição por role acumulável (`FIND_IN_SET`).
 5. **`vw_monthly_downloads`** — Evolução mensal de downloads, utilizadores únicos e datasets ativos.
+
+---
+
+## 4. Decisões de Normalização (1FN–3FN) e Dump Moodle
+
+* **Uso de `SET` em `users.role` e `users.flags`:** Por regra geral de 1FN evita-se guardar listas livres numa coluna; no entanto, o tipo nativo `SET` do MariaDB representa um **bitmask validado de domínio fechado** (apenas os 4 papéis e 4 flags definidos no DDL), evitando duas tabelas associativas extra sem perder integridade de domínio. Para valores abertos/variáveis (`tags`), manteve-se a tabela associativa M:N normalizada (`dataset_tags`).
+* **Dump completo (`db/argus_dump.sql`):** Inclui as 11 tabelas de domínio, 5 vistas, trigger e dados de demonstração, bem como as tabelas internas de sessão e autenticação social geridas pelo Django / `django-allauth` (`django_session`, `account_*`, `socialaccount_*`).

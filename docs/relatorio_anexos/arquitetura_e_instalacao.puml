@@ -1,0 +1,56 @@
+@startuml Argus_Architecture_Deployment
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+}
+skinparam database {
+  BackgroundColor #FFFBEB
+  BorderColor #B45309
+}
+
+title Argus — Arquitetura em 3 Camadas e Diagrama de Instalação (Docker Compose)
+
+node "Cliente (Browser Desktop / Mobile)" as Client {
+  component "React 18 + TypeScript SPA\n(Vite · React Query · i18n PT/EN)" as SPA
+}
+
+node "Servidor / Host Docker (docker-compose.yml)" as Host {
+
+  node "Container: argus_frontend\n(Node 22 Alpine · :5173)" as CFront {
+    component "Vite Dev / Proxy Server\n(/api -> backend:8000\n/accounts -> backend:8000)" as Vite
+  }
+
+  node "Container: argus_backend\n(Python 3.12 Slim · :8000)" as CBack {
+    component "Django 5 + Django Ninja API\n(/api/v1/* · Swagger OAS 3.1)" as API
+    component "django-allauth\n(Email + GitHub + Google)" as Auth
+    component "Domínio & Serviços\n(csv_validation Q · proofs · audit)" as Domain
+  }
+
+  node "Container: argus_mariadb\n(MariaDB 11.8 · :3306)" as CDB {
+    database "argus_db (InnoDB / utf8mb4)\n11 Tabelas · 5 Vistas · 1 Trigger" as DB
+  }
+
+  folder "Volumes Persistentes" as Vols {
+    artifact "storage/\n(datasets, payments, evidence)" as Stor
+    artifact "logs/\n(YYYY_MM_DD.log append-only)" as Logs
+  }
+}
+
+SPA --> Vite : HTTP / AJAX (JSON + Multipart)
+Vite --> API : Proxy /api/v1/*
+Vite --> Auth : Proxy /accounts/*
+API --> Domain : Validação CSV / Proofs / Auditoria
+API --> DB : SQL / ORM (transaction.atomic)
+Auth --> DB : Sessões & Utilizadores
+Domain --> Stor : Leitura / Escrita CSV & Evidências
+Domain --> Logs : Append-only diário
+
+@enduml

@@ -1,0 +1,39 @@
+@startuml V5_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title V5 — Criar Conta / Entrar · Diagrama de Classes (Visitante)
+
+class FrontendAuthViews <<View>> {
+  +FrontendLoginView
+  +FrontendSignupView
+  +frontend_inactive_view(request)
+}
+class UsersRouter <<Router>> {
+  +csrf(request)
+  +auth_providers(request)
+  +request_password_reset(request, email)
+}
+class AccountAdapter <<Adapter>> {
+  +save_user(request, user, form)
+}
+class SocialAccountAdapter <<Adapter>> {
+  +populate_user(request, sociallogin, data)
+}
+class User <<Model>> {
+  +user_id: int
+  +nome: str
+  +email: str
+  +role: SET
+  +flags: SET
+  +last_login: datetime
+  --
+  +is_suspended: bool
+  +has_role(*roles): bool
+}
+
+FrontendAuthViews --> AccountAdapter : email/password
+FrontendAuthViews --> SocialAccountAdapter : GitHub/Google
+AccountAdapter --> User : cria investigador
+UsersRouter --> User : reset password
+@enduml

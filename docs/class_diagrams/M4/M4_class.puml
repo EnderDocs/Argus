@@ -1,0 +1,29 @@
+@startuml M4_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M4 — Moderar Datasets Publicados e Reviews · Diagrama de Classes (Moderador)
+
+class ModerationRouter <<Router>> {
+  +moderate_review(request, review_id, payload)
+  +send_message(request, payload)
+}
+class Review <<Model>> {
+  +review_id: int
+  +dataset_id: int
+  +rating: int
+  +hidden: bool
+}
+class Message <<Model>> {
+  +message_id: int
+  +dataset_id: int
+  +body: str
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+ModerationRouter --> Review : oculta/repõe
+ModerationRouter --> Message : pede correções
+ModerationRouter --> AuditService : audita
+@enduml

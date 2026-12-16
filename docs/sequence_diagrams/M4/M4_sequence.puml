@@ -1,0 +1,34 @@
+@startuml M4_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title M4 — Moderar Datasets Publicados e Reviews (Moderador)
+
+actor "Moderador" as Moderador
+participant "DetailUI\n<<Catalog.tsx>>" as DetailUI
+participant "ModerationRouter\n<</api/v1/moderation>>" as ModerationRouter
+participant "MariaDB\n<<reviews/messages>>" as MariaDB
+participant "Audit\n<<YYYY_MM_DD.log>>" as Audit
+
+activate Moderador
+Moderador -> DetailUI : 1. Abre /datasets/{id} -> tab Reviews (vê reviews visíveis e ocultadas)
+activate DetailUI
+Moderador -> DetailUI : 2. Clica 'Ocultar review' ou 'Repor review'
+DetailUI -> ModerationRouter : 3. POST /api/v1/moderation/reviews/{review_id}/visibility { hidden }
+activate ModerationRouter
+ModerationRouter -> MariaDB : 4. UPDATE reviews SET hidden=? WHERE review_id=?
+activate MariaDB
+ModerationRouter -> Audit : 5. log_action(email, 'review_moderada', review_id, hidden)
+activate Audit
+ModerationRouter --> DetailUI : 6. 200 OK { review_id, hidden }
+deactivate ModerationRouter
+Moderador -> DetailUI : 7. [opt] Clica 'Pedir correções' -> envia mensagem ao owner
+deactivate Audit
+deactivate MariaDB
+deactivate DetailUI
+deactivate Moderador
+
+note over Moderador, Audit: RN-15: reviews com hidden=TRUE não entram no cálculo de avg_rating em vw_dataset_catalog.
+@enduml

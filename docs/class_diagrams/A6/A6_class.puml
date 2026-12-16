@@ -1,0 +1,19 @@
+@startuml A6_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title A6 — Consultar Registo de Auditoria · Diagrama de Classes (Administrador)
+
+class UsersRouter <<Router>> {
+  +audit_log(request, date: str)
+}
+class PermissionGuard <<Security>> {
+  +require_admin(request): User
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+UsersRouter --> PermissionGuard : exige admin
+UsersRouter --> AuditService : lê ficheiro diário
+@enduml

@@ -1,0 +1,44 @@
+@startuml C1_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title C1 — Submeter Dataset Público (Contribuidor)
+
+actor "Contribuidor" as Contribuidor
+participant "UploadUI\n<<Upload.tsx>>" as UploadUI
+participant "DatasetsRouter\n<</api/v1/datasets>>" as DatasetsRouter
+participant "CsvDomain\n<<validate_csv [SYS-1]>>" as CsvDomain
+participant "Storage\n<<staging/datasets>>" as Storage
+participant "MariaDB\n<<datasets/sensors/tags>>" as MariaDB
+
+activate Contribuidor
+Contribuidor -> UploadUI : 1. Passo 1-2: metadados (visibility='publico'), descrição>=100 e sensores
+activate UploadUI
+Contribuidor -> UploadUI : 2. Passo 3: carrega ficheiro .csv (<=50 MB)
+UploadUI -> DatasetsRouter : 3. POST /api/v1/datasets/upload (multipart: file)
+activate DatasetsRouter
+DatasetsRouter -> CsvDomain : 4. validate_csv(): UTF-8, vírgula, timestamp crescente -> Q + preview
+activate CsvDomain
+CsvDomain --> DatasetsRouter : 5. ValidationReport { valid=true, quality, preview }
+deactivate CsvDomain
+DatasetsRouter -> Storage : 6. Grava storage/staging/{uid}/{token}.csv
+activate Storage
+DatasetsRouter --> UploadUI : 7. 200 OK { token, quality, metrics, preview_json }
+deactivate DatasetsRouter
+Contribuidor -> UploadUI : 8. Passo 4: marca declaração de integridade e clica Publicar
+UploadUI -> DatasetsRouter : 9. POST /api/v1/datasets { upload_token, metadados, sensors[], tags[] }
+activate DatasetsRouter
+DatasetsRouter -> MariaDB : 10. BEGIN -> INSERT datasets + sensors + tags -> COMMIT
+activate MariaDB
+DatasetsRouter -> Storage : 11. Move staging -> storage/datasets/{uid}/{id}/{file}.csv
+DatasetsRouter --> UploadUI : 12. 200 OK { dataset_id } -> redireciona para /datasets/{id}
+deactivate DatasetsRouter
+deactivate MariaDB
+deactivate Storage
+deactivate UploadUI
+deactivate Contribuidor
+
+note over Contribuidor, MariaDB: CSV inválido devolve linha e coluna do erro (RN-04, RN-05). Nota Q não persiste na BD.
+@enduml

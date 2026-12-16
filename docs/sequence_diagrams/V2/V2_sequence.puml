@@ -1,0 +1,31 @@
+@startuml V2_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title V2 — Consultar Ficha Técnica do Dataset (Visitante)
+
+actor "Visitante" as Visitante
+participant "DetailUI\n<<React SPA>>" as DetailUI
+participant "CatalogRouter\n<</api/v1/catalog>>" as CatalogRouter
+participant "MariaDB\n<<datasets/sensors/reviews>>" as MariaDB
+
+activate Visitante
+Visitante -> DetailUI : 1. Abre /datasets/{dataset_id}
+activate DetailUI
+DetailUI -> CatalogRouter : 2. GET /api/v1/catalog/datasets/{dataset_id}
+activate CatalogRouter
+CatalogRouter -> MariaDB : 3. SELECT * FROM vw_dataset_catalog WHERE dataset_id=?
+activate MariaDB
+CatalogRouter -> MariaDB : 4. SELECT sensors, tags e reviews (hidden=FALSE)
+MariaDB --> CatalogRouter : 5. Metadados + sensores + tags + reviews visíveis
+deactivate MariaDB
+CatalogRouter --> DetailUI : 6. 200 OK { metadados, sensors[], tags[], reviews[], preview_json }
+deactivate CatalogRouter
+DetailUI --> Visitante : 7. Renderiza ficha técnica, gauge (-1 a +1) e separadores
+deactivate DetailUI
+deactivate Visitante
+
+note over Visitante, MariaDB: Dataset inexistente ou não publicado -> 404 Not Found. Privado sem acesso -> preview_restricted=true.
+@enduml

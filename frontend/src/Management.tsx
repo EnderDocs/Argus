@@ -59,10 +59,11 @@ export function ContributorDashboard() {
   }, [datasets, filter, sort]);
 
   const pendingList = (pending.data ?? []).filter(r => r.status === 'pendente');
-  const chartValues = useMemo(() => {
-    const base = Math.max(1, Math.round((data?.downloads ?? 0) / 12));
-    return Array.from({ length: 14 }, (_, i) => Math.max(1, Math.round(base * (0.4 + i * 0.08) + ((i * 7) % 5))));
-  }, [data?.downloads]);
+  const datasetDownloadBars = useMemo(
+    () => [...datasets].sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)).slice(0, 6),
+    [datasets],
+  );
+  const maxDatasetDownloads = Math.max(1, ...datasetDownloadBars.map(d => d.downloads ?? 0));
 
   async function decide(accessId: number, decision: 'aprovado' | 'rejeitado') {
     const note = window.prompt(decision === 'aprovado' ? 'Nota de aprovação (obrigatória):' : 'Nota de rejeição (obrigatória):');
@@ -98,8 +99,22 @@ export function ContributorDashboard() {
                 </div>
 
                 <div className="dashboard-grid">
-                  <Panel title="Downloads nos últimos 30 dias" subtitle="Comparação com o período anterior">
-                    <MiniAreaChart values={chartValues} />
+                  <Panel title="Downloads por dataset" subtitle="Dados reais acumulados por dataset publicado">
+                    {datasetDownloadBars.length ? (
+                      <div className="role-bars">
+                        {datasetDownloadBars.map(ds => (
+                          <div className="role-bar" key={ds.dataset_id}>
+                            <div className="row-between">
+                              <span className="muted small">{ds.name}</span>
+                              <strong>{formatNumber(ds.downloads ?? 0)}</strong>
+                            </div>
+                            <div className="bar-track">
+                              <span style={{ width: `${Math.max(4, ((ds.downloads ?? 0) / maxDatasetDownloads) * 100)}%`, background: '#3b82f6' }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <Empty>Sem dados de downloads registados.</Empty>}
                   </Panel>
                   <Panel
                     title="Pedidos de acesso pendentes"
@@ -343,12 +358,11 @@ export function AdminPage() {
   const maxRole = Math.max(1, ...(dashboard.data?.roles ?? []).map(r => r.total));
   const totalAssignments = (dashboard.data?.roles ?? []).reduce((sum, r) => sum + r.total, 0);
 
-  const chartValues = useMemo(() => {
-    const monthly = dashboard.data?.monthly_downloads ?? [];
-    if (monthly.length >= 2) return monthly.map(m => m.total_downloads);
-    const base = Math.max(1, Math.round((dashboard.data?.total_downloads ?? 0) / 12));
-    return Array.from({ length: 12 }, (_, i) => Math.max(1, Math.round(base * (0.5 + i * 0.06) + ((i * 5) % 4))));
-  }, [dashboard.data]);
+  const monthlyDownloads = dashboard.data?.monthly_downloads ?? [];
+  const chartValues = useMemo(
+    () => monthlyDownloads.map(m => m.total_downloads),
+    [monthlyDownloads],
+  );
 
   return (
     <RequireUser>
@@ -372,8 +386,21 @@ export function AdminPage() {
                 </div>
 
                 <div className="dashboard-grid">
-                  <Panel title="Downloads mensais" subtitle="Evolução registada na plataforma">
-                    <MiniAreaChart values={chartValues} />
+                  <Panel title="Downloads mensais" subtitle="Evolução real registada (vw_monthly_downloads)">
+                    {monthlyDownloads.length ? (
+                      <>
+                        {monthlyDownloads.length >= 2 ? (
+                          <MiniAreaChart values={chartValues} />
+                        ) : null}
+                        <div className="row-between" style={{ marginTop: 8, gap: 8, flexWrap: 'wrap' }}>
+                          {monthlyDownloads.map(m => (
+                            <span key={m.year_month} className="muted small mono">
+                              {m.year_month}: <strong>{formatNumber(m.total_downloads)}</strong>
+                            </span>
+                          ))}
+                        </div>
+                      </>
+                    ) : <Empty>Sem dados de downloads registados.</Empty>}
                   </Panel>
                   <Panel title="Distribuição por role" subtitle={`${formatNumber(dashboard.data.total_users)} contas · ${formatNumber(totalAssignments)} atribuições (roles acumuláveis)`}>
                     <div className="role-bars">

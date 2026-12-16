@@ -76,10 +76,12 @@ da atribuição de papéis e não de herança no diagrama.
 
 | ID | Caso de Uso | Notas |
 | :- | :--- | :--- |
-| A1 | Gerir utilizadores | Criar, editar, suspender e reativar contas |
+| A1 | Gerir utilizadores | Criar, editar, suspender e reativar contas (com bloqueio de auto-suspensão) |
 | A2 | Gerir permissões | Atribuir / revogar papéis (acumuláveis por utilizador); único ator autorizado; regista no ficheiro diário de auditoria |
 | A3 | Atuar sobre utilizadores sinalizados | Decisão sobre sinalizações de M8; regista no ficheiro diário de auditoria |
-| A4 | Consultar painel global de analytics | Gráficos e métricas agregadas (downloads por mês, utilizadores ativos, etc.) |
+| A4 | Consultar painel global de analytics | Gráficos e métricas agregadas (`vw_admin_dashboard`, `vw_role_distribution`, `vw_monthly_downloads`) e armazenamento real |
+| A5 | Gerir taxonomia de tags | Criar, renomear e eliminar tags globais (`tags` + `dataset_tags`) com contagem de utilização |
+| A6 | Consultar registo de auditoria | Leitura filtrada por data do ficheiro diário append-only `logs/YYYY_MM_DD.log` (RN-18) |
 
 ---
 

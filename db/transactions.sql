@@ -62,10 +62,16 @@ WHERE dataset_id = 1;
 ROLLBACK;
 
 -- ------------------------------------------------------------------------------
--- Transação 3: Validação de comprovativo de pagamento pelo Moderador
+-- Transação 3: Validação de comprovativo de pagamento pelo Moderador (SYS-3 / RN-12)
+--   Bloqueio pessimista SELECT ... FOR UPDATE para evitar aprovações concorrentes.
 --   Concede acesso vitalício ao investigador com nota de decisão obrigatória.
 -- ------------------------------------------------------------------------------
 START TRANSACTION;
+
+SELECT access_id, status
+FROM dataset_access
+WHERE access_id = 2
+FOR UPDATE;
 
 UPDATE dataset_access
 SET status = 'aprovado',

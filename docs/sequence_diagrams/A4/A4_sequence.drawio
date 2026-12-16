@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Argus" modified="2026-12-16" version="24.0.0">
+  <diagram id="A4_seq" name="A4 Sequence">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="A4 — Consultar Painel Global de Analytics (Administrador)" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="20" y="10" width="900" height="34" as="geometry"/></mxCell>
+        <mxCell id="p_0" value="Administrador&amp;#xa;&amp;lt;&amp;lt;actor&amp;gt;&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#1d4ed8;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="60" width="170" height="46" as="geometry"/></mxCell>
+        <mxCell id="l_0" value="" style="endArrow=none;dashed=1;strokeColor=#94a3b8;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="115" y="106" as="sourcePoint"/><mxPoint x="115" y="560" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="p_1" value="AdminUI&amp;#xa;&amp;lt;&amp;lt;AdminPage&amp;gt;&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="250" y="60" width="170" height="46" as="geometry"/></mxCell>
+        <mxCell id="l_1" value="" style="endArrow=none;dashed=1;strokeColor=#94a3b8;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="335" y="106" as="sourcePoint"/><mxPoint x="335" y="560" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="p_2" value="AnalyticsRouter&amp;#xa;&amp;lt;&amp;lt;/api/v1/analytics&amp;gt;&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="470" y="60" width="170" height="46" as="geometry"/></mxCell>
+        <mxCell id="l_2" value="" style="endArrow=none;dashed=1;strokeColor=#94a3b8;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="555" y="106" as="sourcePoint"/><mxPoint x="555" y="560" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="p_3" value="MariaDB&amp;#xa;&amp;lt;&amp;lt;vw_admin_dashboard/views&amp;gt;&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="690" y="60" width="170" height="46" as="geometry"/></mxCell>
+        <mxCell id="l_3" value="" style="endArrow=none;dashed=1;strokeColor=#94a3b8;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="775" y="106" as="sourcePoint"/><mxPoint x="775" y="560" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="p_4" value="Storage&amp;#xa;&amp;lt;&amp;lt;storage/&amp;gt;&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#64748b;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="910" y="60" width="170" height="46" as="geometry"/></mxCell>
+        <mxCell id="l_4" value="" style="endArrow=none;dashed=1;strokeColor=#94a3b8;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="995" y="106" as="sourcePoint"/><mxPoint x="995" y="560" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_1" value="1. Acede a /admin" style="endArrow=block;endFill=1;strokeColor=#1e293b;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="115" y="142" as="sourcePoint"/><mxPoint x="335" y="142" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_2" value="2. GET /api/v1/analytics/admin" style="endArrow=block;endFill=1;strokeColor=#1e293b;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="335" y="194" as="sourcePoint"/><mxPoint x="555" y="194" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_3" value="3. SELECT vw_admin_dashboard, vw_role_distribution, vw_monthly_downloads" style="endArrow=block;endFill=1;strokeColor=#1e293b;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="555" y="246" as="sourcePoint"/><mxPoint x="775" y="246" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_4" value="4. Métricas globais agregadas e série mensal real" style="endArrow=open;dashed=1;strokeColor=#0369a1;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="775" y="298" as="sourcePoint"/><mxPoint x="555" y="298" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_5" value="5. Calcula tamanho real de storage/ (_storage_bytes)" style="endArrow=block;endFill=1;strokeColor=#1e293b;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="555" y="350" as="sourcePoint"/><mxPoint x="995" y="350" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_6" value="6. 200 OK { KPIs, storage_bytes, roles[], monthly_downloads[] }" style="endArrow=open;dashed=1;strokeColor=#0369a1;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="555" y="402" as="sourcePoint"/><mxPoint x="335" y="402" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="m_7" value="7. Exibe KPIs, gráfico mensal real (ou 'Sem dados') e distribuição de roles" style="endArrow=open;dashed=1;strokeColor=#0369a1;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="335" y="454" as="sourcePoint"/><mxPoint x="115" y="454" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="note" value="Notas: Aula 11 BI: nunca fabrica dados sintéticos; quando sem registos mostra 'Sem dados'." style="shape=note;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#93c5fd;align=left;spacingLeft=8;" vertex="1" parent="1"><mxGeometry x="30" y="570" width="1060" height="46" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

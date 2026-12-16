@@ -122,6 +122,8 @@ rectangle "Argus — Sistema de Gestão e Certificação de Datasets de Robótic
         usecase "A2 Gerir permissões" as A2
         usecase "A3 Atuar sobre utilizadores\nsinalizados" as A3
         usecase "A4 Consultar painel\nglobal de analytics" as A4
+        usecase "A5 Gerir taxonomia\nde tags" as A5
+        usecase "A6 Consultar registo\nde auditoria" as A6
     }
 
     ' --------------------------------------------------------------------------
@@ -177,6 +179,8 @@ A -- A1
 A -- A2
 A -- A3
 A -- A4
+A -- A5
+A -- A6
 
 ' ==============================================================================
 ' RELAÇÕES <<include>> — comportamento obrigatório
@@ -198,6 +202,13 @@ I2Proof ..> I2 : <<extend>>
 
 note on link
   Condição: price > 0 €
+end note
+
+' M3: se infração grave, Moderador despublica dataset (status='escondido')
+SysUnpublish ..> M3 : <<extend>>
+
+note on link
+  Condição: infração grave
 end note
 
 @enduml

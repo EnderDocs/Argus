@@ -54,13 +54,27 @@ def auth_providers(request: HttpRequest):
 
 @router.post('/password-reset')
 def request_password_reset(request: HttpRequest, payload: Body[dict]):
-    from django.contrib.auth.forms import PasswordResetForm
+    from django.conf import settings
+    from django.contrib.auth.tokens import default_token_generator
+    from django.core.mail import send_mail
+    from django.utils.encoding import force_bytes
+    from django.utils.http import urlsafe_base64_encode
+
     email = (payload.get('email') or '').strip().lower()
     if not email:
         raise HttpError(400, 'Indica o teu endereço de e-mail')
-    form = PasswordResetForm({'email': email})
-    if form.is_valid():
-        form.save(request=request, use_https=request.is_secure())
+    user = User.objects.filter(email__iexact=email).first()
+    if user and not user.is_suspended:
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        reset_link = request.build_absolute_uri(f'/accounts/password/reset/key/{uid}-{token}/')
+        send_mail(
+            subject='Argus — Recuperação de password',
+            message=f'Olá {user.nome},\n\nUsa o link seguinte para definir uma nova password:\n{reset_link}\n',
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=True,
+        )
     return {'success': True}
 
 

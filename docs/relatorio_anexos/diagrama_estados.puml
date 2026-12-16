@@ -1,0 +1,44 @@
+@startuml Argus_State_Machines
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  StartColor #0F172A
+  EndColor #0F172A
+}
+
+title Argus — Diagrama de Estados (Ciclo de Vida: Acesso Privado & Certificação)
+
+state "Ciclo de Vida — DatasetAccess (dataset_access)" as AccessFlow {
+  [*] --> pendente : Pedido a dataset privado\ngratuito (price = 0 €)
+  [*] --> em_validacao : Pedido a dataset privado\npago (price > 0 € + comprovativo)
+
+  pendente --> aprovado : Contribuidor aprova\n[nota obrigatória · SYS-3]
+  pendente --> rejeitado : Contribuidor rejeita\n[nota obrigatória]
+
+  em_validacao --> aprovado : Moderador valida comprovativo\n[nota obrigatória · SYS-3]
+  em_validacao --> rejeitado : Moderador rejeita comprovativo\n[nota obrigatória]
+
+  rejeitado --> pendente : Investigador submete\nnovo pedido gratuito (RN-13)
+  rejeitado --> em_validacao : Investigador submete\nnovo comprovativo (RN-13)
+
+  aprovado : Acesso vitalício (RN-21)\nSem data de expiração
+  aprovado --> [*]
+}
+
+state "Ciclo de Vida — Certification (certifications)" as CertFlow {
+  [*] --> cert_pendente : Contribuidor solicita\ncertificação (C3 · dataset publicado)
+
+  cert_pendente : Máx. 1 pendente por dataset\n(UQ pending_dataset_id · RN-09)
+  cert_pendente --> cert_aprovado : Moderador aprova (M1)\n[nota obrigatória]
+  cert_pendente --> cert_rejeitado : Moderador rejeita (M1)\n[nota obrigatória]
+
+  cert_aprovado : is_certified = 1 em vw_dataset_catalog
+  cert_aprovado --> [*] : Nova versão do dataset\napaga certificação (RN-03)
+  cert_rejeitado --> cert_pendente : Novo pedido após correções
+}
+
+@enduml

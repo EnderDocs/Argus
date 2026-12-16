@@ -1,0 +1,24 @@
+@startuml C5_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title C5 — Responder a Mensagem · Diagrama de Classes (Contribuidor)
+
+class ModerationRouter <<Router>> {
+  +conversations(request)
+  +mark_message_read(request, message_id)
+  +send_message(request, payload)
+}
+class Message <<Model>> {
+  +message_id: int
+  +sender_id: int
+  +receiver_id: int
+  +parent_id: int
+  +dataset_id: int
+  +body: str
+  +read_at: datetime
+}
+
+ModerationRouter --> Message : lê/responde
+Message --> Message : parent_id (thread)
+@enduml

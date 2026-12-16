@@ -222,7 +222,7 @@ function Topbar({ user, notificationCount, language, onLanguageChange }: { user:
         ) : (
           <>
             <Link className="btn ghost sm" to="/login/">Entrar</Link>
-            <Link className="btn primary sm" to="/login/">Criar conta</Link>
+            <Link className="btn primary sm" to="/login/?mode=signup">Criar conta</Link>
           </>
         )}
         <select className="lang-select" aria-label="Idioma" value={language} onChange={e => changeLanguage(e.target.value as 'pt' | 'en')}>

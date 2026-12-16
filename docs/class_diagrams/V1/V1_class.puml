@@ -1,0 +1,34 @@
+@startuml V1_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title V1 — Pesquisar Datasets · Diagrama de Classes (Visitante)
+
+class CatalogRouter <<Router>> {
+  +list_datasets(q, visibility, certified, price_type, sensor, connection, min_rate, max_rate, ordering, limit, offset)
+}
+class DatasetCatalog <<SQL View>> {
+  +dataset_id: int
+  +name: str
+  +visibility: str
+  +price: Decimal
+  +sample_rate: Decimal
+  +downloads: int
+  +avg_rating: Decimal
+  +is_certified: bool
+}
+class Tag <<Model>> {
+  +tag_id: int
+  +name: str
+}
+class DatasetSensor <<Model>> {
+  +sensor_id: int
+  +dataset_id: int
+  +model: str
+  +position: str
+}
+
+CatalogRouter --> DatasetCatalog : consulta
+CatalogRouter --> Tag : filtra
+CatalogRouter --> DatasetSensor : filtra
+@enduml

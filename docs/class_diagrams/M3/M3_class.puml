@@ -1,0 +1,29 @@
+@startuml M3_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M3 — Atuar sobre Reports e Denúncias · Diagrama de Classes (Moderador)
+
+class ModerationRouter <<Router>> {
+  +list_reports(request, include_closed)
+  +mark_report_in_review(request, report_id)
+  +decide_report(request, report_id, payload)
+}
+class Report <<Model>> {
+  +report_id: int
+  +status: ENUM
+  +resolved_by: int
+  +resolution_note: str
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +status: ENUM
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+ModerationRouter --> Report : resolve/rejeita
+ModerationRouter --> Dataset : esconde (SYS-4)
+ModerationRouter --> AuditService : audita
+@enduml

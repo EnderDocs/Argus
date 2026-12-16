@@ -1,0 +1,25 @@
+@startuml M5_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M5 — Moderar Transações de Acesso · Diagrama de Classes (Moderador)
+
+class AccessRouter <<Router>> {
+  +pending_access(request, include_decided)
+}
+class DatasetAccess <<Model>> {
+  +access_id: int
+  +status: ENUM
+  +decided_by: int
+  +decided_at: datetime
+  +decision_note: str
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +name: str
+  +price: Decimal
+}
+
+AccessRouter --> DatasetAccess : supervisiona
+DatasetAccess --> Dataset : referencia
+@enduml

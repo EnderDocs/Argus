@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Argus" modified="2026-12-16" version="24.0.0">
+  <diagram id="I5_cls" name="I5 Classes">
+    <mxGraphModel dx="1204" dy="536" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1204" pageHeight="536">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="I5 — Enviar Mensagem a Outro Utilizador · Diagrama de Classes" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="24" y="10" width="900" height="34" as="geometry"/></mxCell>
+        <mxCell id="c_0" value="&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;ModerationRouter&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+conversations(request)&amp;#xa;+send_message(request, payload)&amp;#xa;+mark_message_read(request, message_id)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="36" y="86" width="340" height="158" as="geometry"/></mxCell>
+        <mxCell id="c_1" value="&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;UsersRouter&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+user_directory(request, q)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="432" y="86" width="340" height="122" as="geometry"/></mxCell>
+        <mxCell id="c_2" value="&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;Message&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;+message_id: int&amp;#xa;+sender_id: int&amp;#xa;+receiver_id: int&amp;#xa;+dataset_id: int&amp;#xa;+parent_id: int&amp;#xa;+body: str&amp;#xa;+read_at: datetime" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#334155;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="828" y="86" width="340" height="196" as="geometry"/></mxCell>
+        <mxCell id="c_3" value="&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;User&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;+user_id: int&amp;#xa;+nome: str" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#334155;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="36" y="346" width="340" height="106" as="geometry"/></mxCell>
+        <mxCell id="r_0" value="cria/lista" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r_1" value="pesquisa destinatário" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_1" target="c_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r_2" value="sender/receiver" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_2" target="c_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
