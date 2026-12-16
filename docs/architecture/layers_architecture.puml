@@ -1,0 +1,72 @@
+@startuml Argus_Layers_Architecture
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam linetype ortho
+skinparam package {
+  BorderColor #334155
+  FontStyle bold
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+}
+
+title Argus — Arquitetura em 4 Camadas (Layered Architecture)
+
+package "1. Camada de Apresentação (Frontend — React 18 + TypeScript)" #EFF6FF {
+  [Catálogo & Detalhe\n(Catalog.tsx)] as UI_Cat
+  [Auth & OAuth\n(Auth.tsx)] as UI_Auth
+  [Upload 4 Passos\n(Upload.tsx)] as UI_Up
+  [Dashboards & Back-office\n(Management.tsx · Messages.tsx)] as UI_Mgmt
+  [i18n PT/EN & React Query\n(i18n.ts · api.ts)] as UI_Core
+}
+
+package "2. Camada de Aplicação / Controllers (Django 5 + Django Ninja)" #F0FDFA {
+  [CatalogRouter\n/api/v1/catalog/*] as API_Cat
+  [DatasetsRouter\n/api/v1/datasets/*] as API_Ds
+  [AccessRouter\n/api/v1/access/*] as API_Acc
+  [ModerationRouter\n/api/v1/moderation/*] as API_Mod
+  [Users & Analytics Routers\n/api/v1/users/* · /analytics/*] as API_Usr
+  [django-allauth\n/accounts/* (Email, GitHub, Google)] as API_Auth
+}
+
+package "3. Camada de Domínio & Serviços (Regras de Negócio)" #FFFBEB {
+  [CsvValidationDomain\nSYS-1 · Nota Q · preview_json] as DOM_Csv
+  [ProofValidator\nRN-11 (PDF/PNG/JPG <= 2MB)] as DOM_Proof
+  [PermissionGuard & Adapters\nRoles SET · Flags · OAuth] as DOM_Perm
+  [AuditService\nRN-18 (logs/YYYY_MM_DD.log)] as DOM_Audit
+}
+
+package "4. Camada de Persistência & Infraestrutura" #F5F3FF {
+  database "MariaDB 11.8 (argus_db)\n11 Tabelas · 5 Vistas · 1 Trigger · 6 CHECKs" as DB
+  folder "Storage Local (storage/)\ndatasets/ · payments/ · evidence/" as STOR
+  file "Audit Log Diário (logs/)\nYYYY_MM_DD.log (append-only)" as LOGS
+}
+
+UI_Cat --> API_Cat : HTTP/JSON
+UI_Auth --> API_Auth : Session/OAuth
+UI_Up --> API_Ds : Multipart/JSON
+UI_Mgmt --> API_Acc
+UI_Mgmt --> API_Mod
+UI_Mgmt --> API_Usr
+
+API_Ds --> DOM_Csv
+API_Acc --> DOM_Proof
+API_Usr --> DOM_Perm
+API_Auth --> DOM_Perm
+API_Mod --> DOM_Audit
+API_Acc --> DOM_Audit
+API_Usr --> DOM_Audit
+
+API_Cat --> DB
+API_Ds --> DB
+API_Acc --> DB
+API_Mod --> DB
+API_Usr --> DB
+DOM_Csv --> STOR
+DOM_Proof --> STOR
+DOM_Audit --> LOGS
+
+@enduml

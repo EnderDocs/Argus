@@ -21,11 +21,13 @@ export default defineConfig({
       '/api/v1': {
         target: apiTarget,
         changeOrigin: true,
+        xfwd: true,
         secure: false,
       },
       '/accounts': {
         target: apiTarget,
         changeOrigin: true,
+        xfwd: true,
         secure: false,
       },
     },

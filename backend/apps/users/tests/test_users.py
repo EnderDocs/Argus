@@ -139,3 +139,23 @@ def test_signup_creates_investigator_with_profile_data(db):
     user = User.objects.get(email='novo.investigador@example.test')
     assert user.roles == {'investigador'}
     assert user.affiliation == 'Laboratório Argus'
+
+
+
+@pytest.mark.django_db
+def test_social_oauth_login_redirects_with_forwarded_callback_host(settings):
+    settings.SOCIALACCOUNT_PROVIDERS['github']['APP']['client_id'] = 'gh-test-id'
+    settings.SOCIALACCOUNT_PROVIDERS['github']['APP']['secret'] = 'gh-test-secret'
+    settings.SOCIALACCOUNT_PROVIDERS['google']['APP']['client_id'] = 'gg-test-id'
+    settings.SOCIALACCOUNT_PROVIDERS['google']['APP']['secret'] = 'gg-test-secret'
+
+    client = Client()
+    gh = client.get('/accounts/github/login/', HTTP_X_FORWARDED_HOST='localhost:5173')
+    assert gh.status_code == 302
+    assert 'github.com/login/oauth/authorize' in gh['Location']
+    assert 'localhost%3A5173%2Faccounts%2Fgithub%2Flogin%2Fcallback%2F' in gh['Location']
+
+    gg = client.get('/accounts/google/login/', HTTP_X_FORWARDED_HOST='localhost:5173')
+    assert gg.status_code == 302
+    assert 'accounts.google.com/o/oauth2/v2/auth' in gg['Location']
+    assert 'localhost%3A5173%2Faccounts%2Fgoogle%2Flogin%2Fcallback%2F' in gg['Location']

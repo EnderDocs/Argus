@@ -1,0 +1,57 @@
+@startuml Argus_Deployment
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+skinparam component {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+}
+skinparam database {
+  BackgroundColor #FFFBEB
+  BorderColor #B45309
+}
+
+title Argus — Diagrama de Instalação (Docker Compose)
+
+node "Cliente (Browser Desktop / Mobile)" as Client {
+  component "React 18 + TypeScript SPA\n(PT/EN · Tema Claro/Escuro)" as SPA
+}
+
+node "Provedores Externos OAuth 2.0" as OAuth {
+  component "GitHub OAuth" as GH
+  component "Google OAuth" as GG
+}
+
+node "Host / Servidor Docker (docker-compose.yml)" as Host {
+  node "argus_frontend (Node 22 · :5173)" as CFront {
+    component "Vite Proxy (xfwd: true)\n/api/v1 & /accounts -> backend:8000" as Vite
+  }
+
+  node "argus_backend (Python 3.12 · :8000)" as CBack {
+    component "Django 5 + Django Ninja + allauth\n(entrypoint.sh auto-seed)" as API
+  }
+
+  node "argus_mariadb (MariaDB 11.8 · :3306)" as CDB {
+    database "argus_db (InnoDB / utf8mb4)" as DB
+  }
+
+  folder "Volumes Persistentes" {
+    artifact "storage/ (CSVs, comprovativos, evidências)" as Stor
+    artifact "logs/ (YYYY_MM_DD.log)" as Logs
+  }
+}
+
+SPA --> Vite : HTTP / AJAX
+Vite --> API : Proxy + X-Forwarded-Host
+API --> GH : OAuth 2.0
+API --> GG : OAuth 2.0
+API --> DB : SQL / Transactions
+API --> Stor : Ficheiros
+API --> Logs : Auditoria
+
+@enduml

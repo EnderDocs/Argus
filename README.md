@@ -19,7 +19,7 @@ db/                 schema.sql, views.sql, seed.sql, queries.sql, transactions.s
 frontend/           aplicação React/Vite/TypeScript PT+EN (12 testes Vitest)
 storage/            datasets CSV, comprovativos e evidências
 logs/               auditoria diária append-only (YYYY_MM_DD.log)
-docs/               use_cases/, der/, wireframes/, sequence_diagrams/, class_diagrams/, relatorio_anexos/
+docs/               architecture/, use_cases/, der/, wireframes/, sequence_diagrams/, class_diagrams/
 docker-compose.yml  arranque portátil 1-comando (MariaDB 11.8 + Backend + Frontend)
 ```
 
@@ -66,10 +66,10 @@ Password comum: `argus2026!`
 | `rui.contribuidor@isep.ipp.pt` | investigador + contribuidor |
 | `ana.investigadora@fe.up.pt` | investigador |
 
-## 4. Testes Automatizados (89 testes)
+## 4. Testes Automatizados (91 testes)
 
 ```bash
-# Backend: 77 testes (BD/Triggers/Vistas + Serviços Unitários + Controllers/USs)
+# Backend: 79 testes (BD/Triggers/Vistas + Serviços Unitários + Controllers/USs + OAuth)
 docker exec -e MYSQL_ROOT_PASSWORD=argus_root_pass argus_backend pytest -v
 
 # Frontend: 12 testes (Unitários + UI Components + i18n PT/EN)
@@ -78,4 +78,4 @@ docker exec argus_frontend npm test
 
 ## 5. Documentação e Modelação
 
-Ver índice completo em **[docs/README.md](./docs/README.md)** (Casos de Uso `V1–A6`, DER 11 tabelas, Diagrama de Classes de Domínio + 29 diagramas por US, 29 Diagramas de Sequência, Wireframes/Wireflow, Matriz de Rastreabilidade, Ficha de KPIs/BI, Arquitetura/Instalação e Diagrama de Estados).
+Ver índice completo em **[docs/README.md](./docs/README.md)** (Arquitetura em 4 Camadas + OAuth/Docker/BI em `docs/architecture/architecture.md`, Casos de Uso `V1–A6`, DER 11 tabelas, Diagrama de Classes de Domínio + 29 diagramas por US, 29 Diagramas de Sequência e Wireframes/Wireflow).
