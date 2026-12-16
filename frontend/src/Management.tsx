@@ -48,15 +48,8 @@ export function ContributorDashboard() {
   const user = useUser();
   const { data, isLoading, error } = useData<ContributorStats>('/analytics/contributor', !!user?.roles.includes('contribuidor'));
   const pending = useData<Access[]>('/access/contributor', !!user?.roles.includes('contribuidor'));
-  const [filter, setFilter] = useState('');
-  const [sort, setSort] = useState<'recent' | 'name'>('recent');
-  const action = useAction();
-
   const datasets = data?.datasets ?? [];
-  const filtered = useMemo(() => {
-    const list = datasets.filter(d => d.name.toLowerCase().includes(filter.toLowerCase()));
-    return sort === 'name' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list;
-  }, [datasets, filter, sort]);
+  const action = useAction();
 
   const pendingList = (pending.data ?? []).filter(r => r.status === 'pendente');
   const datasetDownloadBars = useMemo(
@@ -137,51 +130,83 @@ export function ContributorDashboard() {
                 </div>
                 {action.feedback}
 
-                <Panel
-                  title="Os meus datasets"
-                  subtitle={`${datasets.length} datasets · ${data.published_datasets} publicados`}
-                  action={
-                    <div className="row">
-                      <div className="input-icon"><Search size={14} /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filtrar…" /></div>
-                      <button className="btn ghost sm" onClick={() => setSort(sort === 'recent' ? 'name' : 'recent')}>Ordenar</button>
-                    </div>
-                  }
-                >
-                  {filtered.length ? (
-                    <div className="table-scroll">
-                      <table className="data-table">
-                        <thead><tr><th>DATASET</th><th>VISIBILIDADE</th><th>ESTADO</th><th>DOWNLOADS</th><th>AVALIAÇÃO</th><th>ATUALIZADO</th><th className="right">AÇÕES</th></tr></thead>
-                        <tbody>
-                          {filtered.map(dataset => (
-                            <tr key={dataset.dataset_id}>
-                              <td>
-                                <div className="row-inline">
-                                  <Box size={15} className="blue" />
-                                  <div>
-                                    <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
-                                    <span className="muted small">{dataset.dataset_version}{Number(dataset.price) > 0 ? ` · ${formatPrice(Number(dataset.price))}` : ''}</span>
-                                  </div>
-                                </div>
-                              </td>
-                              <td><Pill tone={dataset.visibility === 'publico' ? 'blue' : 'muted'}>{dataset.visibility === 'publico' ? 'público' : 'privado'}</Pill></td>
-                              <td><Pill tone={dataset.status === 'publicado' ? 'green' : 'orange'}>{dataset.status}</Pill></td>
-                              <td>{formatNumber(dataset.downloads ?? 0)}</td>
-                              <td><RatingPill value={dataset.avg_rating ?? null} /></td>
-                              <td className="muted">{timeAgo(dataset.updated_at)}</td>
-                              <td className="right">
-                                <div className="row end">
-                                  <Link className="icon-btn" to={`/datasets/${dataset.dataset_id}`} aria-label="Ver"><Eye size={15} /></Link>
-                                  <Link className="icon-btn" to={`/upload/${dataset.dataset_id}`} aria-label="Nova versão"><Settings size={15} /></Link>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : <Empty>Ainda não publicaste datasets. Submete o primeiro para começar.</Empty>}
-                </Panel>
               </>
+            )}
+          </Load>
+        )}
+      </div>
+    </RequireUser>
+  );
+}
+
+export function ContributorDatasetsPage() {
+  const user = useUser();
+  const { data, isLoading, error } = useData<ContributorStats>('/analytics/contributor', !!user?.roles.includes('contribuidor'));
+  const [filter, setFilter] = useState('');
+  const [sort, setSort] = useState<'recent' | 'name'>('recent');
+  const datasets = data?.datasets ?? [];
+  const filtered = useMemo(() => {
+    const list = datasets.filter(dataset => dataset.name.toLowerCase().includes(filter.toLowerCase()));
+    return sort === 'name' ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list;
+  }, [datasets, filter, sort]);
+
+  return (
+    <RequireUser>
+      <div className="page-inner">
+        <div className="page-title row-between">
+          <div>
+            <h1>Os meus datasets</h1>
+            <p>Gere os datasets que submeteste</p>
+          </div>
+          <Link className="btn primary" to="/upload">+ Submeter</Link>
+        </div>
+        {!user?.roles.includes('contribuidor') ? <Empty>Esta página é apenas para contribuidores.</Empty> : (
+          <Load loading={isLoading} error={error}>
+            {data && (
+              <Panel
+                title="Os meus datasets"
+                subtitle={`${datasets.length} datasets · ${data.published_datasets} publicados`}
+                action={
+                  <div className="row">
+                    <div className="input-icon"><Search size={14} /><input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Filtrar…" /></div>
+                    <button className="btn ghost sm" onClick={() => setSort(sort === 'recent' ? 'name' : 'recent')}>Ordenar</button>
+                  </div>
+                }
+              >
+                {filtered.length ? (
+                  <div className="table-scroll">
+                    <table className="data-table">
+                      <thead><tr><th>DATASET</th><th>VISIBILIDADE</th><th>ESTADO</th><th>DOWNLOADS</th><th>AVALIAÇÃO</th><th>ATUALIZADO</th><th className="right">AÇÕES</th></tr></thead>
+                      <tbody>
+                        {filtered.map(dataset => (
+                          <tr key={dataset.dataset_id}>
+                            <td>
+                              <div className="row-inline">
+                                <Box size={15} className="blue" />
+                                <div>
+                                  <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
+                                  <span className="muted small">{dataset.dataset_version}{Number(dataset.price) > 0 ? ` · ${formatPrice(Number(dataset.price))}` : ''}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td><Pill tone={dataset.visibility === 'publico' ? 'blue' : 'muted'}>{dataset.visibility === 'publico' ? 'público' : 'privado'}</Pill></td>
+                            <td><Pill tone={dataset.status === 'publicado' ? 'green' : 'orange'}>{dataset.status}</Pill></td>
+                            <td>{formatNumber(dataset.downloads ?? 0)}</td>
+                            <td><RatingPill value={dataset.avg_rating ?? null} /></td>
+                            <td className="muted">{timeAgo(dataset.updated_at)}</td>
+                            <td className="right">
+                              <div className="row end">
+                                <Link className="icon-btn" to={`/datasets/${dataset.dataset_id}`} aria-label="Ver"><Eye size={15} /></Link>
+                                <Link className="icon-btn" to={`/upload/${dataset.dataset_id}`} aria-label="Nova versão"><Settings size={15} /></Link>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : <Empty>Ainda não publicaste datasets. Submete o primeiro para começar.</Empty>}
+              </Panel>
             )}
           </Load>
         )}

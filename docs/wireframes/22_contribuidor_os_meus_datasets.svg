@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<title>22 Os meus datasets do contribuidor</title>
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#0a0f1d" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="0" y="0" width="1440" height="60" rx="0" fill="#0f172a" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="0" y1="60" x2="1440" y2="60" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<rect x="20" y="16" width="28" height="28" rx="8" fill="#2563eb" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="34" cy="30" r="2.56" fill="#ffffff" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="38.16" y1="30" x2="40.72" y2="30" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="34" y1="34.16" x2="34" y2="36.72" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="29.84" y1="30" x2="27.28" y2="30" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<line x1="34" y1="25.84" x2="34" y2="23.28" stroke="#ffffff" stroke-width="1.5" opacity="1"/>
+<text x="58" y="36" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Argus</text>
+<rect x="112" y="20" width="43.0" height="18" rx="9.0" fill="#fb923c" stroke="#fb923c" stroke-width="1" opacity="0.14"/>
+<rect x="112" y="20" width="43.0" height="18" rx="9.0" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
+<text x="133.5" y="32.24" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">ModSI</text>
+<rect x="190" y="14" width="420" height="32" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<circle cx="206.5" cy="28.5" r="4.8" fill="none" stroke="#64748b" stroke-width="1.6" opacity="1"/>
+<line x1="210.2" y1="32.2" x2="214.5" y2="36.5" stroke="#64748b" stroke-width="1.6" opacity="1"/>
+<text x="224" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Pesquisar datasets, tags, utilizadores…</text>
+<rect x="562" y="20" width="38" height="20" rx="4" fill="#1e293b" stroke="none" stroke-width="1" opacity="1"/>
+<text x="581" y="34" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">Ctrl K</text>
+<text x="640" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Datasets</text>
+<text x="734.4" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Rankings</text>
+<text x="824.12" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Sobre</text>
+<rect x="916.0" y="16" width="94.0" height="28" rx="8" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
+<text x="963.0" y="33.96" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" font-weight="600" text-anchor="middle" opacity="1">+ Submeter</text>
+<path d="M1033 34 L1033 29 A5 5 0 0 1 1043 29 L1043 34 Z" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1036.5 35.5 A1.6 1.6 0 0 0 1039.5 35.5" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1066" y1="37" x2="1080" y2="37" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<rect x="1067" y="31" width="2.6" height="5" rx="1" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="1071.7" y="27" width="2.6" height="9" rx="1" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="1076.4" y="29" width="2.6" height="7" rx="1" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<rect x="0" y="60" width="232" height="840" rx="0" fill="#0f172a" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="232" y1="60" x2="232" y2="900" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<text x="20" y="94" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1.2">CONTA</text>
+<rect x="24" y="114" width="6" height="6" rx="1.5" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<rect x="24" y="121" width="6" height="6" rx="1.5" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<rect x="31" y="114" width="6" height="6" rx="1.5" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<rect x="31" y="121" width="6" height="6" rx="1.5" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<text x="48" y="127" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Visão geral</text>
+<rect x="12" y="144" width="208" height="36" rx="8" fill="#2563eb" stroke="none" stroke-width="1" opacity="0.16"/>
+<rect x="12" y="144" width="3" height="36" rx="1.5" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
+<path d="M25 158 L32 155 L39 158 L32 161 Z" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25 158 L25 166 L32 169 L32 161" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39 158 L39 166 L32 169" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="167" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Os meus datasets</text>
+<rect x="176.6" y="153" width="19.4" height="18" rx="9" fill="#fb923c" stroke="none" stroke-width="1" opacity="0.14"/>
+<rect x="176.6" y="153" width="19.4" height="18" rx="9" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
+<text x="186.3" y="165.5" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">4</text>
+<rect x="25" y="197" width="14" height="10" rx="2" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<path d="M26 199 L32 203.5 L38 199" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="207" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Mensagens</text>
+<rect x="176.6" y="193" width="19.4" height="18" rx="9" fill="#fb923c" stroke="none" stroke-width="1" opacity="0.14"/>
+<rect x="176.6" y="193" width="19.4" height="18" rx="9" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
+<text x="186.3" y="205.5" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">2</text>
+<circle cx="29" cy="240" r="3.2" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="31.4" y1="242.4" x2="38" y2="249" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="35" y1="246" x2="37" y2="244" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<text x="48" y="247" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Pedidos de acesso</text>
+<rect x="176.6" y="233" width="19.4" height="18" rx="9" fill="#fb923c" stroke="none" stroke-width="1" opacity="0.14"/>
+<rect x="176.6" y="233" width="19.4" height="18" rx="9" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
+<text x="186.3" y="245.5" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">3</text>
+<circle cx="30" cy="280" r="3" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<path d="M25 289 A5 5 0 0 1 35 289" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 278 A3 3 0 0 1 35 283" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 285 A4.5 4.5 0 0 1 39 289" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="287" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Perfil</text>
+<text x="264" y="104" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Os meus datasets</text>
+<text x="264" y="126" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Gere os datasets que submeteste</text>
+<rect x="264" y="152" width="1144" height="688" rx="12" fill="#0f172a" stroke="#1e293b" stroke-width="1" opacity="1"/>
+<text x="284" y="182" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Os meus datasets</text>
+<text x="284" y="200" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">4 datasets · todos publicados</text>
+<rect x="1180" y="170" width="130" height="28" rx="6" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>
+<circle cx="1194.5" cy="182.5" r="4.8" fill="none" stroke="#64748b" stroke-width="1.6" opacity="1"/>
+<line x1="1198.2" y1="186.2" x2="1202.5" y2="190.5" stroke="#64748b" stroke-width="1.6" opacity="1"/>
+<text x="1208" y="188" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">Filtrar…</text>
+<rect x="1322" y="170" width="86" height="28" rx="8" fill="none" stroke="#334155" stroke-width="1" opacity="1"/>
+<text x="1365.0" y="187.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="500" text-anchor="middle" opacity="1">Ordenar</text>
+<text x="284" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.8">DATASET</text>
+<text x="620" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.8">VISIBILIDADE</text>
+<text x="740" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.8">ESTADO</text>
+<text x="860" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.8">DOWNLOADS</text>
+<text x="980" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.8">AVALIAÇÃO</text>
+<text x="1090" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="0.8">ATUALIZADO</text>
+<text x="1370" y="228" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="end" opacity="1" letter-spacing="0.8">AÇÕES</text>
+<line x1="264" y1="238" x2="1408" y2="238" stroke="#1e293b" stroke-width="1" opacity="0.7"/>
+<path d="M285 262 L292 259 L299 262 L292 265 Z" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M285 262 L285 270 L292 273 L292 265" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M299 262 L299 270 L292 273" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="308" y="270" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Corredor ISEP — LiDAR 2026</text>
+<text x="308" y="286" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">v1.2 · 12 sensores</text>
+<rect x="620" y="260" width="55.9" height="20" rx="10.0" fill="#3b82f6" stroke="#3b82f6" stroke-width="1" opacity="0.14"/>
+<rect x="620" y="260" width="55.9" height="20" rx="10.0" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.45"/>
+<text x="647.95" y="273.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#3b82f6" font-weight="600" text-anchor="middle" opacity="1">público</text>
+<rect x="740" y="260" width="67.3" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="740" y="260" width="67.3" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="773.65" y="273.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">publicado</text>
+<text x="860" y="274" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">842</text>
+<rect x="980" y="264" width="76.0" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="980" y="264" width="76.0" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="1018.0" y="277.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">BOM · 0,67</text>
+<text x="1090" y="274" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 2 dias</text>
+<path d="M1291 272 C1294 267 1302 267 1305 272 C1302 277 1294 277 1291 272 Z" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1298" cy="272" r="2.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1334" cy="272" r="3.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1338.6" y1="272.0" x2="1340.6" y2="272.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="275.25269119345813" x2="1338.6669047558312" y2="276.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="276.6" x2="1334.0" y2="278.6" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="275.25269119345813" x2="1329.3330952441688" y2="276.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1329.4" y1="272.0" x2="1327.4" y2="272.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="268.74730880654187" x2="1329.3330952441688" y2="267.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="267.4" x2="1334.0" y2="265.4" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="268.74730880654187" x2="1338.6669047558312" y2="267.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1370" cy="267" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="272" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="277" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="284" y1="300" x2="1388" y2="300" stroke="#1e293b" stroke-width="1" opacity="0.5"/>
+<path d="M285 318 L292 315 L299 318 L292 321 Z" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M285 318 L285 326 L292 329 L292 321" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M299 318 L299 326 L292 329" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="308" y="326" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Armazém — Navegação ROS2</text>
+<text x="308" y="342" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">v1.0 · 8 sensores</text>
+<rect x="620" y="316" width="55.9" height="20" rx="10.0" fill="#3b82f6" stroke="#3b82f6" stroke-width="1" opacity="0.14"/>
+<rect x="620" y="316" width="55.9" height="20" rx="10.0" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.45"/>
+<text x="647.95" y="329.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#3b82f6" font-weight="600" text-anchor="middle" opacity="1">público</text>
+<rect x="740" y="316" width="67.3" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="740" y="316" width="67.3" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="773.65" y="329.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">publicado</text>
+<text x="860" y="330" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">318</text>
+<rect x="980" y="320" width="76.0" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="980" y="320" width="76.0" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="1018.0" y="333.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">BOM · 0,50</text>
+<text x="1090" y="330" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 6 dias</text>
+<path d="M1291 328 C1294 323 1302 323 1305 328 C1302 333 1294 333 1291 328 Z" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1298" cy="328" r="2.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1334" cy="328" r="3.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1338.6" y1="328.0" x2="1340.6" y2="328.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="331.25269119345813" x2="1338.6669047558312" y2="332.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="332.6" x2="1334.0" y2="334.6" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="331.25269119345813" x2="1329.3330952441688" y2="332.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1329.4" y1="328.0" x2="1327.4" y2="328.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="324.74730880654187" x2="1329.3330952441688" y2="323.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="323.4" x2="1334.0" y2="321.4" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="324.74730880654187" x2="1338.6669047558312" y2="323.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1370" cy="323" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="328" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="333" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="284" y1="356" x2="1388" y2="356" stroke="#1e293b" stroke-width="1" opacity="0.5"/>
+<path d="M285 374 L292 371 L299 374 L292 377 Z" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M285 374 L285 382 L292 385 L292 377" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M299 374 L299 382 L292 385" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="308" y="382" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Braço UR5 — Pick &amp; Place</text>
+<text x="308" y="398" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">v2.1 · 6 sensores · 45,00 €</text>
+<rect x="620" y="372" width="55.9" height="20" rx="10.0" fill="#94a3b8" stroke="#94a3b8" stroke-width="1" opacity="0.14"/>
+<rect x="620" y="372" width="55.9" height="20" rx="10.0" fill="none" stroke="#94a3b8" stroke-width="1" opacity="0.45"/>
+<text x="647.95" y="385.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#94a3b8" font-weight="600" text-anchor="middle" opacity="1">privado</text>
+<rect x="740" y="372" width="67.3" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="740" y="372" width="67.3" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="773.65" y="385.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">publicado</text>
+<text x="860" y="386" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">96</text>
+<rect x="980" y="376" width="94.0" height="20" rx="10.0" fill="#94a3b8" stroke="#94a3b8" stroke-width="1" opacity="0.14"/>
+<rect x="980" y="376" width="94.0" height="20" rx="10.0" fill="none" stroke="#94a3b8" stroke-width="1" opacity="0.45"/>
+<text x="1027.0" y="389.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle" opacity="1">NEUTRA · 0,20</text>
+<text x="1090" y="386" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 2 sem.</text>
+<path d="M1291 384 C1294 379 1302 379 1305 384 C1302 389 1294 389 1291 384 Z" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1298" cy="384" r="2.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1334" cy="384" r="3.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1338.6" y1="384.0" x2="1340.6" y2="384.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="387.25269119345813" x2="1338.6669047558312" y2="388.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="388.6" x2="1334.0" y2="390.6" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="387.25269119345813" x2="1329.3330952441688" y2="388.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1329.4" y1="384.0" x2="1327.4" y2="384.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="380.74730880654187" x2="1329.3330952441688" y2="379.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="379.4" x2="1334.0" y2="377.4" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="380.74730880654187" x2="1338.6669047558312" y2="379.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1370" cy="379" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="384" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="389" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="284" y1="412" x2="1388" y2="412" stroke="#1e293b" stroke-width="1" opacity="0.5"/>
+<path d="M285 430 L292 427 L299 430 L292 433 Z" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M285 430 L285 438 L292 441 L292 433" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M299 430 L299 438 L292 441" fill="none" stroke="#3b82f6" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="308" y="438" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Drone — Voo indoor</text>
+<text x="308" y="454" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" opacity="1">v1.0 · 5 sensores</text>
+<rect x="620" y="428" width="55.9" height="20" rx="10.0" fill="#94a3b8" stroke="#94a3b8" stroke-width="1" opacity="0.14"/>
+<rect x="620" y="428" width="55.9" height="20" rx="10.0" fill="none" stroke="#94a3b8" stroke-width="1" opacity="0.45"/>
+<text x="647.95" y="441.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#94a3b8" font-weight="600" text-anchor="middle" opacity="1">privado</text>
+<rect x="740" y="428" width="67.3" height="20" rx="10.0" fill="#10b981" stroke="#10b981" stroke-width="1" opacity="0.14"/>
+<rect x="740" y="428" width="67.3" height="20" rx="10.0" fill="none" stroke="#10b981" stroke-width="1" opacity="0.45"/>
+<text x="773.65" y="441.42" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9.5" fill="#10b981" font-weight="600" text-anchor="middle" opacity="1">publicado</text>
+<text x="860" y="442" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#e2e8f0" font-weight="400" text-anchor="start" opacity="1">28</text>
+<rect x="980" y="432" width="94.0" height="20" rx="10.0" fill="#94a3b8" stroke="#94a3b8" stroke-width="1" opacity="0.14"/>
+<rect x="980" y="432" width="94.0" height="20" rx="10.0" fill="none" stroke="#94a3b8" stroke-width="1" opacity="0.45"/>
+<text x="1027.0" y="445.6" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle" opacity="1">NEUTRA · 0,00</text>
+<text x="1090" y="442" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">há 3 sem.</text>
+<path d="M1291 440 C1294 435 1302 435 1305 440 C1302 445 1294 445 1291 440 Z" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1298" cy="440" r="2.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1334" cy="440" r="3.2" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1338.6" y1="440.0" x2="1340.6" y2="440.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="443.25269119345813" x2="1338.6669047558312" y2="444.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="444.6" x2="1334.0" y2="446.6" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="443.25269119345813" x2="1329.3330952441688" y2="444.66690475583124" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1329.4" y1="440.0" x2="1327.4" y2="440.0" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1330.747308806542" y1="436.74730880654187" x2="1329.3330952441688" y2="435.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1334.0" y1="435.4" x2="1334.0" y2="433.4" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<line x1="1337.252691193458" y1="436.74730880654187" x2="1338.6669047558312" y2="435.33309524416876" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
+<circle cx="1370" cy="435" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="440" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<circle cx="1370" cy="445" r="1.2" fill="#94a3b8" stroke="none" stroke-width="1" opacity="1"/>
+<line x1="284" y1="468" x2="1388" y2="468" stroke="#1e293b" stroke-width="1" opacity="0.5"/>
+<text x="720" y="886" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" opacity="1">22 · Os meus datasets — contribuidor</text>
+</svg>

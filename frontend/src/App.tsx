@@ -3,7 +3,7 @@ import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate }
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import i18next from 'i18next';
 import {
-  Bell, BarChart3, Box, Check, Download, FileText, Flag, Grid2x2, KeyRound, Mail,
+  Bell, Box, Check, Download, FileText, Flag, Grid2x2, KeyRound, Mail,
   Plus, Search, Settings, Tag, Users, User as UserIcon, LogOut, Sun, Moon,
 } from 'lucide-react';
 import { ApiError, api, type User } from './api';
@@ -11,7 +11,7 @@ import { applyDomLanguage, getSavedLanguage, type Language } from './i18n';
 import { Avatar, UserContext } from './common';
 import { Catalog, Contributor, Detail, Library, Rankings } from './Catalog';
 import {
-  AccountPage, AdminPage, AdminUsersPage, AuditLogPage, ContributorAccessPage, ContributorDashboard,
+  AccountPage, AdminPage, AdminUsersPage, AuditLogPage, ContributorAccessPage, ContributorDashboard, ContributorDatasetsPage,
   ModerationPage, CertificationsPage, PaymentsPage, TagsPage,
 } from './Management';
 import { UploadWizard } from './Upload';
@@ -20,6 +20,7 @@ import { Notifications } from './Notifications';
 import { AuthPage } from './Auth';
 
 const savedLanguage: Language = getSavedLanguage();
+const SEARCH_SUGGESTIONS = ['lidar', 'imu', 'ros2', 'manipulação'];
 
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
@@ -66,68 +67,59 @@ type SidebarSection = { label: string; items: SidebarItem[] };
 
 function useSidebar(user: User | null, pendingAccess: number, unreadMessages: number): SidebarSection[] {
   if (!user) return [];
-  const isContributor = user.roles.includes('contribuidor');
-  const isModerator = user.roles.includes('moderador');
-  const isAdmin = user.roles.includes('admin');
-  const isInvestigator = user.roles.includes('investigador');
+  const roles = user.roles;
+  const isContributor = roles.includes('contribuidor');
+  const isModerator = roles.includes('moderador');
+  const isAdmin = roles.includes('admin');
+  const isInvestigator = roles.includes('investigador');
+  const accountItems: SidebarItem[] = [];
 
-  if (isAdmin || isModerator) {
-    const sections: SidebarSection[] = [
-      {
-        label: 'PAINEL',
-        items: [
-          { label: 'Visão geral', to: '/admin', icon: <Grid2x2 size={16} />, end: true },
-          ...(isAdmin ? [
-            { label: 'Utilizadores & permissões', to: '/admin/users', icon: <Users size={16} />, end: true },
-          ] : []),
-        ],
-      },
-      ...(isModerator ? [{
-        label: 'MODERAÇÃO',
-        items: [
-          { label: 'Reports', to: '/moderation', icon: <Flag size={16} />, end: true },
-          { label: 'Certificações', to: '/moderation/certifications', icon: <Check size={16} /> },
-          { label: 'Pagamentos', to: '/moderation/payments', icon: <KeyRound size={16} /> },
-        ],
-      }] : []),
-      {
-        label: 'SISTEMA',
-        items: [
-          ...(isAdmin ? [
-            { label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> },
-            { label: 'Auditoria', to: '/admin/audit', icon: <FileText size={16} /> },
-          ] : []),
-          { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
-        ],
-      },
-    ];
-    return sections;
+  if (isAdmin || isModerator || isContributor) {
+    accountItems.push({
+      label: 'Visão geral',
+      to: isAdmin || isModerator ? '/admin' : '/contributor',
+      icon: <Grid2x2 size={16} />,
+      end: true,
+    });
   }
-
-  const accountItems: SidebarItem[] = [
-    { label: 'Visão geral', to: isContributor ? '/contributor' : '/library', icon: <Grid2x2 size={16} />, end: true },
-  ];
   if (isContributor) {
-    accountItems.push({ label: 'Os meus datasets', to: '/contributor', icon: <Box size={16} /> });
+    if (isAdmin || isModerator) {
+      accountItems.push({ label: 'Visão geral do contribuidor', to: '/contributor', icon: <Grid2x2 size={16} />, end: true });
+    }
+    accountItems.push({ label: 'Os meus datasets', to: '/contributor/datasets', icon: <Box size={16} />, end: true });
   }
   if (isInvestigator) {
-    accountItems.push({ label: 'Biblioteca', to: '/library', icon: <Download size={16} /> });
+    accountItems.push({ label: 'Biblioteca', to: '/library', icon: <Download size={16} />, end: true });
   }
-  accountItems.push(
-    { label: 'Mensagens', to: '/messages', icon: <Mail size={16} />, badge: unreadMessages || undefined },
-    { label: 'Pedidos de acesso', to: isContributor ? '/contributor/access-requests' : '/library', icon: <KeyRound size={16} />, badge: pendingAccess || undefined },
-    { label: 'Perfil', to: '/settings', icon: <UserIcon size={16} /> },
-  );
-  return [
-    { label: 'CONTA', items: accountItems },
-    {
-      label: 'EXPLORAR',
-      items: [
-        { label: 'Catálogo', to: '/', icon: <Search size={16} />, end: true },
-        { label: 'Rankings', to: '/rankings', icon: <BarChart3 size={16} /> },
-      ],
-    },
-  ];
+  if (isAdmin) {
+    accountItems.push(
+      { label: 'Utilizadores & permissões', to: '/admin/users', icon: <Users size={16} />, end: true },
+      { label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> },
+      { label: 'Auditoria', to: '/admin/audit', icon: <FileText size={16} /> },
+    );
+  }
+  if (isModerator) {
+    accountItems.push(
+      { label: 'Reports', to: '/moderation', icon: <Flag size={16} />, end: true },
+      { label: 'Certificações', to: '/moderation/certifications', icon: <Check size={16} /> },
+      { label: 'Pagamentos', to: '/moderation/payments', icon: <KeyRound size={16} /> },
+    );
+  }
+  if (isContributor || isInvestigator) {
+    accountItems.push({ label: 'Mensagens', to: '/messages', icon: <Mail size={16} />, badge: unreadMessages || undefined });
+  }
+  if (isContributor) {
+    accountItems.push({ label: 'Pedidos de acesso', to: '/contributor/access-requests', icon: <KeyRound size={16} />, badge: pendingAccess || undefined });
+  }
+  if (isAdmin || isModerator || isContributor || isInvestigator) {
+    accountItems.push({
+      label: isAdmin && !isModerator && !isContributor && !isInvestigator ? 'Definições' : 'Perfil',
+      to: '/settings',
+      icon: isAdmin && !isModerator && !isContributor && !isInvestigator ? <Settings size={16} /> : <UserIcon size={16} />,
+    });
+  }
+
+  return accountItems.length ? [{ label: 'CONTA', items: accountItems }] : [];
 }
 
 function Sidebar({ sections }: { sections: SidebarSection[] }) {
@@ -156,6 +148,7 @@ function Sidebar({ sections }: { sections: SidebarSection[] }) {
 
 function Topbar({ user, notificationCount, language, onLanguageChange }: { user: User | null; notificationCount: number; language: Language; onLanguageChange: (v: Language) => void }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [query, setQuery] = useState('');
   const [theme, setTheme] = useState(localStorage.getItem('argus_theme') === 'light' ? 'light' : 'dark');
 
@@ -173,7 +166,7 @@ function Topbar({ user, notificationCount, language, onLanguageChange }: { user:
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [location.pathname]);
 
   function changeLanguage(value: Language) {
     onLanguageChange(value);
@@ -184,11 +177,17 @@ function Topbar({ user, notificationCount, language, onLanguageChange }: { user:
     navigate(`/?q=${encodeURIComponent(query.trim())}`);
   }
 
+  function selectSuggestion(value: string) {
+    setQuery(value);
+    navigate(`/?q=${encodeURIComponent(value)}`);
+  }
+
   const isContributor = user?.roles.includes('contribuidor');
 
   return (
+    <>
     <header className="topbar">
-      <Link className="brand" to="/">
+      <Link className="brand" to={!user ? '/' : user.roles.includes('admin') || user.roles.includes('moderador') ? '/admin' : user.roles.includes('contribuidor') ? '/contributor' : '/library'}>
         <span className="brand-mark"><span /></span>
         <span className="brand-name">Argus</span>
         <span className="brand-pill">ModSI</span>
@@ -205,7 +204,7 @@ function Topbar({ user, notificationCount, language, onLanguageChange }: { user:
         <kbd>Ctrl K</kbd>
       </form>
       <nav className="topnav">
-        <NavLink to="/" end className={({ isActive }) => (isActive || location.pathname.startsWith('/datasets') ? 'active' : '')}>Datasets</NavLink>
+        <NavLink to="/" end className={location.pathname === '/' || location.pathname.startsWith('/datasets/') ? 'active' : ''}>Datasets</NavLink>
         <NavLink to="/rankings" className={({ isActive }) => (isActive ? 'active' : '')}>Rankings</NavLink>
         <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>Sobre</NavLink>
       </nav>
@@ -236,12 +235,25 @@ function Topbar({ user, notificationCount, language, onLanguageChange }: { user:
         )}
       </div>
     </header>
+    {location.pathname === '/' && user && (
+      <div className="topbar-suggestions" aria-label="Sugestões de pesquisa">
+        <span className="muted">Sugestões:</span>
+        {SEARCH_SUGGESTIONS.map(suggestion => (
+          <button key={suggestion} className="pill pill-orange pill-btn" onClick={() => selectSuggestion(suggestion)}>
+            {suggestion}
+          </button>
+        ))}
+      </div>
+    )}
+    </>
   );
 }
 
 function Shell() {
   const location = useLocation();
   const isAuthPage = location.pathname.replace(/\/+$/, '') === '/login';
+  const isPublicTopPage = ['/', '/rankings', '/about'].includes(location.pathname)
+    || location.pathname.startsWith('/datasets/');
   const [language, setLanguage] = useState<Language>(savedLanguage);
 
   function handleLanguageChange(next: Language) {
@@ -307,7 +319,7 @@ function Shell() {
     ? (contributorRequests ?? []).filter(r => r.status === 'pendente').length
     : (pendingAccess?.length ?? 0);
   const sections = useSidebar(user ?? null, pendingCount, unreadMessages);
-  const hasSidebar = !!user && sections.length > 0;
+  const hasSidebar = !!user && sections.length > 0 && !isPublicTopPage;
 
   return (
     <UserContext.Provider value={user ?? null}>
@@ -335,6 +347,7 @@ function Shell() {
             <Route path="/admin/tags" element={<TagsPage />} />
             <Route path="/admin/audit" element={<AuditLogPage />} />
             <Route path="/contributor" element={<ContributorDashboard />} />
+            <Route path="/contributor/datasets" element={<ContributorDatasetsPage />} />
             <Route path="/contributor/access-requests" element={<ContributorAccessPage />} />
             <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />

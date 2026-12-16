@@ -27,11 +27,15 @@ export function Messages() {
   const user = useUser();
   const [params, setParams] = useSearchParams();
   const [contactQuery, setContactQuery] = useState('');
+  const [contactPickerOpen, setContactPickerOpen] = useState(true);
   const [conversationQuery, setConversationQuery] = useState('');
-  const [contextDataset, setContextDataset] = useState(params.get('dataset') || '');
+  const [contextDataset, setContextDataset] = useState<string | null>(params.get('dataset'));
   const conversationId = Number(params.get('user') || 0);
   const { data: messages, isLoading, error } = useData<Message[]>('/moderation/messages', !!user);
-  const contacts = useData<Contact[]>(`/users/directory?q=${encodeURIComponent(contactQuery)}`, !!user);
+  const contacts = useData<Contact[]>('/users/directory', !!user);
+  const filteredContacts = (contacts.data ?? []).filter(contact =>
+    `${contact.nome} ${contact.affiliation ?? ''}`.toLowerCase().includes(contactQuery.toLowerCase()),
+  );
   const datasets = useData<DatasetList>('/catalog/datasets?limit=100', !!user);
   const action = useAction();
 
@@ -57,7 +61,9 @@ export function Messages() {
   const selected = grouped.find(group => group.id === conversationId);
   const thread = selected?.items.slice().sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)) ?? [];
   const lastMessage = thread[thread.length - 1];
-  const activeDatasetId = contextDataset || (lastMessage?.dataset_id ? String(lastMessage.dataset_id) : '');
+  const activeDatasetId = contextDataset === null
+    ? (lastMessage?.dataset_id ? String(lastMessage.dataset_id) : '')
+    : contextDataset;
   const activeDataset = datasets.data?.items.find(d => String(d.dataset_id) === activeDatasetId);
 
   function chooseContact(id: number) {
@@ -112,8 +118,8 @@ export function Messages() {
               </div>
               <div className="new-conversation">
                 <span className="section-label">NOVA CONVERSA</span>
-                <div className="input-icon"><Search size={14} /><input value={contactQuery} onChange={e => setContactQuery(e.target.value)} placeholder="Pesquisar utilizador…" /></div>
-                {contactQuery && contacts.data?.map(contact => (
+                <div className="input-icon"><Search size={14} /><input value={contactQuery} onFocus={() => setContactPickerOpen(true)} onChange={e => setContactQuery(e.target.value)} placeholder="Pesquisar utilizador…" /></div>
+                {contactPickerOpen && filteredContacts.map(contact => (
                   <button className="conversation-item" key={contact.user_id} onClick={() => chooseContact(contact.user_id)}>
                     <Avatar name={contact.nome} size={26} />
                     <div className="conversation-main"><strong>{contact.nome}</strong><span className="muted small">{contact.affiliation || 'Utilizador Argus'}</span></div>
@@ -131,10 +137,6 @@ export function Messages() {
                       <strong>{selected?.name ?? 'Nova conversa'}</strong>
                       <span className="muted small">Conversa entre utilizadores</span>
                     </div>
-                    <select value={activeDatasetId} onChange={e => setContextDataset(e.target.value)} aria-label="Dataset em contexto">
-                      <option value="">Contexto: dataset</option>
-                      {datasets.data?.items.map(dataset => <option value={dataset.dataset_id} key={dataset.dataset_id}>{dataset.name} · {dataset.owner_name}</option>)}
-                    </select>
                     <button className="icon-btn" aria-label="Mais opções"><MoreVertical size={16} /></button>
                   </div>
                   <div className="thread-messages">
@@ -153,7 +155,6 @@ export function Messages() {
                     )) : <Empty>Escreve a primeira mensagem para iniciar a conversa.</Empty>}
                   </div>
                   <form className="message-compose" onSubmit={send}>
-                    {!selected && <label>Destinatário<input name="receiver_id" type="number" value={conversationId} readOnly required /></label>}
                     <div className="compose-row">
                       <textarea name="body" required maxLength={5000} placeholder="Escrever resposta…" />
                       <button className="icon-btn" type="button" aria-label="Anexar"><Paperclip size={16} /></button>
@@ -177,13 +178,20 @@ export function Messages() {
                   <div className="dataset-tags">{activeDataset.tags?.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}</div>
                   <Link className="btn ghost block sm" to={`/datasets/${activeDataset.dataset_id}`}>Ver ficha do dataset</Link>
                   <select value={activeDatasetId} onChange={e => setContextDataset(e.target.value)} aria-label="Mudar dataset em contexto">
-                    <option value="">Mudar dataset em contexto</option>
+                    <option value="">Nenhum</option>
                     {datasets.data?.items.map(dataset => <option value={dataset.dataset_id} key={dataset.dataset_id}>{dataset.name}</option>)}
                   </select>
                   <p className="muted small">A conversa é user-user. O dataset é só contexto e pode ser trocado a qualquer momento, sem criar nova conversa.</p>
                 </>
               ) : (
-                <Empty>Sem dataset em contexto. Seleciona um dataset na conversa.</Empty>
+                <>
+                  <Empty>Sem dataset em contexto.</Empty>
+                  <select value={activeDatasetId} onChange={e => setContextDataset(e.target.value)} aria-label="Mudar dataset em contexto">
+                    <option value="">Nenhum</option>
+                    {datasets.data?.items.map(dataset => <option value={dataset.dataset_id} key={dataset.dataset_id}>{dataset.name}</option>)}
+                  </select>
+                  <p className="muted small">A conversa é user-user. O dataset é opcional e pode ser definido a qualquer momento.</p>
+                </>
               )}
             </Panel>
           </div>

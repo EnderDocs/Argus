@@ -15,6 +15,7 @@ flowchart LR
         CAT["/ Catálogo (WF 01)"]
         DET["/datasets/:id Detalhe (WF 02)"]
         RANK["/rankings Rankings (WF 14)"]
+        ABOUT["/about Sobre"]
         CPROF["/contributors/:id Perfil Público (WF 19)"]
         AUTH["/login Criar Conta / Entrar (WF 03)"]
     end
@@ -23,11 +24,12 @@ flowchart LR
         LIB["/library Biblioteca (WF 16)"]
         MSG["/messages Mensagens (WF 08)"]
         NOTIF["/notifications Notificações (WF 17)"]
-        SET["/settings Definições (WF 21)"]
+        SET["/settings Perfil / Definições (WF 21)"]
     end
 
     subgraph CONTRIB["Contribuidor"]
-        CDASH["/contributor Dashboard (WF 06)"]
+        CDASH["/contributor Visão geral (WF 06)"]
+        CDATA["/contributor/datasets Os meus datasets (WF 22)"]
         UPL["/upload Wizard 4 Passos (WF 07)"]
         CACC["/contributor/access-requests Acessos (WF 09)"]
     end
@@ -40,9 +42,9 @@ flowchart LR
 
     subgraph ADM["Administrador"]
         ADASH["/admin Visão Geral (WF 10)"]
-        AUSER["/admin/users Utilizadores & Roles (WF 11)"]
+        AUSER["/admin/users Utilizadores & permissões (WF 11)"]
         ATAG["/admin/tags Tags (WF 18)"]
-        AAUD["/admin/audit Auditoria Diária"]
+        AAUD["/admin/audit Auditoria"]
     end
 
     CAT --> DET
@@ -57,7 +59,8 @@ flowchart LR
     DET -- "Enviar mensagem" --> MSG
     CPROF -- "Enviar mensagem" --> MSG
 
-    CDASH --> UPL
+    CDASH --> CDATA
+    CDATA --> UPL
     CDASH --> CACC
     UPL -- "Publicar dataset" --> DET
 
