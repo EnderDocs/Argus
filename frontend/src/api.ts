@@ -1,4 +1,5 @@
 export const base = '/api/v1';
+export const notificationSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
 export class ApiError extends Error {
   status: number;
