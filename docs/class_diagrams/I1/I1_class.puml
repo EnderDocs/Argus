@@ -1,0 +1,36 @@
+@startuml I1_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title I1 — Download Dataset · Diagrama de Classes (Investigador)
+
+class AccessRouter <<Router>> {
+  +download_dataset(request, dataset_id)
+  +dataset_file(request, dataset_id)
+  -_authorized_dataset(request, dataset_id)
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +visibility: str
+  +status: str
+  +file_path: str
+}
+class DatasetAccess <<Model>> {
+  +access_id: int
+  +status: str
+}
+class Download <<Model>> {
+  +download_id: int
+  +dataset_id: int
+  +user_id: int
+  +downloaded_at: datetime
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+AccessRouter --> Dataset : verifica visibilidade
+AccessRouter --> DatasetAccess : verifica acesso
+AccessRouter --> Download : regista evento
+AccessRouter --> AuditService : audita
+@enduml

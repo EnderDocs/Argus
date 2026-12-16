@@ -85,11 +85,12 @@ def create_report(request: HttpRequest, payload: Body[dict]):
 
 
 @router.get('/reports', auth=django_auth)
-def list_reports(request: HttpRequest):
+def list_reports(request: HttpRequest, include_closed: bool = False):
     require_moderator(request)
-    items = Report.objects.filter(status__in=('aberto', 'em_analise')).select_related(
-        'dataset', 'reporter', 'target_user'
-    ).order_by('created_at')
+    qs = Report.objects.all() if include_closed else Report.objects.filter(status__in=('aberto', 'em_analise'))
+    items = qs.select_related(
+        'dataset', 'reporter', 'target_user', 'resolved_by'
+    ).order_by('-created_at' if include_closed else 'created_at')
     return [{
         'report_id': item.report_id,
         'dataset_id': item.dataset_id,
@@ -101,6 +102,8 @@ def list_reports(request: HttpRequest):
         'category': item.category,
         'description': item.description,
         'status': item.status,
+        'resolution_note': item.resolution_note,
+        'resolved_at': item.resolved_at,
         'created_at': item.created_at,
     } for item in items]
 
@@ -192,19 +195,23 @@ def request_certification(
 
 
 @router.get('/certifications', auth=django_auth)
-def list_certifications(request: HttpRequest):
+def list_certifications(request: HttpRequest, include_decided: bool = False):
     require_moderator(request)
-    items = Certification.objects.filter(status='pendente').select_related('dataset', 'dataset__owner')
+    qs = Certification.objects.all() if include_decided else Certification.objects.filter(status='pendente')
+    items = qs.select_related('dataset', 'dataset__owner', 'decided_by')
     return [{
         'cert_id': item.cert_id,
         'dataset_id': item.dataset_id,
         'dataset_name': item.dataset.name,
         'owner_name': item.dataset.owner.nome,
+        'status': item.status,
         'robot_desc': item.robot_desc,
         'env_desc': item.env_desc,
         'evidence_path': item.evidence_path,
         'requested_at': item.requested_at,
-    } for item in items.order_by('requested_at')]
+        'decided_at': item.decided_at,
+        'decision_note': item.decision_note,
+    } for item in items.order_by('-requested_at' if include_decided else 'requested_at')]
 
 
 @router.post('/certifications/{cert_id}/decision', auth=django_auth)

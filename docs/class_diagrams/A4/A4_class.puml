@@ -1,0 +1,30 @@
+@startuml A4_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title A4 — Consultar Painel Global de Analytics · Diagrama de Classes (Administrador)
+
+class AnalyticsRouter <<Router>> {
+  +admin_dashboard(request)
+  -_storage_bytes(): int
+}
+class AdminDashboard <<SQL View>> {
+  +total_users: int
+  +published_datasets: int
+  +total_downloads: int
+  +open_reports: int
+  +pending_certifications: int
+}
+class RoleDistribution <<SQL View>> {
+  +role: str
+  +total: int
+}
+class MonthlyDownloads <<SQL View>> {
+  +year_month: str
+  +total_downloads: int
+}
+
+AnalyticsRouter --> AdminDashboard : lê KPIs
+AnalyticsRouter --> RoleDistribution : lê atribuições
+AnalyticsRouter --> MonthlyDownloads : lê série mensal
+@enduml

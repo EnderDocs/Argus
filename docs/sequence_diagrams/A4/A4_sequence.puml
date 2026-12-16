@@ -1,0 +1,34 @@
+@startuml A4_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title A4 — Consultar Painel Global de Analytics (Administrador)
+
+actor "Administrador" as Administrador
+participant "AdminUI\n<<AdminPage>>" as AdminUI
+participant "AnalyticsRouter\n<</api/v1/analytics>>" as AnalyticsRouter
+participant "MariaDB\n<<vw_admin_dashboard/views>>" as MariaDB
+participant "Storage\n<<storage/>>" as Storage
+
+activate Administrador
+Administrador -> AdminUI : 1. Acede a /admin
+activate AdminUI
+AdminUI -> AnalyticsRouter : 2. GET /api/v1/analytics/admin
+activate AnalyticsRouter
+AnalyticsRouter -> MariaDB : 3. SELECT vw_admin_dashboard, vw_role_distribution, vw_monthly_downloads
+activate MariaDB
+MariaDB --> AnalyticsRouter : 4. Métricas globais agregadas e série mensal real
+deactivate MariaDB
+AnalyticsRouter -> Storage : 5. Calcula tamanho real de storage/ (_storage_bytes)
+activate Storage
+AnalyticsRouter --> AdminUI : 6. 200 OK { KPIs, storage_bytes, roles[], monthly_downloads[] }
+deactivate AnalyticsRouter
+AdminUI --> Administrador : 7. Exibe KPIs, gráfico mensal real (ou 'Sem dados') e distribuição de roles
+deactivate AdminUI
+deactivate Storage
+deactivate Administrador
+
+note over Administrador, Storage: Aula 11 BI: nunca fabrica dados sintéticos; quando sem registos mostra 'Sem dados'.
+@enduml

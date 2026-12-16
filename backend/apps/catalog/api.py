@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import HttpRequest
 from ninja import Body, Router
 from ninja.errors import HttpError
@@ -120,22 +120,27 @@ def dataset_detail(request: HttpRequest, dataset_id: int):
         raise HttpError(404, 'Dataset não encontrado ou não publicado') from None
     dataset = Dataset.objects.get(dataset_id=dataset_id)
     user = getattr(request, 'auth', None)
+    if user is None and getattr(request, 'user', None) and request.user.is_authenticated:
+        user = request.user
+    is_moderator = bool(user and not user.is_suspended and user.has_role('moderador'))
     can_view_preview = dataset.visibility == 'publico' or bool(
         user and not user.is_suspended and (
             dataset.owner_id == user.user_id
+            or is_moderator
             or DatasetAccess.objects.filter(
                 dataset=dataset, user=user, status='aprovado'
             ).exists()
         )
     )
+    reviews_qs = dataset.reviews.all() if is_moderator else dataset.reviews.filter(hidden=False)
     result = _catalog_dict(item)
     result.update({
         'sensors': list(dataset.sensors.values('model', 'position', 'details')),
         'tags': list(Tag.objects.filter(dataset_tags__dataset=dataset).values_list('name', flat=True)),
         'preview_json': dataset.preview_json if can_view_preview else None,
         'preview_restricted': dataset.visibility == 'privado' and not can_view_preview,
-        'reviews': list(dataset.reviews.filter(hidden=False).values(
-            'review_id', 'rating', 'comment', 'created_at', 'user__nome'
+        'reviews': list(reviews_qs.values(
+            'review_id', 'rating', 'comment', 'hidden', 'created_at', 'user__nome'
         ).order_by('-created_at')),
     })
     return result
@@ -156,19 +161,33 @@ def contributor_profile(request: HttpRequest, user_id: int):
         user = User.objects.get(user_id=user_id)
     except User.DoesNotExist:
         raise HttpError(404, 'Contribuidor não encontrado') from None
-    datasets = DatasetCatalog.objects.filter(owner_id=user_id, visibility='publico')
+    datasets = list(DatasetCatalog.objects.filter(owner_id=user_id, visibility='publico'))
+    sensor_counts = dict(
+        DatasetSensor.objects.filter(
+            dataset_id__in=[d.dataset_id for d in datasets]
+        ).values('dataset_id').annotate(c=Count('sensor_id')).values_list('dataset_id', 'c')
+    )
+    items = []
+    for item in datasets:
+        d = _catalog_dict(item)
+        d['sensor_count'] = sensor_counts.get(item.dataset_id, 0)
+        items.append(d)
     return {
         'user_id': user.user_id,
         'nome': user.nome,
         'affiliation': user.affiliation,
         'created_at': user.created_at,
-        'datasets': [_catalog_dict(item) for item in datasets],
+        'datasets': items,
     }
 
 
 @router.get('/tags')
 def list_tags(request: HttpRequest):
-    return list(Tag.objects.order_by('name').values('tag_id', 'name'))
+    return list(
+        Tag.objects.annotate(dataset_count=Count('dataset_tags__dataset_id', distinct=True))
+        .order_by('name')
+        .values('tag_id', 'name', 'dataset_count')
+    )
 
 
 @router.post('/tags', auth=django_auth)

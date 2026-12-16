@@ -1,0 +1,31 @@
+@startuml I3_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title I3 — Avaliar Qualidade do Dataset (Review) · Diagrama de Classes (Investigador)
+
+class ModerationRouter <<Router>> {
+  +create_review(request, dataset_id, payload)
+}
+class Download <<Model>> {
+  +download_id: int
+  +dataset_id: int
+  +user_id: int
+}
+class Review <<Model>> {
+  +review_id: int
+  +dataset_id: int
+  +user_id: int
+  +rating: TINYINT
+  +comment: str
+  +hidden: bool
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +status: str
+}
+
+ModerationRouter --> Download : verifica pré-condição
+ModerationRouter --> Review : cria única
+Review --> Dataset : avalia
+@enduml

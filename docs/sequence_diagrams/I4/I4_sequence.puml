@@ -1,0 +1,34 @@
+@startuml I4_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title I4 — Reportar Problema (Investigador)
+
+actor "Investigador" as Investigador
+participant "DetailUI\n<<React SPA>>" as DetailUI
+participant "ModerationRouter\n<</api/v1/moderation>>" as ModerationRouter
+participant "MariaDB\n<<reports>>" as MariaDB
+participant "Audit\n<<YYYY_MM_DD.log>>" as Audit
+
+activate Investigador
+Investigador -> DetailUI : 1. Clica 'Reportar problema', seleciona categoria e descrição
+activate DetailUI
+DetailUI -> ModerationRouter : 2. POST /api/v1/moderation/reports { dataset_id, category, description }
+activate ModerationRouter
+ModerationRouter -> MariaDB : 3. INSERT INTO reports (reporter_id, dataset_id, category, status='aberto')
+activate MariaDB
+MariaDB --> ModerationRouter : 4. report_id (CHECK dataset_id OR target_user_id)
+deactivate MariaDB
+ModerationRouter -> Audit : 5. log_action(email, 'report_criado', report_id)
+activate Audit
+ModerationRouter --> DetailUI : 6. 200 OK { report_id, status: 'aberto' }
+deactivate ModerationRouter
+DetailUI --> Investigador : 7. Confirmação de denúncia enviada ao Moderador
+deactivate DetailUI
+deactivate Audit
+deactivate Investigador
+
+note over Investigador, Audit: Aparece imediatamente em vw_moderation_queue para o Moderador (M3).
+@enduml

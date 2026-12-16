@@ -1,0 +1,20 @@
+@startuml V4_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title V4 — Consultar Rankings · Diagrama de Classes (Visitante)
+
+class CatalogRouter <<Router>> {
+  +rankings(request, by: str, limit: int)
+}
+class DatasetCatalog <<SQL View>> {
+  +dataset_id: int
+  +name: str
+  +owner_name: str
+  +downloads: int
+  +avg_rating: Decimal
+  +is_certified: bool
+}
+
+CatalogRouter --> DatasetCatalog : ordena por rating/downloads
+@enduml

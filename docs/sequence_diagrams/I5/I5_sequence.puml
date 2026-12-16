@@ -1,0 +1,31 @@
+@startuml I5_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title I5 — Enviar Mensagem a Outro Utilizador (Investigador)
+
+actor "Investigador" as Investigador
+participant "MessagesUI\n<<Messages.tsx>>" as MessagesUI
+participant "ModerationRouter\n<</api/v1/moderation>>" as ModerationRouter
+participant "MariaDB\n<<users/datasets/messages>>" as MariaDB
+
+activate Investigador
+Investigador -> MessagesUI : 1. Abre /messages, escolhe destinatário e dataset de contexto
+activate MessagesUI
+MessagesUI -> ModerationRouter : 2. POST /api/v1/moderation/messages { receiver_id, dataset_id?, body }
+activate ModerationRouter
+ModerationRouter -> MariaDB : 3. Valida receiver_id != sender_id (CHECK) e dataset opcional
+activate MariaDB
+ModerationRouter -> MariaDB : 4. INSERT INTO messages (sender_id, receiver_id, dataset_id, body)
+MariaDB --> ModerationRouter : 5. message_id, created_at
+deactivate MariaDB
+ModerationRouter --> MessagesUI : 6. 200 OK { message_id, created_at }
+deactivate ModerationRouter
+MessagesUI --> Investigador : 7. Mostra mensagem na thread com chip do dataset em contexto
+deactivate MessagesUI
+deactivate Investigador
+
+note over Investigador, MariaDB: RN-23: trocar dataset em contexto não cria nova conversa; gera notificação via UNION em /notifications.
+@enduml

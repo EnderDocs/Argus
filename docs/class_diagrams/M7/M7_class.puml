@@ -1,0 +1,29 @@
+@startuml M7_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M7 — Consultar Métricas da Plataforma · Diagrama de Classes (Moderador)
+
+class AnalyticsRouter <<Router>> {
+  +admin_dashboard(request)
+}
+class AdminDashboard <<SQL View>> {
+  +total_users: int
+  +published_datasets: int
+  +total_downloads: int
+  +open_reports: int
+  +pending_certifications: int
+}
+class RoleDistribution <<SQL View>> {
+  +role: str
+  +total: int
+}
+class MonthlyDownloads <<SQL View>> {
+  +year_month: str
+  +total_downloads: int
+}
+
+AnalyticsRouter --> AdminDashboard : leitura
+AnalyticsRouter --> RoleDistribution : leitura
+AnalyticsRouter --> MonthlyDownloads : leitura
+@enduml

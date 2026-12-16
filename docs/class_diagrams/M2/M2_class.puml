@@ -1,0 +1,25 @@
+@startuml M2_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M2 — Validar Comprovativo de Pagamento · Diagrama de Classes (Moderador)
+
+class AccessRouter <<Router>> {
+  +pending_access(request, include_decided)
+  +access_proof(request, access_id)
+  +decide_access(request, access_id, payload)
+}
+class DatasetAccess <<Model>> {
+  +access_id: int
+  +status: ENUM
+  +proof_path: str
+  +decided_by: int
+  +decision_note: str
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+AccessRouter --> DatasetAccess : SYS-3 atómico
+AccessRouter --> AuditService : audita
+@enduml

@@ -1,8 +1,8 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQueries } from '@tanstack/react-query';
 import {
-  Box, Check, Download, Filter, Grid2x2, List, Lock, Search, Star,
+  Box, Check, Download, Grid2x2, List, Lock, Search, Star,
 } from 'lucide-react';
 import {
   api, formatDate, formatNumber, formatPrice, formatRating, login, post,
@@ -23,12 +23,12 @@ const SENSOR_OPTIONS = [
 ];
 
 export function Catalog() {
+  const user = useUser();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState<'list' | 'grid'>('list');
-  const [filtersOpen, setFiltersOpen] = useState(true);
   const [sensor, setSensor] = useState('');
   const [minRate, setMinRate] = useState(0);
-  const [maxRate, setMaxRate] = useState(500);
+  const [maxRate, setMaxRate] = useState(1000);
 
   const q = params.get('q') ?? '';
   const visibility = params.get('visibility') ?? '';
@@ -48,7 +48,7 @@ export function Catalog() {
     if (connection) search.set('connection', connection);
     if (sensor) search.set('sensor', sensor);
     if (minRate > 0) search.set('min_sample_rate', String(minRate));
-    if (maxRate < 500) search.set('max_sample_rate', String(maxRate));
+    if (maxRate < 1000) search.set('max_sample_rate', String(maxRate));
     search.set('ordering', ordering);
     search.set('limit', String(limit));
     search.set('offset', String(offset));
@@ -64,17 +64,16 @@ export function Catalog() {
     setParams(next);
   }
 
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
+  function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const value = String(form.get('q') ?? '').trim();
-    updateParam('q', value);
+    updateParam('q', String(form.get('q') ?? '').trim());
   }
 
   function clearFilters() {
     setSensor('');
     setMinRate(0);
-    setMaxRate(500);
+    setMaxRate(1000);
     setParams(new URLSearchParams());
   }
 
@@ -97,59 +96,56 @@ export function Catalog() {
           </div>
         </div>
       </section>
-
       <div className="catalog-layout">
-        {filtersOpen && (
-          <aside className="filter-panel">
-            <div className="filter-head">
-              <strong>Filtros</strong>
-              <button className="link-btn" onClick={clearFilters}>Limpar</button>
+        <aside className="filter-panel">
+          <div className="filter-head">
+            <strong>Filtros</strong>
+            <button className="link-btn" onClick={clearFilters}>Limpar</button>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">VISIBILIDADE</span>
+            <label className="check"><input type="checkbox" checked={visibility === 'publico'} onChange={e => updateParam('visibility', e.target.checked ? 'publico' : '')} /><span>Público</span></label>
+            <label className="check"><input type="checkbox" checked={visibility === 'privado'} onChange={e => updateParam('visibility', e.target.checked ? 'privado' : '')} /><span>Privado (com acesso)</span></label>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">CERTIFICAÇÃO</span>
+            <label className="check"><input type="checkbox" checked={certified === 'true'} onChange={e => updateParam('certified', e.target.checked ? 'true' : '')} /><span>Apenas certificados</span></label>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">PREÇO</span>
+            <label className="check"><input type="checkbox" checked={priceType === 'free'} onChange={e => updateParam('price_type', e.target.checked ? 'free' : '')} /><span>Grátis</span></label>
+            <label className="check"><input type="checkbox" checked={priceType === 'paid'} onChange={e => updateParam('price_type', e.target.checked ? 'paid' : '')} /><span>Pago</span></label>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">SENSOR</span>
+            {SENSOR_OPTIONS.map(option => (
+              <label className="check" key={option.key}>
+                <input type="checkbox" checked={sensor === option.key} onChange={e => setSensor(e.target.checked ? option.key : '')} />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">CONEXÃO</span>
+            <label className="check"><input type="checkbox" checked={connection === 'wired'} onChange={e => updateParam('connection', e.target.checked ? 'wired' : '')} /><span>Wired</span></label>
+            <label className="check"><input type="checkbox" checked={connection === 'wireless'} onChange={e => updateParam('connection', e.target.checked ? 'wireless' : '')} /><span>Wireless</span></label>
+          </div>
+          <div className="filter-group">
+            <span className="filter-label">SAMPLE RATE (HZ)</span>
+            <div className="range-pair">
+              <input type="range" min={0} max={1000} step={10} value={minRate} onChange={e => setMinRate(Math.min(Number(e.target.value), maxRate))} aria-label="Sample rate mínimo" />
+              <input type="range" min={0} max={1000} step={10} value={maxRate} onChange={e => setMaxRate(Math.max(Number(e.target.value), minRate))} aria-label="Sample rate máximo" />
             </div>
-            <div className="filter-group">
-              <span className="filter-label">VISIBILIDADE</span>
-              <label className="check"><input type="checkbox" checked={visibility === 'publico'} onChange={e => updateParam('visibility', e.target.checked ? 'publico' : '')} /><span>Público</span></label>
-              <label className="check"><input type="checkbox" checked={visibility === 'privado'} onChange={e => updateParam('visibility', e.target.checked ? 'privado' : '')} /><span>Privado (com acesso)</span></label>
-            </div>
-            <div className="filter-group">
-              <span className="filter-label">CERTIFICAÇÃO</span>
-              <label className="check"><input type="checkbox" checked={certified === 'true'} onChange={e => updateParam('certified', e.target.checked ? 'true' : '')} /><span>Apenas certificados</span></label>
-            </div>
-            <div className="filter-group">
-              <span className="filter-label">PREÇO</span>
-              <label className="check"><input type="checkbox" checked={priceType === 'free'} onChange={e => updateParam('price_type', e.target.checked ? 'free' : '')} /><span>Grátis</span></label>
-              <label className="check"><input type="checkbox" checked={priceType === 'paid'} onChange={e => updateParam('price_type', e.target.checked ? 'paid' : '')} /><span>Pago</span></label>
-            </div>
-            <div className="filter-group">
-              <span className="filter-label">SENSOR</span>
-              {SENSOR_OPTIONS.map(option => (
-                <label className="check" key={option.key}>
-                  <input type="checkbox" checked={sensor === option.key} onChange={e => setSensor(e.target.checked ? option.key : '')} />
-                  <span>{option.label}</span>
-                </label>
-              ))}
-            </div>
-            <div className="filter-group">
-              <span className="filter-label">CONEXÃO</span>
-              <label className="check"><input type="checkbox" checked={connection === 'wired'} onChange={e => updateParam('connection', e.target.checked ? 'wired' : '')} /><span>Wired</span></label>
-              <label className="check"><input type="checkbox" checked={connection === 'wireless'} onChange={e => updateParam('connection', e.target.checked ? 'wireless' : '')} /><span>Wireless</span></label>
-            </div>
-            <div className="filter-group">
-              <span className="filter-label">SAMPLE RATE (HZ)</span>
-              <div className="range-pair">
-                <input type="range" min={0} max={500} step={10} value={minRate} onChange={e => setMinRate(Math.min(Number(e.target.value), maxRate))} aria-label="Sample rate mínimo" />
-                <input type="range" min={0} max={500} step={10} value={maxRate} onChange={e => setMaxRate(Math.max(Number(e.target.value), minRate))} aria-label="Sample rate máximo" />
-              </div>
-              <div className="range-labels"><span>{minRate}</span><span>{maxRate}</span></div>
-            </div>
-          </aside>
-        )}
+            <div className="range-labels"><span>{minRate}</span><span>{maxRate}</span></div>
+          </div>
+        </aside>
 
         <div className="catalog-results">
           <div className="results-bar">
             <div className="results-info">
               <strong>{data?.total ?? 0} datasets</strong>
               {q && <span className="muted">· filtro: {q}</span>}
-              <span className="muted">· download requer sessão iniciada</span>
+              {!user && <span className="muted">· download requer sessão iniciada</span>}
             </div>
             <div className="results-tools">
               <select value={ordering} onChange={e => updateParam('ordering', e.target.value)} aria-label="Ordenar">
@@ -160,7 +156,6 @@ export function Catalog() {
               </select>
               <button className={`icon-btn ${view === 'list' ? 'active' : ''}`} onClick={() => setView('list')} aria-label="Vista em lista"><List size={16} /></button>
               <button className={`icon-btn ${view === 'grid' ? 'active' : ''}`} onClick={() => setView('grid')} aria-label="Vista em grelha"><Grid2x2 size={16} /></button>
-              <button className={`icon-btn ${filtersOpen ? 'active' : ''}`} onClick={() => setFiltersOpen(v => !v)} aria-label="Filtros"><Filter size={16} /></button>
             </div>
           </div>
 
@@ -320,21 +315,6 @@ export function Detail() {
                   </div>
                 </div>
               </div>
-              <div className="detail-actions">
-                <button className="btn primary" onClick={download}><Download size={15} /> Descarregar</button>
-                {!user ? (
-                  <button className="btn ghost" onClick={login}>Reportar problema</button>
-                ) : (
-                  <details className="inline-details">
-                    <summary className="btn ghost">Reportar problema</summary>
-                    <FormAction onSubmit={form => post('/moderation/reports', { dataset_id: Number(id), category: form.get('category'), description: form.get('description') })} label="Enviar report">
-                      <label>Categoria<select name="category"><option value="ficheiro_corrompido">Ficheiro corrompido</option><option value="metadados_incorretos">Metadados incorretos</option><option value="dados_falsos">Dados falsos</option><option value="privacidade">Privacidade</option></select></label>
-                      <label>Descrição<textarea name="description" required /></label>
-                    </FormAction>
-                  </details>
-                )}
-                {!user && <span className="muted small">Sem sessão iniciada, ambos os botões redirecionam para o login / criar conta.</span>}
-              </div>
             </div>
             {action.feedback}
 
@@ -433,10 +413,24 @@ export function Detail() {
                     )}
                     {!user && <button className="btn primary sm" onClick={login}>Avaliar</button>}
                     {dataset.reviews?.length ? dataset.reviews.map(review => (
-                      <article className="review-item" key={review.review_id}>
-                        <div className="row">
-                          <strong>{review.user__nome}</strong>
-                          <RatingPill value={review.rating} />
+                      <article className="review-item" key={review.review_id} style={review.hidden ? { opacity: 0.55 } : undefined}>
+                        <div className="row-between">
+                          <div className="row">
+                            <strong>{review.user__nome}</strong>
+                            <RatingPill value={review.rating} />
+                            {review.hidden && <Pill tone="orange">ocultada</Pill>}
+                          </div>
+                          {user?.roles.includes('moderador') && (
+                            <button
+                              className="btn ghost xs"
+                              onClick={() => void action.run(
+                                () => post(`/moderation/reviews/${review.review_id}/visibility`, { hidden: !review.hidden }),
+                                review.hidden ? 'Review reposta.' : 'Review ocultada.',
+                              )}
+                            >
+                              {review.hidden ? 'Repor review' : 'Ocultar review'}
+                            </button>
+                          )}
                         </div>
                         <p>{review.comment || 'Sem comentário.'}</p>
                         {review.created_at && <small className="muted">{timeAgo(review.created_at)}</small>}
@@ -460,9 +454,22 @@ export function Detail() {
               </div>
 
               <aside className="detail-side">
-                <Panel title="Obter dataset" subtitle={`Licença CC-BY-4.0 · ${dataset.dataset_version} · CSV`}>
+                <Panel title="Obter dataset" subtitle={`${dataset.dataset_version} · CSV`} className="dataset-download-panel">
+                  <div className="dataset-report">
+                    {user ? (
+                      <details className="inline-details">
+                        <summary className="btn ghost block">Reportar problema</summary>
+                        <FormAction onSubmit={form => post('/moderation/reports', { dataset_id: Number(id), category: form.get('category'), description: form.get('description') })} label="Enviar report">
+                          <label>Categoria<select name="category"><option value="ficheiro_corrompido">Ficheiro corrompido</option><option value="metadados_incorretos">Metadados incorretos</option><option value="dados_falsos">Dados falsos</option><option value="privacidade">Privacidade</option></select></label>
+                          <label>Descrição<textarea name="description" required /></label>
+                        </FormAction>
+                      </details>
+                    ) : (
+                      <button className="btn ghost block" onClick={login}>Reportar problema</button>
+                    )}
+                  </div>
                   <button className="btn primary block" onClick={download}><Download size={15} /> Descarregar CSV</button>
-                  <p className="muted small">Requer sessão iniciada · sem sessão vai para login</p>
+                  {!user && <p className="muted small">Requer sessão iniciada · sem sessão vai para login</p>}
                   {isPrivate && !isOwner && (
                     user ? (
                       <details className="inline-details">
@@ -789,7 +796,7 @@ export function Contributor() {
                         <div className="dataset-icon"><Box size={18} /></div>
                         <div>
                           <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
-                          <span className="muted small">{dataset.dataset_version} · {dataset.sensors?.length ?? 0} sensores</span>
+                          <span className="muted small">{dataset.dataset_version} · {dataset.sensor_count ?? dataset.sensors?.length ?? 0} sensores</span>
                         </div>
                       </div>
                       {dataset.is_certified && <Pill tone="green">certificado</Pill>}

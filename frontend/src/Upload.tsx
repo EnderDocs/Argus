@@ -111,6 +111,11 @@ export function UploadWizard() {
         <h1>{id ? 'Nova versão do dataset' : 'Submeter dataset'}</h1>
         <p>Preenche os metadados, associa sensores e carrega o ficheiro CSV</p>
       </div>
+      {id && (
+        <div className="info-banner" style={{ marginBottom: 16 }}>
+          <strong>Atenção: publicar uma nova versão apaga a certificação e as reviews anteriores deste dataset.</strong>
+        </div>
+      )}
 
       <div className="wizard-steps">
         {STEPS.map((label, index) => {
@@ -136,7 +141,14 @@ export function UploadWizard() {
                 <label>Nome do dataset<input value={metadata.name} onChange={e => updateMetadata('name', e.target.value)} required /></label>
                 <label>Versão (dataset_version)<input value={metadata.dataset_version} onChange={e => updateMetadata('dataset_version', e.target.value)} /></label>
               </div>
-              <label>Descrição<textarea value={metadata.description} onChange={e => updateMetadata('description', e.target.value)} maxLength={1000} required /><span className="muted small">{metadata.description.length} / 1000</span></label>
+              <label>
+                Descrição
+                <textarea value={metadata.description} onChange={e => updateMetadata('description', e.target.value)} maxLength={1000} required />
+                <span className={`small ${metadata.description.length < 100 ? 'orange' : 'muted'}`}>
+                  {metadata.description.length} / 1000
+                  {metadata.description.length < 100 ? ` · faltam ${100 - metadata.description.length} caracteres para continuar (mín. 100)` : ' · OK'}
+                </span>
+              </label>
               <div className="grid-three">
                 <div>
                   <span className="field-label">Visibilidade</span>

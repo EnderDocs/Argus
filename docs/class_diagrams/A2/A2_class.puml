@@ -1,0 +1,27 @@
+@startuml A2_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title A2 — Gerir Permissões (Roles Acumuláveis) · Diagrama de Classes (Administrador)
+
+class UsersRouter <<Router>> {
+  +update_user(request, user_id, payload)
+}
+class PermissionGuard <<Security>> {
+  +require_admin(request): User
+}
+class User <<Model>> {
+  +user_id: int
+  +role: SET(inv,contrib,mod,admin)
+  --
+  +roles: set
+  +has_role(*roles): bool
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+UsersRouter --> PermissionGuard : valida admin
+UsersRouter --> User : atualiza SET role
+UsersRouter --> AuditService : audita
+@enduml

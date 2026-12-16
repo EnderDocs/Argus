@@ -275,7 +275,7 @@ def icon(s, name, x, y, color=MUTED, sz=16):
 
 
 def topbar(s, nav, active, cta=None, search=True, initials="AS", guest=False,
-           icons=("bell", "chart")):
+           icons=("bell", "chart"), account_entry=True):
     s.rect(0, 0, 1440, 60, fill=PANEL)
     s.line(0, 60, 1440, 60, BORDER)
     s.rect(20, 16, 28, 28, fill=BLUE, rx=8)
@@ -310,11 +310,33 @@ def topbar(s, nav, active, cta=None, search=True, initials="AS", guest=False,
     for ic in icons:
         icon(s, ic, ix, 22, MUTED, 16)
         ix += 35
-    avatar(s, 1392, 30, 16, initials)
-    s.path("M1421.6 26.0 L1426.4 30.0 L1421.6 34.0", stroke=MUTED, sw=1.8)
+    if account_entry:
+        avatar(s, 1392, 30, 16, initials)
+        s.path("M1421.6 26.0 L1426.4 30.0 L1421.6 34.0", stroke=MUTED, sw=1.8)
 
 
 def sidebar(s, sections, active):
+    existing_items = [name for _, items in sections for name, _, _ in items]
+    if "Analytics" in existing_items and "Reports" in existing_items and "Utilizadores" in existing_items:
+        sections = [("CONTA", [("Visão geral", "grid", None), ("Utilizadores & permissões", "users", None),
+                               ("Tags", "tag", None), ("Auditoria", "file", None),
+                               ("Reports", "flag", 7), ("Certificações", "check", 5),
+                               ("Pagamentos", "key", 4), ("Perfil", "users", None)])]
+    elif active in ("Reports", "Certificações", "Pagamentos"):
+        sections = [("CONTA", [("Visão geral", "grid", None), ("Reports", "flag", 7),
+                               ("Certificações", "check", 5), ("Pagamentos", "key", 4),
+                               ("Perfil", "users", None)])]
+    elif active == "Biblioteca" or (active == "Perfil" and "Biblioteca" in existing_items):
+        sections = [("CONTA", [("Biblioteca", "download", 12), ("Mensagens", "mail", 1),
+                               ("Perfil", "users", None)])]
+    elif "Os meus datasets" in existing_items:
+        sections = [("CONTA", [("Visão geral", "grid", None), ("Os meus datasets", "box", 4),
+                               ("Mensagens", "mail", 2), ("Pedidos de acesso", "key", 3),
+                               ("Perfil", "users", None)])]
+    elif active in ("Utilizadores", "Utilizadores & permissões", "Tags", "Auditoria"):
+        sections = [("CONTA", [("Visão geral", "grid", None), ("Utilizadores & permissões", "users", None),
+                               ("Tags", "tag", None), ("Auditoria", "file", None),
+                               ("Definições", "gear", None)])]
     s.rect(0, 60, 232, 840, fill=PANEL)
     s.line(232, 60, 232, 900, BORDER)
     y = 60
@@ -575,7 +597,6 @@ def p06():
         ("CONTA", [("Visão geral", "grid", None), ("Os meus datasets", "box", 4),
                    ("Mensagens", "mail", 2), ("Pedidos de acesso", "key", 3),
                    ("Perfil", "users", None)]),
-        ("GESTÃO", [("Estatísticas", "chart", None), ("Definições", "gear", None)]),
     ], "Visão geral")
 
     page_title(s, "Dashboard do contribuidor", "Resumo da atividade dos teus datasets · últimos 30 dias")
@@ -612,24 +633,38 @@ def p06():
         btn(s, 1346, y + 30, 46, 20, "OK", "success", 9)
         y += 66
 
-    card(s, 264, 520, 1144, 330, "Os meus datasets", "4 datasets · todos publicados")
-    s.rect(1180, 538, 130, 28, fill=INPUT_BG, stroke=INPUT_BORDER, rx=6)
-    icon(s, "search", 1188, 544, DIM, 14)
-    s.text(1208, 556, "Filtrar…", size=10.5, fill=DIM)
-    btn(s, 1322, 538, 86, 28, "Ordenar", "ghost", 10)
+    footer(s, "06", "Dashboard do contribuidor", "contribuidor")
+    return s
+
+
+def p06_datasets():
+    s = S("22 Os meus datasets do contribuidor")
+    s.rect(0, 0, 1440, 900, fill=BG)
+    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="MC", account_entry=False)
+    sidebar(s, [
+        ("CONTA", [("Visão geral", "grid", None), ("Os meus datasets", "box", 4),
+                   ("Mensagens", "mail", 2), ("Pedidos de acesso", "key", 3),
+                   ("Perfil", "users", None)]),
+    ], "Os meus datasets")
+    page_title(s, "Os meus datasets", "Gere os datasets que submeteste")
+    card(s, 264, 152, 1144, 688, "Os meus datasets", "4 datasets · todos publicados")
+    s.rect(1180, 170, 130, 28, fill=INPUT_BG, stroke=INPUT_BORDER, rx=6)
+    icon(s, "search", 1188, 176, DIM, 14)
+    s.text(1208, 188, "Filtrar…", size=10.5, fill=DIM)
+    btn(s, 1322, 170, 86, 28, "Ordenar", "ghost", 10)
 
     cols = [(284, "DATASET"), (620, "VISIBILIDADE"), (740, "ESTADO"), (860, "DOWNLOADS"),
             (980, "AVALIAÇÃO"), (1090, "ATUALIZADO"), (1370, "AÇÕES")]
     for cx, lab in cols:
-        s.text(cx, 596, lab, size=9.5, fill=DIM, weight=700, ls=0.8,
+        s.text(cx, 228, lab, size=9.5, fill=DIM, weight=700, ls=0.8,
                anchor="end" if lab == "AÇÕES" else "start")
-    hline(s, 606)
+    hline(s, 238)
 
     rows = [("Corredor ISEP — LiDAR 2026", "público", "publicado", "842", 0.67, "há 2 dias", "v1.2 · 12 sensores"),
             ("Armazém — Navegação ROS2", "público", "publicado", "318", 0.50, "há 6 dias", "v1.0 · 8 sensores"),
             ("Braço UR5 — Pick & Place", "privado", "publicado", "96", 0.20, "há 2 sem.", "v2.1 · 6 sensores · 45,00 €"),
             ("Drone — Voo indoor", "privado", "publicado", "28", 0.00, "há 3 sem.", "v1.0 · 5 sensores")]
-    y = 620
+    y = 252
     for name, vis, st, dl, rt, up, meta in rows:
         icon(s, "box", 284, y + 6, BLUE2, 16)
         s.text(308, y + 18, clip(name, 280, 12), size=12, fill=TEXT, weight=600)
@@ -645,7 +680,7 @@ def p06():
         hline(s, y + 48, 284, 1388, 0.5)
         y += 56
 
-    footer(s, "06", "Dashboard do contribuidor", "contribuidor")
+    footer(s, "22", "Os meus datasets", "contribuidor")
     return s
 
 
@@ -655,12 +690,11 @@ def p06():
 def p07():
     s = S("07 Submeter dataset")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="MC")
+    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="MC", account_entry=False)
     sidebar(s, [
         ("CONTA", [("Visão geral", "grid", None), ("Os meus datasets", "box", 4),
                    ("Mensagens", "mail", 2), ("Pedidos de acesso", "key", 3),
                    ("Perfil", "users", None)]),
-        ("GESTÃO", [("Estatísticas", "chart", None), ("Definições", "gear", None)]),
     ], "Os meus datasets")
 
     page_title(s, "Submeter dataset", "Preenche os metadados, associa sensores e carrega o ficheiro CSV")
@@ -891,7 +925,6 @@ def p09():
         ("CONTA", [("Visão geral", "grid", None), ("Os meus datasets", "box", 4),
                    ("Mensagens", "mail", 2), ("Pedidos de acesso", "key", 3),
                    ("Perfil", "users", None)]),
-        ("GESTÃO", [("Estatísticas", "chart", None), ("Definições", "gear", None)]),
     ], "Pedidos de acesso")
 
     page_title(s, "Pedidos de acesso", "Aprova ou rejeita pedidos aos teus datasets privados gratuitos")
@@ -972,13 +1005,11 @@ def p09():
 def p10():
     s = S("10 Painel de administração")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="AD")
+    topbar(s, NAV, "Datasets", initials="AD")
     sidebar(s, [
-        ("PAINEL", [("Visão geral", "grid", None), ("Analytics", "chart", None),
-                    ("Utilizadores", "users", None), ("Permissões", "shield", None)]),
-        ("MODERAÇÃO", [("Reports", "flag", 7), ("Certificações", "check", 5),
-                       ("Pagamentos", "key", 4)]),
-        ("SISTEMA", [("Definições", "gear", None)]),
+        ("CONTA", [("Visão geral", "grid", None), ("Utilizadores & permissões", "users", None),
+                   ("Tags", "tag", None), ("Auditoria", "file", None),
+                   ("Definições", "gear", None)]),
     ], "Visão geral")
 
     page_title(s, "Painel de administração", "Estado global da plataforma Argus")
@@ -1055,14 +1086,12 @@ def p10():
 def p11():
     s = S("11 Utilizadores e permissões")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="AD")
+    topbar(s, NAV, "Datasets", initials="AD")
     sidebar(s, [
-        ("PAINEL", [("Visão geral", "grid", None), ("Analytics", "chart", None),
-                    ("Utilizadores", "users", None), ("Permissões", "shield", None)]),
-        ("MODERAÇÃO", [("Reports", "flag", 7), ("Certificações", "check", 5),
-                       ("Pagamentos", "key", 4)]),
-        ("SISTEMA", [("Definições", "gear", None)]),
-    ], "Utilizadores")
+        ("CONTA", [("Visão geral", "grid", None), ("Utilizadores & permissões", "users", None),
+                   ("Tags", "tag", None), ("Auditoria", "file", None),
+                   ("Definições", "gear", None)]),
+    ], "Utilizadores & permissões")
 
     page_title(s, "Utilizadores & permissões", "1 248 contas · 296 contribuidores · 24 moderadores")
     btn(s, 1278, 88, 130, 34, "+ Convidar", "primary")
@@ -1157,13 +1186,11 @@ def p11():
 def p12():
     s = S("12 Moderação de reports")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="AC")
+    topbar(s, NAV, "Datasets", initials="AC")
     sidebar(s, [
-        ("PAINEL", [("Visão geral", "grid", None), ("Analytics", "chart", None),
-                    ("Utilizadores", "users", None), ("Permissões", "shield", None)]),
-        ("MODERAÇÃO", [("Reports", "flag", 7), ("Certificações", "check", 5),
-                       ("Pagamentos", "key", 4)]),
-        ("SISTEMA", [("Definições", "gear", None)]),
+        ("CONTA", [("Visão geral", "grid", None), ("Reports", "flag", 7),
+                   ("Certificações", "check", 5), ("Pagamentos", "key", 4),
+                   ("Perfil", "users", None)]),
     ], "Reports")
 
     page_title(s, "Moderação de reports", "Denúncias de datasets e sinalizações de utilizadores")
@@ -1257,13 +1284,11 @@ def p12():
 def p13():
     s = S("13 Certificações")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="AC")
+    topbar(s, NAV, "Datasets", initials="AC")
     sidebar(s, [
-        ("PAINEL", [("Visão geral", "grid", None), ("Analytics", "chart", None),
-                    ("Utilizadores", "users", None), ("Permissões", "shield", None)]),
-        ("MODERAÇÃO", [("Reports", "flag", 7), ("Certificações", "check", 5),
-                       ("Pagamentos", "key", 4)]),
-        ("SISTEMA", [("Definições", "gear", None)]),
+        ("CONTA", [("Visão geral", "grid", None), ("Reports", "flag", 7),
+                   ("Certificações", "check", 5), ("Pagamentos", "key", 4),
+                   ("Perfil", "users", None)]),
     ], "Certificações")
 
     page_title(s, "Certificações", "Valida a evidência de recolha antes de certificar um dataset")
@@ -1435,13 +1460,11 @@ def p14():
 def p15():
     s = S("15 Validação de pagamentos")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="AC")
+    topbar(s, NAV, "Datasets", initials="AC")
     sidebar(s, [
-        ("PAINEL", [("Visão geral", "grid", None), ("Analytics", "chart", None),
-                    ("Utilizadores", "users", None), ("Permissões", "shield", None)]),
-        ("MODERAÇÃO", [("Reports", "flag", 7), ("Certificações", "check", 5),
-                       ("Pagamentos", "key", 4)]),
-        ("SISTEMA", [("Definições", "gear", None)]),
+        ("CONTA", [("Visão geral", "grid", None), ("Reports", "flag", 7),
+                   ("Certificações", "check", 5), ("Pagamentos", "key", 4),
+                   ("Perfil", "users", None)]),
     ], "Pagamentos")
 
     page_title(s, "Validação de pagamentos", "Confirma os comprovativos dos pedidos a datasets pagos")
@@ -1519,10 +1542,8 @@ def p16():
     s.rect(0, 0, 1440, 900, fill=BG)
     topbar(s, NAV, "Datasets", initials="JP")
     sidebar(s, [
-        ("CONTA", [("Visão geral", "grid", None), ("Biblioteca", "download", 12),
-                   ("Mensagens", "mail", 1), ("Pedidos de acesso", "key", 2),
-                   ("Perfil", "users", None)]),
-        ("EXPLORAR", [("Catálogo", "search", None), ("Rankings", "chart", None)]),
+        ("CONTA", [("Biblioteca", "download", 12),
+                   ("Mensagens", "mail", 1), ("Perfil", "users", None)]),
     ], "Biblioteca")
 
     page_title(s, "A minha biblioteca", "Datasets que descarregaste ou para os quais tens acesso")
@@ -1606,7 +1627,6 @@ def p17():
         ("CONTA", [("Visão geral", "grid", None), ("Os meus datasets", "box", 4),
                    ("Mensagens", "mail", 2), ("Pedidos de acesso", "key", 3),
                    ("Perfil", "users", None)]),
-        ("GESTÃO", [("Estatísticas", "chart", None), ("Definições", "gear", None)]),
     ], "Visão geral")
 
     page_title(s, "Notificações", "Tudo o que aconteceu nos teus datasets e pedidos")
@@ -1678,13 +1698,11 @@ def p17():
 def p18():
     s = S("18 Gestão de tags")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", cta="+ Submeter", initials="AD")
+    topbar(s, NAV, "Datasets", initials="AD")
     sidebar(s, [
-        ("PAINEL", [("Visão geral", "grid", None), ("Analytics", "chart", None),
-                    ("Utilizadores", "users", None), ("Permissões", "shield", None)]),
-        ("MODERAÇÃO", [("Reports", "flag", 7), ("Certificações", "check", 5),
-                       ("Pagamentos", "key", 4)]),
-        ("SISTEMA", [("Tags", "tag", None), ("Definições", "gear", None)]),
+        ("CONTA", [("Visão geral", "grid", None), ("Utilizadores & permissões", "users", None),
+                   ("Tags", "tag", None), ("Auditoria", "file", None),
+                   ("Definições", "gear", None)]),
     ], "Tags")
 
     page_title(s, "Gestão de tags", "Tabela tags + dataset_tags · taxonomia aberta, curada pelo admin")
@@ -1915,13 +1933,10 @@ def p20():
 def p21():
     s = S("21 Definições de conta")
     s.rect(0, 0, 1440, 900, fill=BG)
-    topbar(s, NAV, "Datasets", initials="JP")
+    topbar(s, NAV, "Datasets", initials="AD", account_entry=False)
     sidebar(s, [
-        ("CONTA", [("Visão geral", "grid", None), ("Biblioteca", "download", 12),
-                   ("Mensagens", "mail", 1), ("Pedidos de acesso", "key", 2),
-                   ("Perfil", "users", None)]),
-        ("EXPLORAR", [("Catálogo", "search", None), ("Rankings", "chart", None)]),
-    ], "Perfil")
+        ("CONTA", [("Definições", "gear", None)]),
+    ], "Definições")
 
     page_title(s, "Definições de conta", "Segurança, privacidade e preferências da conta")
     tabs(s, 264, 152, [("Perfil", None), ("Segurança", None), ("Privacidade", None),
@@ -1990,6 +2005,7 @@ def p21():
 # se destina: admin, contribuidor, investigador, moderador, visitante ou generico.
 PAGES = [("03_visitante_login_signup", p03),
          ("06_contribuidor_dashboard_contribuidor", p06),
+         ("22_contribuidor_os_meus_datasets", p06_datasets),
          ("07_contribuidor_submeter_dataset", p07),
          ("08_contribuidor_mensagens", p08),
          ("09_contribuidor_pedidos_acesso", p09),

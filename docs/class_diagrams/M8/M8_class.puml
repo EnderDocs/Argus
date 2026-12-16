@@ -1,0 +1,23 @@
+@startuml M8_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title M8 — Sinalizar Utilizador · Diagrama de Classes (Moderador)
+
+class ModerationRouter <<Router>> {
+  +flag_user(request, user_id)
+}
+class User <<Model>> {
+  +user_id: int
+  +nome: str
+  +flags: SET
+  --
+  +flag_set: set
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+ModerationRouter --> User : adiciona flag 'sinalizado'
+ModerationRouter --> AuditService : audita
+@enduml

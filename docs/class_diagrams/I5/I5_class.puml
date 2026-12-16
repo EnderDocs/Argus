@@ -1,0 +1,32 @@
+@startuml I5_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title I5 — Enviar Mensagem a Outro Utilizador · Diagrama de Classes (Investigador)
+
+class ModerationRouter <<Router>> {
+  +conversations(request)
+  +send_message(request, payload)
+  +mark_message_read(request, message_id)
+}
+class UsersRouter <<Router>> {
+  +user_directory(request, q)
+}
+class Message <<Model>> {
+  +message_id: int
+  +sender_id: int
+  +receiver_id: int
+  +dataset_id: int
+  +parent_id: int
+  +body: str
+  +read_at: datetime
+}
+class User <<Model>> {
+  +user_id: int
+  +nome: str
+}
+
+ModerationRouter --> Message : cria/lista
+UsersRouter --> User : pesquisa destinatário
+Message --> User : sender/receiver
+@enduml

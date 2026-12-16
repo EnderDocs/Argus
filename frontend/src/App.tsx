@@ -2,16 +2,16 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import i18next from 'i18next';
-import { initReactI18next } from 'react-i18next';
 import {
-  Bell, BarChart3, Box, Check, Download, Flag, Grid2x2, KeyRound, Mail, Search,
-  Plus, Settings, Tag, Users, User as UserIcon, LogOut, Sun, Moon,
+  Bell, Box, Check, Download, FileText, Flag, Grid2x2, KeyRound, Mail,
+  Plus, Search, Settings, Tag, Users, User as UserIcon, LogOut, Sun, Moon,
 } from 'lucide-react';
-import { ApiError, api, notificationSince, type User } from './api';
+import { ApiError, api, type User } from './api';
+import { applyDomLanguage, getSavedLanguage, type Language } from './i18n';
 import { Avatar, UserContext } from './common';
 import { Catalog, Contributor, Detail, Library, Rankings } from './Catalog';
 import {
-  AccountPage, AdminPage, AdminUsersPage, ContributorAccessPage, ContributorDashboard,
+  AccountPage, AdminPage, AdminUsersPage, AuditLogPage, ContributorAccessPage, ContributorDashboard, ContributorDatasetsPage,
   ModerationPage, CertificationsPage, PaymentsPage, TagsPage,
 } from './Management';
 import { UploadWizard } from './Upload';
@@ -19,28 +19,11 @@ import { Messages } from './Messages';
 import { Notifications } from './Notifications';
 import { AuthPage } from './Auth';
 
-const translations = {
-  pt: { translation: { catalog: 'Catálogo', rankings: 'Rankings', library: 'Biblioteca', upload: 'Submeter dataset', messages: 'Mensagens', settings: 'Definições', enter: 'Entrar', logout: 'Sair' } },
-  en: { translation: { catalog: 'Catalog', rankings: 'Rankings', library: 'Library', upload: 'Submit dataset', messages: 'Messages', settings: 'Settings', enter: 'Login', logout: 'Logout' } },
-};
-
-const savedLanguage = localStorage.getItem('argus_language') === 'en' ? 'en' : 'pt';
-void i18next.use(initReactI18next).init({
-  resources: translations,
-  lng: savedLanguage,
-  fallbackLng: 'pt',
-  interpolation: { escapeValue: false },
-});
+const savedLanguage: Language = getSavedLanguage();
+const SEARCH_SUGGESTIONS = ['lidar', 'imu', 'ros2', 'manipulação'];
 
 const client = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-      staleTime: 5 * 60_000,
-      refetchOnWindowFocus: false,
-      refetchOnReconnect: false,
-    },
-  },
+  defaultOptions: { queries: { retry: false, staleTime: 30_000 } },
 });
 
 function NotFound() {
@@ -82,73 +65,61 @@ function About() {
 type SidebarItem = { label: string; to: string; icon: React.ReactNode; badge?: number; end?: boolean };
 type SidebarSection = { label: string; items: SidebarItem[] };
 
-function useSidebar(user: User | null, pathname: string, notificationCount: number): SidebarSection[] {
+function useSidebar(user: User | null, pendingAccess: number, unreadMessages: number): SidebarSection[] {
   if (!user) return [];
-  const roles = new Set(user.roles);
-  const isAdmin = roles.has('admin');
-  const isModerator = roles.has('moderador');
-  const isContributor = roles.has('contribuidor');
-  const isInvestigator = roles.has('investigador');
-  const route = pathname.replace(/\/+$/, '') || '/';
-  const isAccountArea = ['/notifications', '/settings', '/messages'].includes(route);
-  const isAdminArea = isAdmin && route.startsWith('/admin');
-  const isModeratorArea = isModerator && (route.startsWith('/moderation') || route === '/admin');
-  const isContributorArea = isContributor && (route.startsWith('/contributor') || route.startsWith('/upload'));
-  const isInvestigatorArea = isInvestigator && route === '/library';
-  if (!isAccountArea && !isAdminArea && !isModeratorArea && !isContributorArea && !isInvestigatorArea) return [];
+  const roles = user.roles;
+  const isContributor = roles.includes('contribuidor');
+  const isModerator = roles.includes('moderador');
+  const isAdmin = roles.includes('admin');
+  const isInvestigator = roles.includes('investigador');
+  const accountItems: SidebarItem[] = [];
 
-  const sections: SidebarSection[] = [{
-    label: 'CONTA',
-    items: [
-      { label: 'Notificações', to: '/notifications', icon: <Bell size={16} />, badge: notificationCount || undefined },
-      ...(isContributor || isInvestigator ? [{ label: 'Mensagens', to: '/messages', icon: <Mail size={16} /> }] : []),
-      { label: 'Perfil', to: '/settings', icon: <UserIcon size={16} /> },
-      ...(isContributor ? [
-        { label: 'Visão geral', to: '/contributor', icon: <Grid2x2 size={16} />, end: true },
-        { label: 'Os meus datasets', to: '/contributor', icon: <Box size={16} /> },
-      ] : []),
-      ...(isInvestigator ? [{ label: 'Biblioteca', to: '/library', icon: <Download size={16} /> }] : []),
-    ],
-  }];
-
+  if (isAdmin || isModerator || isContributor) {
+    accountItems.push({
+      label: 'Visão geral',
+      to: isAdmin || isModerator ? '/admin' : '/contributor',
+      icon: <Grid2x2 size={16} />,
+      end: true,
+    });
+  }
   if (isContributor) {
-    sections.push({ label: 'GESTÃO', items: [
-      { label: 'Submeter dataset', to: '/upload', icon: <Plus size={16} /> },
-      { label: 'Pedidos de acesso', to: '/contributor/access-requests', icon: <KeyRound size={16} /> },
-      { label: 'Estatísticas', to: '/contributor', icon: <BarChart3 size={16} /> },
-      { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
-    ] });
+    if (isAdmin || isModerator) {
+      accountItems.push({ label: 'Visão geral do contribuidor', to: '/contributor', icon: <Grid2x2 size={16} />, end: true });
+    }
+    accountItems.push({ label: 'Os meus datasets', to: '/contributor/datasets', icon: <Box size={16} />, end: true });
   }
   if (isInvestigator) {
-    sections.push({ label: 'EXPLORAR', items: [
-      { label: 'Pedidos de acesso', to: '/library#access-requests', icon: <KeyRound size={16} /> },
-      { label: 'Rankings', to: '/rankings', icon: <BarChart3 size={16} /> },
-    ] });
+    accountItems.push({ label: 'Biblioteca', to: '/library', icon: <Download size={16} />, end: true });
   }
-  if (isAdminArea) {
-    sections.push({ label: 'PAINEL', items: [
-      { label: 'Visão geral', to: '/admin', icon: <Grid2x2 size={16} />, end: true },
-      { label: 'Analytics', to: '/admin', icon: <BarChart3 size={16} /> },
-      { label: 'Utilizadores', to: '/admin/users', icon: <Users size={16} /> },
-      { label: 'Permissões', to: '/admin/users', icon: <KeyRound size={16} /> },
+  if (isAdmin) {
+    accountItems.push(
+      { label: 'Utilizadores & permissões', to: '/admin/users', icon: <Users size={16} />, end: true },
       { label: 'Tags', to: '/admin/tags', icon: <Tag size={16} /> },
-    ] });
-    sections.push({ label: 'SISTEMA', items: [
-      { label: 'Definições', to: '/settings', icon: <Settings size={16} /> },
-    ] });
+      { label: 'Auditoria', to: '/admin/audit', icon: <FileText size={16} /> },
+    );
   }
-  if (isModerator && !isAdminArea) {
-    sections.push({ label: 'PAINEL', items: [
-      { label: 'Visão geral', to: '/admin', icon: <Grid2x2 size={16} />, end: true },
-      { label: 'Analytics', to: '/admin', icon: <BarChart3 size={16} /> },
-    ] });
-    sections.push({ label: 'MODERAÇÃO', items: [
-      { label: 'Reports', to: '/moderation', icon: <Flag size={16} /> },
+  if (isModerator) {
+    accountItems.push(
+      { label: 'Reports', to: '/moderation', icon: <Flag size={16} />, end: true },
       { label: 'Certificações', to: '/moderation/certifications', icon: <Check size={16} /> },
       { label: 'Pagamentos', to: '/moderation/payments', icon: <KeyRound size={16} /> },
-    ] });
+    );
   }
-  return sections;
+  if (isContributor || isInvestigator) {
+    accountItems.push({ label: 'Mensagens', to: '/messages', icon: <Mail size={16} />, badge: unreadMessages || undefined });
+  }
+  if (isContributor) {
+    accountItems.push({ label: 'Pedidos de acesso', to: '/contributor/access-requests', icon: <KeyRound size={16} />, badge: pendingAccess || undefined });
+  }
+  if (isAdmin || isModerator || isContributor || isInvestigator) {
+    accountItems.push({
+      label: isAdmin && !isModerator && !isContributor && !isInvestigator ? 'Definições' : 'Perfil',
+      to: '/settings',
+      icon: isAdmin && !isModerator && !isContributor && !isInvestigator ? <Settings size={16} /> : <UserIcon size={16} />,
+    });
+  }
+
+  return accountItems.length ? [{ label: 'CONTA', items: accountItems }] : [];
 }
 
 function Sidebar({ sections }: { sections: SidebarSection[] }) {
@@ -175,11 +146,10 @@ function Sidebar({ sections }: { sections: SidebarSection[] }) {
   );
 }
 
-function Topbar({ user, notificationCount }: { user: User | null; notificationCount: number }) {
+function Topbar({ user, notificationCount, language, onLanguageChange }: { user: User | null; notificationCount: number; language: Language; onLanguageChange: (v: Language) => void }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [query, setQuery] = useState('');
-  const [language, setLanguage] = useState(savedLanguage);
   const [theme, setTheme] = useState(localStorage.getItem('argus_theme') === 'light' ? 'light' : 'dark');
 
   useEffect(() => {
@@ -191,17 +161,15 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        document.getElementById(location.pathname === '/' ? 'catalog-search' : 'global-search')?.focus();
+        document.getElementById('global-search')?.focus();
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [location.pathname]);
 
-  function changeLanguage(value: 'pt' | 'en') {
-    setLanguage(value);
-    localStorage.setItem('argus_language', value);
-    void i18next.changeLanguage(value);
+  function changeLanguage(value: Language) {
+    onLanguageChange(value);
   }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -209,16 +177,22 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
     navigate(`/?q=${encodeURIComponent(query.trim())}`);
   }
 
+  function selectSuggestion(value: string) {
+    setQuery(value);
+    navigate(`/?q=${encodeURIComponent(value)}`);
+  }
+
   const isContributor = user?.roles.includes('contribuidor');
 
   return (
+    <>
     <header className="topbar">
-      <Link className="brand" to="/">
+      <Link className="brand" to={!user ? '/' : user.roles.includes('admin') || user.roles.includes('moderador') ? '/admin' : user.roles.includes('contribuidor') ? '/contributor' : '/library'}>
         <span className="brand-mark"><span /></span>
         <span className="brand-name">Argus</span>
         <span className="brand-pill">ModSI</span>
       </Link>
-      {location.pathname !== '/' && <form className="global-search" onSubmit={submitSearch}>
+      <form className="global-search" onSubmit={submitSearch}>
         <Search size={15} />
         <input
           id="global-search"
@@ -228,9 +202,9 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
           aria-label="Pesquisa global"
         />
         <kbd>Ctrl K</kbd>
-      </form>}
+      </form>
       <nav className="topnav">
-        <NavLink to="/" end className={({ isActive }) => (isActive || location.pathname.startsWith('/datasets') ? 'active' : '')}>Datasets</NavLink>
+        <NavLink to="/" end className={location.pathname === '/' || location.pathname.startsWith('/datasets/') ? 'active' : ''}>Datasets</NavLink>
         <NavLink to="/rankings" className={({ isActive }) => (isActive ? 'active' : '')}>Rankings</NavLink>
         <NavLink to="/about" className={({ isActive }) => (isActive ? 'active' : '')}>Sobre</NavLink>
       </nav>
@@ -242,30 +216,70 @@ function Topbar({ user, notificationCount }: { user: User | null; notificationCo
               <Bell size={17} />
               {notificationCount > 0 && <span className="dot" />}
             </Link>
-            <Link className="icon-btn" to="/rankings" aria-label="Rankings"><BarChart3 size={17} /></Link>
             <Link to="/settings" className="avatar-link" title={user.nome}><Avatar name={user.nome} size={30} /></Link>
-            <select className="lang-select" aria-label="Idioma" value={language} onChange={e => changeLanguage(e.target.value as 'pt' | 'en')}>
-              <option value="pt">PT</option><option value="en">EN</option>
-            </select>
-            <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Alternar tema">
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-            <a className="icon-btn" href="/accounts/logout/?next=%2Flogin%2F" aria-label="Sair" title="Sair"><LogOut size={16} /></a>
           </>
         ) : (
           <>
             <Link className="btn ghost sm" to="/login/">Entrar</Link>
-            <Link className="btn primary sm" to="/login/">Criar conta</Link>
+            <Link className="btn primary sm" to="/login/?mode=signup">Criar conta</Link>
           </>
+        )}
+        <select className="lang-select" aria-label="Idioma" value={language} onChange={e => changeLanguage(e.target.value as 'pt' | 'en')}>
+          <option value="pt">PT</option><option value="en">EN</option>
+        </select>
+        <button className="icon-btn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Alternar tema">
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+        {user && (
+          <a className="icon-btn" href="/accounts/logout/?next=%2Flogin%2F" aria-label="Sair" title="Sair"><LogOut size={16} /></a>
         )}
       </div>
     </header>
+    {location.pathname === '/' && user && (
+      <div className="topbar-suggestions" aria-label="Sugestões de pesquisa">
+        <span className="muted">Sugestões:</span>
+        {SEARCH_SUGGESTIONS.map(suggestion => (
+          <button key={suggestion} className="pill pill-orange pill-btn" onClick={() => selectSuggestion(suggestion)}>
+            {suggestion}
+          </button>
+        ))}
+      </div>
+    )}
+    </>
   );
 }
 
 function Shell() {
   const location = useLocation();
   const isAuthPage = location.pathname.replace(/\/+$/, '') === '/login';
+  const isPublicTopPage = ['/', '/rankings', '/about'].includes(location.pathname)
+    || location.pathname.startsWith('/datasets/');
+  const [language, setLanguage] = useState<Language>(savedLanguage);
+
+  function handleLanguageChange(next: Language) {
+    setLanguage(next);
+    localStorage.setItem('argus_language', next);
+    void i18next.changeLanguage(next);
+    applyDomLanguage(next);
+  }
+
+  useEffect(() => {
+    applyDomLanguage(language);
+    if (language !== 'en') return;
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        applyDomLanguage('en');
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [language, location.pathname]);
   const { data: user } = useQuery<User | null>({
     queryKey: ['me'],
     queryFn: async () => {
@@ -273,19 +287,43 @@ function Shell() {
       catch (error) { if (error instanceof ApiError && error.status === 401) return null; throw error; }
     },
   });
+  const [notificationSince] = useState(() => new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString());
   const { data: notificationItems } = useQuery<{ id: number }[]>({
-    queryKey: [`/notifications?since=${encodeURIComponent(notificationSince)}`],
+    queryKey: ['notification-count', notificationSince],
     queryFn: () => api<{ id: number }[]>(`/notifications?since=${encodeURIComponent(notificationSince)}`),
     enabled: !!user,
-    staleTime: 5 * 60_000,
+    refetchInterval: 60_000,
     retry: false,
   });
-  const sections = useSidebar(user ?? null, location.pathname, notificationItems?.length ?? 0);
-  const hasSidebar = !!user && sections.length > 0;
+  const { data: messages } = useQuery<{ receiver_id: number; read_at: string | null }[]>({
+    queryKey: ['messages-unread'],
+    queryFn: () => api<{ receiver_id: number; read_at: string | null }[]>('/moderation/messages'),
+    enabled: !!user,
+    retry: false,
+  });
+  const { data: pendingAccess } = useQuery<unknown[]>({
+    queryKey: ['pending-access-count'],
+    queryFn: () => api<unknown[]>('/access/pending'),
+    enabled: !!user && (user.roles.includes('contribuidor') || user.roles.includes('moderador')),
+    retry: false,
+  });
+  const { data: contributorRequests } = useQuery<{ status: string }[]>({
+    queryKey: ['contributor-access-count'],
+    queryFn: () => api<{ status: string }[]>('/access/contributor'),
+    enabled: !!user && user.roles.includes('contribuidor'),
+    retry: false,
+  });
+
+  const unreadMessages = (messages ?? []).filter(m => m.receiver_id === user?.user_id && !m.read_at).length;
+  const pendingCount = user?.roles.includes('contribuidor')
+    ? (contributorRequests ?? []).filter(r => r.status === 'pendente').length
+    : (pendingAccess?.length ?? 0);
+  const sections = useSidebar(user ?? null, pendingCount, unreadMessages);
+  const hasSidebar = !!user && sections.length > 0 && !isPublicTopPage;
 
   return (
     <UserContext.Provider value={user ?? null}>
-      {!isAuthPage && <Topbar user={user ?? null} notificationCount={notificationItems?.length ?? 0} />}
+      {!isAuthPage && <Topbar user={user ?? null} notificationCount={notificationItems?.length ?? 0} language={language} onLanguageChange={handleLanguageChange} />}
       <div className={`app-shell ${hasSidebar && !isAuthPage ? 'with-sidebar' : ''} ${isAuthPage ? 'auth-shell' : ''}`}>
         {hasSidebar && !isAuthPage && <Sidebar sections={sections} />}
         <main className={isAuthPage ? 'auth-route' : 'page'}>
@@ -307,7 +345,9 @@ function Shell() {
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/tags" element={<TagsPage />} />
+            <Route path="/admin/audit" element={<AuditLogPage />} />
             <Route path="/contributor" element={<ContributorDashboard />} />
+            <Route path="/contributor/datasets" element={<ContributorDatasetsPage />} />
             <Route path="/contributor/access-requests" element={<ContributorAccessPage />} />
             <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />

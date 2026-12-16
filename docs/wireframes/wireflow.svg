@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 780" width="1360" height="780" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-size: 21px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 13px; fill: #475569; }
+      .zone { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .zlabel { font-size: 12px; font-weight: 700; fill: #334155; letter-spacing: 0.5px; }
+      .node { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; rx: 8; }
+      .node-green { fill: #ecfdf5; stroke: #10b981; stroke-width: 1.5; rx: 8; }
+      .node-amber { fill: #fffbeb; stroke: #f59e0b; stroke-width: 1.5; rx: 8; }
+      .node-red { fill: #fef2f2; stroke: #ef4444; stroke-width: 1.5; rx: 8; }
+      .node-purple { fill: #f5f3ff; stroke: #8b5cf6; stroke-width: 1.5; rx: 8; }
+      .ntitle { font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .nroute { font-size: 10.5px; fill: #475569; font-family: Consolas, monospace; }
+      .edge { stroke: #64748b; stroke-width: 1.6; fill: none; }
+      .elabel { font-size: 10px; fill: #475569; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1360" height="780"/>
+  <text x="32" y="38" class="title">Argus — Wireflow (Fluxo de Navegação e Dados entre Páginas)</text>
+  <text x="32" y="58" class="sub">ModSI — ISEP 2026/27 · Referência aos wireframes WF 01 – WF 21 por papel de utilizador</text>
+
+  <!-- Zone 1: Public / Visitor -->
+  <rect class="zone" x="32" y="82" width="1296" height="130"/>
+  <text x="48" y="104" class="zlabel">VISITANTE / ÁREA PÚBLICA</text>
+
+  <g transform="translate(52, 120)">
+    <rect class="node" width="210" height="68"/>
+    <text x="14" y="28" class="ntitle">Catálogo &amp; Pesquisa (WF 01)</text>
+    <text x="14" y="48" class="nroute">/ · ?q=&amp;visibility=&amp;certified=</text>
+  </g>
+  <g transform="translate(312, 120)">
+    <rect class="node" width="220" height="68"/>
+    <text x="14" y="28" class="ntitle">Ficha do Dataset (WF 02)</text>
+    <text x="14" y="48" class="nroute">/datasets/:id · preview, reviews</text>
+  </g>
+  <g transform="translate(582, 120)">
+    <rect class="node" width="185" height="68"/>
+    <text x="14" y="28" class="ntitle">Rankings (WF 14)</text>
+    <text x="14" y="48" class="nroute">/rankings</text>
+  </g>
+  <g transform="translate(815, 120)">
+    <rect class="node" width="210" height="68"/>
+    <text x="14" y="28" class="ntitle">Perfil Contribuidor (WF 19)</text>
+    <text x="14" y="48" class="nroute">/contributors/:id</text>
+  </g>
+  <g transform="translate(1075, 120)">
+    <rect class="node-purple" width="230" height="68"/>
+    <text x="14" y="28" class="ntitle">Criar Conta / Entrar (WF 03)</text>
+    <text x="14" y="48" class="nroute">/login · Email, GitHub, Google</text>
+  </g>
+
+  <path class="edge" d="M 262 154 L 312 154" marker-end="url(#arr)"/>
+  <path class="edge" d="M 532 154 L 582 154" marker-end="url(#arr)"/>
+  <path class="edge" d="M 767 154 L 815 154" marker-end="url(#arr)"/>
+  <path class="edge" d="M 1025 154 L 1075 154" marker-end="url(#arr)"/>
+
+  <!-- Zone 2: Investigator -->
+  <rect class="zone" x="32" y="236" width="635" height="235"/>
+  <text x="48" y="258" class="zlabel">INVESTIGADOR (sessão iniciada)</text>
+
+  <g transform="translate(52, 276)">
+    <rect class="node-green" width="275" height="68"/>
+    <text x="14" y="28" class="ntitle">Biblioteca &amp; Acessos (WF 16)</text>
+    <text x="14" y="48" class="nroute">/library · acessos vitalícios</text>
+  </g>
+  <g transform="translate(362, 276)">
+    <rect class="node-green" width="285" height="68"/>
+    <text x="14" y="28" class="ntitle">Mensagens Diretas (WF 08)</text>
+    <text x="14" y="48" class="nroute">/messages · user-to-user + contexto</text>
+  </g>
+  <g transform="translate(52, 376)">
+    <rect class="node-green" width="275" height="68"/>
+    <text x="14" y="28" class="ntitle">Notificações (WF 17)</text>
+    <text x="14" y="48" class="nroute">/notifications · UNION derivado</text>
+  </g>
+  <g transform="translate(362, 376)">
+    <rect class="node-green" width="285" height="68"/>
+    <text x="14" y="28" class="ntitle">Definições de Conta (WF 21)</text>
+    <text x="14" y="48" class="nroute">/settings · perfil, sessões, eliminar</text>
+  </g>
+
+  <!-- Zone 3: Contributor -->
+  <rect class="zone" x="692" y="236" width="636" height="235"/>
+  <text x="708" y="258" class="zlabel">CONTRIBUIDOR (acumulável com Investigador)</text>
+
+  <g transform="translate(712, 276)">
+    <rect class="node-amber" width="280" height="68"/>
+    <text x="14" y="28" class="ntitle">Dashboard Contribuidor (WF 06)</text>
+    <text x="14" y="48" class="nroute">/contributor · KPIs &amp; meus datasets</text>
+  </g>
+  <g transform="translate(1022, 276)">
+    <rect class="node-amber" width="285" height="68"/>
+    <text x="14" y="28" class="ntitle">Wizard de Upload 4 Passos (WF 07)</text>
+    <text x="14" y="48" class="nroute">/upload · CSV → Q + preview_json</text>
+  </g>
+  <g transform="translate(712, 376)">
+    <rect class="node-amber" width="595" height="68"/>
+    <text x="14" y="28" class="ntitle">Pedidos de Acesso Gratuitos (WF 09)</text>
+    <text x="14" y="48" class="nroute">/contributor/access-requests · aprovar/rejeitar com nota obrigatória</text>
+  </g>
+
+  <path class="edge" d="M 992 310 L 1022 310" marker-end="url(#arr)"/>
+  <path class="edge" d="M 852 344 L 852 376" marker-end="url(#arr)"/>
+
+  <!-- Zone 4: Moderator -->
+  <rect class="zone" x="32" y="496" width="635" height="250"/>
+  <text x="48" y="518" class="zlabel">MODERADOR (Back-office de Curadoria)</text>
+
+  <g transform="translate(52, 538)">
+    <rect class="node-amber" width="275" height="68"/>
+    <text x="14" y="28" class="ntitle">Moderação de Reports (WF 12)</text>
+    <text x="14" y="48" class="nroute">/moderation · resolver, despublicar, flag</text>
+  </g>
+  <g transform="translate(362, 538)">
+    <rect class="node-amber" width="285" height="68"/>
+    <text x="14" y="28" class="ntitle">Certificações (WF 13)</text>
+    <text x="14" y="48" class="nroute">/moderation/certifications · selo real</text>
+  </g>
+  <g transform="translate(52, 640)">
+    <rect class="node-amber" width="595" height="68"/>
+    <text x="14" y="28" class="ntitle">Validação de Pagamentos (WF 15)</text>
+    <text x="14" y="48" class="nroute">/moderation/payments · comprovativo → acesso vitalício + nota obrigatória</text>
+  </g>
+
+  <!-- Zone 5: Admin -->
+  <rect class="zone" x="692" y="496" width="636" height="250"/>
+  <text x="708" y="518" class="zlabel">ADMINISTRADOR (Back-office Global)</text>
+
+  <g transform="translate(712, 538)">
+    <rect class="node-red" width="280" height="68"/>
+    <text x="14" y="28" class="ntitle">Visão Geral Global (WF 10)</text>
+    <text x="14" y="48" class="nroute">/admin · vw_admin_dashboard + storage</text>
+  </g>
+  <g transform="translate(1022, 538)">
+    <rect class="node-red" width="285" height="68"/>
+    <text x="14" y="28" class="ntitle">Utilizadores &amp; Roles (WF 11)</text>
+    <text x="14" y="48" class="nroute">/admin/users · roles acumuláveis, flags</text>
+  </g>
+  <g transform="translate(712, 640)">
+    <rect class="node-red" width="280" height="68"/>
+    <text x="14" y="28" class="ntitle">Gestão de Tags (WF 18)</text>
+    <text x="14" y="48" class="nroute">/admin/tags · taxonomia aberta</text>
+  </g>
+  <g transform="translate(1022, 640)">
+    <rect class="node-red" width="285" height="68"/>
+    <text x="14" y="28" class="ntitle">Registo de Auditoria</text>
+    <text x="14" y="48" class="nroute">/admin/audit · logs/YYYY_MM_DD.log</text>
+  </g>
+
+  <path class="edge" d="M 992 572 L 1022 572" marker-end="url(#arr)"/>
+  <path class="edge" d="M 852 606 L 852 640" marker-end="url(#arr)"/>
+  <path class="edge" d="M 992 590 L 1022 650" marker-end="url(#arr)"/>
+
+  <!-- Cross-zone connectors -->
+  <path class="edge" d="M 420 188 L 420 276" marker-end="url(#arr)"/>
+  <text x="426" y="228" class="elabel">mensagem / acesso</text>
+  <path class="edge" d="M 1190 188 L 1190 220 L 850 220 L 850 276" marker-end="url(#arr)"/>
+  <text x="970" y="214" class="elabel">após autenticação</text>
+</svg>

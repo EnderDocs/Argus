@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Eye, EyeOff, Lock, Mail, User as UserIcon, Building2 } from 'lucide-react';
 import { api } from './api';
 
 type AuthForm = 'signup' | 'login';
@@ -20,13 +21,70 @@ function readFormError(html: string): string | null {
 }
 
 export function AuthPage() {
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get('next') ?? '';
+  const initialMode: AuthForm = params.get('mode') === 'signup' ? 'signup' : 'login';
+  const initialError = params.get('error') === 'inactive'
+    ? 'A tua conta encontra-se suspensa ou desativada. Contacta um administrador.'
+    : null;
+
+  const [mode, setMode] = useState<AuthForm>(initialMode);
+  const [showPass, setShowPass] = useState(false);
   const [busy, setBusy] = useState<AuthForm | null>(null);
-  const [errors, setErrors] = useState<Record<AuthForm, string | null>>({ signup: null, login: null });
+  const [errors, setErrors] = useState<Record<AuthForm, string | null>>({
+    signup: null,
+    login: initialError,
+  });
+  const [socialNotice, setSocialNotice] = useState<string | null>(null);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
+  const [resetBusy, setResetBusy] = useState(false);
+
   const csrf = useQuery({
     queryKey: ['auth-csrf'],
     queryFn: () => api<{ csrf_token: string }>('/users/csrf'),
   });
-  const next = new URLSearchParams(window.location.search).get('next') ?? '';
+  const providers = useQuery({
+    queryKey: ['auth-providers'],
+    queryFn: () => api<{ github: boolean; google: boolean }>('/users/auth-providers'),
+  });
+
+  function switchMode(target: AuthForm) {
+    setMode(target);
+    setSocialNotice(null);
+    setShowReset(false);
+    setShowPass(false);
+    const url = new URL(window.location.href);
+    if (target === 'signup') url.searchParams.set('mode', 'signup');
+    else url.searchParams.delete('mode');
+    window.history.replaceState({}, '', url.toString());
+  }
+
+  function handleSocialClick(event: React.MouseEvent<HTMLAnchorElement>, provider: 'github' | 'google', label: string) {
+    if (providers.data && !providers.data[provider]) {
+      event.preventDefault();
+      setSocialNotice(`A autenticação com ${label} não está configurada neste ambiente (.env). Usa e-mail e password.`);
+    }
+  }
+
+  async function submitReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!resetEmail.trim()) return;
+    setResetBusy(true);
+    setResetFeedback(null);
+    try {
+      await api('/users/password-reset', {
+        method: 'POST',
+        body: JSON.stringify({ email: resetEmail.trim() }),
+      });
+      setResetFeedback('Se existir uma conta com este e-mail, enviámos instruções de recuperação (em dev, verifica a consola do servidor).');
+    } catch (error) {
+      setResetFeedback(error instanceof Error ? error.message : 'Não foi possível enviar o pedido de recuperação.');
+    } finally {
+      setResetBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>, type: AuthForm) {
     event.preventDefault();
@@ -37,6 +95,7 @@ export function AuthPage() {
     formData.set('csrfmiddlewaretoken', csrf.data.csrf_token);
     setBusy(type);
     setErrors(current => ({ ...current, [type]: null }));
+    setSocialNotice(null);
 
     try {
       const response = await fetch(form.action, {
@@ -83,63 +142,195 @@ export function AuthPage() {
 
   return (
     <main className="auth-page">
-      <div className="auth-layout">
-        <section className="auth-panel auth-signup">
-          <div className="auth-content">
-            <Brand />
-            <h1>Criar conta</h1>
-            <p className="auth-intro">Leva menos de um minuto.</p>
-            <div className="auth-social">
-              <a href="/accounts/github/login/">Continuar com GitHub</a>
-              <a href="/accounts/google/login/">Continuar com Google</a>
-            </div>
-            <div className="auth-divider">ou com e-mail</div>
-            <form className="auth-form" action="/accounts/signup/" method="post" onSubmit={event => void submit(event, 'signup')}>
-              <input type="hidden" name="next" value={next} />
-              <label>NOME COMPLETO<input name="nome" maxLength={150} autoComplete="name" required /></label>
-              <label>E-MAIL<input type="email" name="email" autoComplete="email" required /></label>
-              <label>AFILIAÇÃO / EQUIPA<input name="affiliation" autoComplete="organization" /></label>
-              <label>PASSWORD<input type="password" name="password1" autoComplete="new-password" minLength={8} required /></label>
-              <label>CONFIRMAR PASSWORD<input type="password" name="password2" autoComplete="new-password" minLength={8} required /></label>
-              <label className="auth-checkbox"><input type="checkbox" name="terms" required />Aceito os Termos e a Política de Privacidade</label>
-              <label className="auth-checkbox"><input type="checkbox" name="newsletter" />Quero receber novidades (opcional)</label>
-              {csrfError && <p className="auth-error" role="alert">{csrfError}</p>}
-              {errors.signup && <p className="auth-error" role="alert">{errors.signup}</p>}
-              <button type="submit" disabled={!csrf.data || !!csrf.error || busy !== null}>
-                {busy === 'signup' ? 'A criar conta…' : 'Criar conta'}
-              </button>
-            </form>
-            <p className="auth-foot">Já tens conta? <a href="#login">Entrar</a></p>
-          </div>
-        </section>
+      <div className="auth-card">
+        <div className="auth-card-brand">
+          <Brand />
+        </div>
 
-        <section className="auth-panel auth-login" id="login">
-          <div className="auth-content">
-            <Brand />
-            <h1>Entrar</h1>
-            <p className="auth-intro">Bem-vindo de volta. Introduz os teus dados.</p>
-            <div className="auth-social">
-              <a href="/accounts/github/login/">Continuar com GitHub</a>
-              <a href="/accounts/google/login/">Continuar com Google</a>
+        {mode === 'login' ? (
+          <div key="login" className="auth-pane">
+            <div className="auth-head">
+              <h1>Entrar</h1>
+              <p className="auth-intro">Bem-vindo de volta. Inicia sessão na tua conta.</p>
             </div>
-            <div className="auth-divider">ou com e-mail</div>
-            <form className="auth-form auth-login-form" action="/accounts/login/" method="post" onSubmit={event => void submit(event, 'login')}>
+
+            <form className="auth-form" action="/accounts/login/" method="post" onSubmit={event => void submit(event, 'login')}>
               <input type="hidden" name="next" value={next} />
-              <label>E-MAIL<input type="email" name="login" autoComplete="email" required /></label>
-              <label>PASSWORD<input type="password" name="password" autoComplete="current-password" required /></label>
+
+              <div className="auth-field">
+                <Mail size={16} className="auth-field-icon" />
+                <input type="email" name="login" placeholder="E-mail" autoComplete="email" required />
+              </div>
+
+              <div className="auth-field">
+                <Lock size={16} className="auth-field-icon" />
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  name="password"
+                  placeholder="Password"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  onClick={() => setShowPass(v => !v)}
+                  aria-label={showPass ? 'Ocultar password' : 'Mostrar password'}
+                >
+                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              <div className="auth-row-between">
+                <label className="auth-checkbox">
+                  <input type="checkbox" name="remember" defaultChecked />
+                  <span>Manter sessão iniciada</span>
+                </label>
+                <button
+                  type="button"
+                  className="auth-link-btn"
+                  onClick={() => { setShowReset(v => !v); setResetFeedback(null); }}
+                >
+                  Esqueceste-te da password?
+                </button>
+              </div>
+
               {csrfError && <p className="auth-error" role="alert">{csrfError}</p>}
               {errors.login && <p className="auth-error" role="alert">{errors.login}</p>}
-              <button type="submit" disabled={!csrf.data || !!csrf.error || busy !== null}>
+
+              <button type="submit" className="auth-submit" disabled={!csrf.data || !!csrf.error || busy !== null}>
                 {busy === 'login' ? 'A entrar…' : 'Entrar'}
               </button>
             </form>
-            <aside className="auth-role">
-              <small>O TEU PAPEL INICIAL</small>
-              <p><strong>Investigador</strong><br />Podes pesquisar, descarregar e avaliar datasets.<br />Pede ao administrador para te tornar Contribuidor.</p>
-            </aside>
-            <p className="auth-foot">Ao entrar aceitas os Termos e a Política de Privacidade.</p>
+
+            {showReset && (
+              <form className="auth-form auth-reset-form" onSubmit={event => void submitReset(event)}>
+                <div className="auth-field">
+                  <Mail size={16} className="auth-field-icon" />
+                  <input
+                    type="email"
+                    value={resetEmail}
+                    onChange={e => setResetEmail(e.target.value)}
+                    placeholder="E-mail para recuperar password"
+                    required
+                  />
+                </div>
+                {resetFeedback && <p className="auth-error" role="status">{resetFeedback}</p>}
+                <button type="submit" className="auth-submit secondary" disabled={resetBusy}>
+                  {resetBusy ? 'A enviar…' : 'Enviar link de recuperação'}
+                </button>
+              </form>
+            )}
+
+            <div className="auth-divider">ou continuar com</div>
+            <div className="auth-social">
+              <a href="/accounts/github/login/" onClick={e => handleSocialClick(e, 'github', 'GitHub')}>GitHub</a>
+              <a href="/accounts/google/login/" onClick={e => handleSocialClick(e, 'google', 'Google')}>Google</a>
+            </div>
+            {socialNotice && <p className="auth-error" role="status" style={{ marginTop: 12 }}>{socialNotice}</p>}
+
+            <p className="auth-foot">
+              Ainda não tens conta?{' '}
+              <button type="button" className="auth-link-btn accent" onClick={() => switchMode('signup')}>
+                Criar conta
+              </button>
+            </p>
           </div>
-        </section>
+        ) : (
+          <div key="signup" className="auth-pane">
+            <div className="auth-head">
+              <h1>Criar conta</h1>
+              <p className="auth-intro">Regista-te como Investigador em menos de um minuto.</p>
+            </div>
+
+            <form className="auth-form" action="/accounts/signup/" method="post" onSubmit={event => void submit(event, 'signup')}>
+              <input type="hidden" name="next" value={next} />
+
+              <div className="auth-field">
+                <UserIcon size={16} className="auth-field-icon" />
+                <input name="nome" placeholder="Nome completo" maxLength={150} autoComplete="name" required />
+              </div>
+
+              <div className="auth-field">
+                <Mail size={16} className="auth-field-icon" />
+                <input type="email" name="email" placeholder="E-mail" autoComplete="email" required />
+              </div>
+
+              <div className="auth-field">
+                <Building2 size={16} className="auth-field-icon" />
+                <input name="affiliation" placeholder="Afiliação / Equipa (opcional)" autoComplete="organization" />
+              </div>
+
+              <div className="auth-field">
+                <Lock size={16} className="auth-field-icon" />
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  name="password1"
+                  placeholder="Password (mín. 8 caracteres)"
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  onClick={() => setShowPass(v => !v)}
+                  aria-label={showPass ? 'Ocultar password' : 'Mostrar password'}
+                >
+                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              <div className="auth-field">
+                <Lock size={16} className="auth-field-icon" />
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  name="password2"
+                  placeholder="Confirmar password"
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                />
+              </div>
+
+              <div className="auth-checks">
+                <label className="auth-checkbox">
+                  <input type="checkbox" name="terms" required />
+                  <span>Aceito os Termos e a Política de Privacidade</span>
+                </label>
+                <label className="auth-checkbox">
+                  <input type="checkbox" name="newsletter" />
+                  <span>Quero receber novidades (opcional)</span>
+                </label>
+              </div>
+
+              {csrfError && <p className="auth-error" role="alert">{csrfError}</p>}
+              {errors.signup && <p className="auth-error" role="alert">{errors.signup}</p>}
+
+              <button type="submit" className="auth-submit" disabled={!csrf.data || !!csrf.error || busy !== null}>
+                {busy === 'signup' ? 'A criar conta…' : 'Criar conta'}
+              </button>
+            </form>
+
+            <div className="auth-divider">ou continuar com</div>
+            <div className="auth-social">
+              <a href="/accounts/github/login/" onClick={e => handleSocialClick(e, 'github', 'GitHub')}>GitHub</a>
+              <a href="/accounts/google/login/" onClick={e => handleSocialClick(e, 'google', 'Google')}>Google</a>
+            </div>
+            {socialNotice && <p className="auth-error" role="status" style={{ marginTop: 12 }}>{socialNotice}</p>}
+
+            <p className="auth-role-note">
+              Papel inicial: <strong>Investigador</strong> · Pede ao administrador para te tornar Contribuidor.
+            </p>
+
+            <p className="auth-foot">
+              Já tens conta?{' '}
+              <button type="button" className="auth-link-btn accent" onClick={() => switchMode('login')}>
+                Entrar
+              </button>
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );

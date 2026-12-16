@@ -49,6 +49,7 @@ export type Review = {
   review_id: number;
   rating: number;
   comment: string | null;
+  hidden?: boolean;
   created_at?: string;
   user__nome: string;
 };
@@ -77,6 +78,7 @@ export type Dataset = {
   preview_restricted?: boolean;
   tags?: string[];
   sensors?: { model: string; position: string; details: string | null }[];
+  sensor_count?: number;
   preview_json?: PreviewJson | null;
   reviews?: Review[];
   created_at?: string;

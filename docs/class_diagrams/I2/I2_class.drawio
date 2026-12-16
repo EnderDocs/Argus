@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Argus" modified="2026-12-16" version="24.0.0">
+  <diagram id="I2_cls" name="I2 Classes">
+    <mxGraphModel dx="1204" dy="534" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1204" pageHeight="534">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="I2 — Comprar / Pedir Acesso a Dataset Privado · Diagrama de Classes" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="24" y="10" width="900" height="34" as="geometry"/></mxCell>
+        <mxCell id="c_0" value="&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;AccessRouter&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+request_access(request, dataset_id, justification, proof)&amp;#xa;+my_access_requests(request)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="36" y="86" width="340" height="140" as="geometry"/></mxCell>
+        <mxCell id="c_1" value="&amp;lt;&amp;lt;Domain&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;ProofValidator&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+validate_proof(file: UploadedFile): tuple" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#f0fdfa;strokeColor=#0f766e;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="432" y="86" width="340" height="122" as="geometry"/></mxCell>
+        <mxCell id="c_2" value="&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;Dataset&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;+dataset_id: int&amp;#xa;+visibility: str&amp;#xa;+price: Decimal" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#334155;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="828" y="86" width="340" height="124" as="geometry"/></mxCell>
+        <mxCell id="c_3" value="&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;DatasetAccess&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;+access_id: int&amp;#xa;+status: ENUM&amp;#xa;+justification: str&amp;#xa;+proof_path: str&amp;#xa;+requested_at: datetime" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#334155;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="36" y="290" width="340" height="160" as="geometry"/></mxCell>
+        <mxCell id="r_0" value="valida comprovativo" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r_1" value="verifica privado/preço" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r_2" value="cria/reutiliza" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,35 @@
+@startuml C2_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title C2 — Submeter Dataset Privado · Diagrama de Classes (Contribuidor)
+
+class DatasetsRouter <<Router>> {
+  +upload_csv(request, file)
+  +create_dataset(request, payload)
+  +update_dataset(request, id, payload)
+}
+class CsvValidationDomain <<Domain>> {
+  +validate_csv(data: bytes): ValidationReport
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +visibility: 'privado'
+  +price: Decimal
+  +file_path: str
+  +preview_json: JSON
+}
+class DatasetSensor <<Model>> {
+  +model: str
+  +position: str
+}
+class Tag <<Model>> {
+  +tag_id: int
+  +name: str
+}
+
+DatasetsRouter --> CsvValidationDomain : valida
+DatasetsRouter --> Dataset : persiste privado
+Dataset --> DatasetSensor : 1..*
+Dataset --> Tag : 1..*
+@enduml

@@ -1,0 +1,25 @@
+@startuml I4_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title I4 — Reportar Problema · Diagrama de Classes (Investigador)
+
+class ModerationRouter <<Router>> {
+  +create_report(request, payload)
+}
+class Report <<Model>> {
+  +report_id: int
+  +reporter_id: int
+  +dataset_id: int
+  +target_user_id: int
+  +category: ENUM
+  +description: str
+  +status: ENUM
+}
+class AuditService <<Service>> {
+  +log_action(actor, action, details)
+}
+
+ModerationRouter --> Report : cria denúncia
+ModerationRouter --> AuditService : audita
+@enduml

@@ -1,0 +1,185 @@
+@startuml Argus_Domain_Class_Diagram
+' ==============================================================================
+' Argus — Diagrama de Classes de Domínio (UML 2.5 — Regras MODSI Aula III)
+' Encapsulamento: atributos privados (-), operações públicas (+), tipos UML,
+' multiplicidades em ambas as extremidades, composição (*--) e notas {restrição}.
+' ==============================================================================
+
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  HeaderBackgroundColor #EFF6FF
+  ArrowColor #475569
+}
+
+title Argus — Diagrama de Classes de Domínio (11 Entidades)
+
+class User {
+  - userId : Long
+  - nome : String
+  - email : String
+  - passwordHash : String
+  - role : Set<String>
+  - flags : Set<String>
+  - affiliation : String
+  - createdAt : DateTime
+  - lastLogin : DateTime
+  --
+  + hasRole(in r : String) : Boolean
+  + isSuspended() : Boolean
+  + isActive() : Boolean
+}
+
+class Dataset {
+  - datasetId : Long
+  - name : String
+  - description : String
+  - datasetVersion : String
+  - visibility : String
+  - status : String
+  - price : Double
+  - sampleRate : Double
+  - deviceModel : String
+  - connection : String
+  - filePath : String
+  - previewJson : JSON
+  - createdAt : DateTime
+  - updatedAt : DateTime
+  --
+  + isPublic() : Boolean
+  + isPaid() : Boolean
+  + unpublish() : void
+}
+
+class DatasetSensor {
+  - sensorId : Long
+  - model : String
+  - position : String
+  - details : String
+}
+
+class Tag {
+  - tagId : Long
+  - name : String
+}
+
+class DatasetAccess {
+  - accessId : Long
+  - status : String
+  - justification : String
+  - proofPath : String
+  - requestedAt : DateTime
+  - decidedAt : DateTime
+  - decisionNote : String
+  --
+  + approve(in decider : User, in note : String) : void
+  + reject(in decider : User, in note : String) : void
+}
+
+class Download {
+  - downloadId : Long
+  - downloadedAt : DateTime
+}
+
+class Review {
+  - reviewId : Long
+  - rating : Integer
+  - comment : String
+  - hidden : Boolean
+  - createdAt : DateTime
+  --
+  + setHidden(in hidden : Boolean) : void
+}
+
+class Report {
+  - reportId : Long
+  - category : String
+  - description : String
+  - status : String
+  - resolvedAt : DateTime
+  - resolutionNote : String
+  - createdAt : DateTime
+  --
+  + markInReview() : void
+  + resolve(in mod : User, in note : String) : void
+}
+
+class Certification {
+  - certId : Long
+  - status : String
+  - robotDesc : String
+  - envDesc : String
+  - evidencePath : String
+  - requestedAt : DateTime
+  - decidedAt : DateTime
+  - decisionNote : String
+  --
+  + decide(in mod : User, in status : String, in note : String) : void
+}
+
+class Message {
+  - messageId : Long
+  - body : String
+  - createdAt : DateTime
+  - readAt : DateTime
+  --
+  + markRead() : void
+}
+
+' Associações com multiplicidades em ambas as extremidades
+User "1" -- "0..*" Dataset : publica >
+Dataset "1" *-- "1..*" DatasetSensor : contém >
+Dataset "0..*" -- "0..*" Tag : classifica <
+
+Dataset "1" -- "0..*" DatasetAccess : requer >
+User "1" -- "0..*" DatasetAccess : solicita >
+User "0..1" -- "0..*" DatasetAccess : decide >
+
+Dataset "1" -- "0..*" Download : regista >
+User "1" -- "0..*" Download : efetua >
+
+Dataset "1" -- "0..*" Review : recebe >
+User "1" -- "0..*" Review : escreve >
+
+Dataset "1" -- "0..*" Certification : solicita >
+User "0..1" -- "0..*" Certification : valida >
+
+User "1" -- "0..*" Report : submete >
+Dataset "0..1" -- "0..*" Report : alvo >
+User "0..1" -- "0..*" Report : alvo >
+User "0..1" -- "0..*" Report : resolve >
+
+User "1" -- "0..*" Message : envia >
+User "1" -- "0..*" Message : recebe >
+Dataset "0..1" -- "0..*" Message : contexto >
+Message "0..1" -- "0..*" Message : responde >
+
+' Notas de restrição UML ({...})
+note bottom of Dataset
+  {Dataset.visibility ∈ {publico, privado}}
+  {Dataset.status ∈ {publicado, escondido, rascunho}}
+  {Dataset.connection ∈ {wired, wireless}}
+  {Dataset.visibility = 'publico' => Dataset.price = 0.00}
+end note
+
+note right of Review
+  {Review.rating ∈ {-1, 0, +1}}
+  {UNIQUE(dataset, user)}
+end note
+
+note right of DatasetAccess
+  {DatasetAccess.status ∈ {pendente, em_validacao, aprovado, rejeitado}}
+  {Apenas para Dataset.visibility = 'privado' (Trigger)}
+  {Acesso aprovado é vitalício}
+end note
+
+note bottom of Message
+  {Message.sender <> Message.receiver}
+end note
+
+@enduml

@@ -1,0 +1,26 @@
+@startuml V3_class
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+title V3 — Pré-visualizar Dados do Dataset · Diagrama de Classes (Visitante)
+
+class DatasetsRouter <<Router>> {
+  +get_preview(request, dataset_id)
+}
+class Dataset <<Model>> {
+  +dataset_id: int
+  +visibility: str
+  +file_path: str
+  +preview_json: JSON
+}
+class CsvValidationDomain <<Domain>> {
+  +build_preview(path: Path): dict
+}
+class StorageService <<Service>> {
+  +resolve(rel_path: str): Path
+}
+
+DatasetsRouter --> Dataset : lê/atualiza
+DatasetsRouter --> StorageService : resolve CSV
+DatasetsRouter --> CsvValidationDomain : gera amostra
+@enduml

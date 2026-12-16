@@ -22,8 +22,6 @@
 <text x="640" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Datasets</text>
 <text x="734.4" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Rankings</text>
 <text x="824.12" y="35" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Sobre</text>
-<rect x="916.0" y="16" width="94.0" height="28" rx="8" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
-<text x="963.0" y="33.96" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#ffffff" font-weight="600" text-anchor="middle" opacity="1">+ Submeter</text>
 <path d="M1033 34 L1033 29 A5 5 0 0 1 1043 29 L1043 34 Z" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1036.5 35.5 A1.6 1.6 0 0 0 1039.5 35.5" fill="none" stroke="#94a3b8" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <line x1="1066" y1="37" x2="1080" y2="37" stroke="#94a3b8" stroke-width="1.4" opacity="1"/>
@@ -36,7 +34,7 @@
 <path d="M1421.6 26.0 L1426.4 30.0 L1421.6 34.0" fill="none" stroke="#94a3b8" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="0" y="60" width="232" height="840" rx="0" fill="#0f172a" stroke="none" stroke-width="1" opacity="1"/>
 <line x1="232" y1="60" x2="232" y2="900" stroke="#1e293b" stroke-width="1" opacity="1"/>
-<text x="20" y="94" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1.2">PAINEL</text>
+<text x="20" y="94" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1.2">CONTA</text>
 <rect x="12" y="104" width="208" height="36" rx="8" fill="#2563eb" stroke="none" stroke-width="1" opacity="0.16"/>
 <rect x="12" y="104" width="3" height="36" rx="1.5" fill="#f97316" stroke="none" stroke-width="1" opacity="1"/>
 <rect x="24" y="114" width="6" height="6" rx="1.5" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1"/>
@@ -44,48 +42,27 @@
 <rect x="31" y="114" width="6" height="6" rx="1.5" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1"/>
 <rect x="31" y="121" width="6" height="6" rx="1.5" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="1"/>
 <text x="48" y="127" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e2e8f0" font-weight="600" text-anchor="start" opacity="1">Visão geral</text>
-<line x1="25" y1="169" x2="39" y2="169" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<rect x="26" y="163" width="2.6" height="5" rx="1" fill="#64748b" stroke="none" stroke-width="1" opacity="1"/>
-<rect x="30.7" y="159" width="2.6" height="9" rx="1" fill="#64748b" stroke="none" stroke-width="1" opacity="1"/>
-<rect x="35.4" y="161" width="2.6" height="7" rx="1" fill="#64748b" stroke="none" stroke-width="1" opacity="1"/>
-<text x="48" y="167" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Analytics</text>
-<circle cx="30" cy="200" r="3" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<path d="M25 209 A5 5 0 0 1 35 209" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M35 198 A3 3 0 0 1 35 203" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M36 205 A4.5 4.5 0 0 1 39 209" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="48" y="207" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Utilizadores</text>
-<path d="M32 235 L38 237.5 L38 242 C38 246 32 249 32 249 C32 249 26 246 26 242 L26 237.5 Z" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="48" y="247" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Permissões</text>
-<text x="20" y="312" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1.2">MODERAÇÃO</text>
-<line x1="27" y1="333" x2="27" y2="347" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<path d="M27 334 L37 337 L27 340 Z" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="48" y="345" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Reports</text>
-<rect x="176.6" y="331" width="19.4" height="18" rx="9" fill="#fb923c" stroke="none" stroke-width="1" opacity="0.14"/>
-<rect x="176.6" y="331" width="19.4" height="18" rx="9" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
-<text x="186.3" y="343.5" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">7</text>
-<path d="M26 380 L30 384 L38 375" fill="none" stroke="#64748b" stroke-width="1.8" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="48" y="385" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Certificações</text>
-<rect x="176.6" y="371" width="19.4" height="18" rx="9" fill="#fb923c" stroke="none" stroke-width="1" opacity="0.14"/>
-<rect x="176.6" y="371" width="19.4" height="18" rx="9" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
-<text x="186.3" y="383.5" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">5</text>
-<circle cx="29" cy="418" r="3.2" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="31.4" y1="420.4" x2="38" y2="427" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="35" y1="424" x2="37" y2="422" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<text x="48" y="425" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Pagamentos</text>
-<rect x="176.6" y="411" width="19.4" height="18" rx="9" fill="#fb923c" stroke="none" stroke-width="1" opacity="0.14"/>
-<rect x="176.6" y="411" width="19.4" height="18" rx="9" fill="none" stroke="#fb923c" stroke-width="1" opacity="0.45"/>
-<text x="186.3" y="423.5" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" fill="#fb923c" font-weight="600" text-anchor="middle" opacity="1">4</text>
-<text x="20" y="490" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" fill="#64748b" font-weight="700" text-anchor="start" opacity="1" letter-spacing="1.2">SISTEMA</text>
-<circle cx="32" cy="518" r="3.2" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="36.6" y1="518.0" x2="38.6" y2="518.0" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="35.25269119345812" y1="521.2526911934581" x2="36.66690475583121" y2="522.6669047558312" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="32.0" y1="522.6" x2="32.0" y2="524.6" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="28.74730880654188" y1="521.2526911934581" x2="27.33309524416879" y2="522.6669047558312" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="27.4" y1="518.0" x2="25.4" y2="518.0" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="28.74730880654188" y1="514.7473088065419" x2="27.333095244168785" y2="513.3330952441688" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="32.0" y1="513.4" x2="32.0" y2="511.4" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<line x1="35.25269119345812" y1="514.7473088065419" x2="36.66690475583121" y2="513.3330952441688" stroke="#64748b" stroke-width="1.4" opacity="1"/>
-<text x="48" y="523" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Definições</text>
+<circle cx="30" cy="160" r="3" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<path d="M25 169 A5 5 0 0 1 35 169" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 158 A3 3 0 0 1 35 163" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M36 165 A4.5 4.5 0 0 1 39 169" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="167" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Utilizadores &amp; permissões</text>
+<path d="M26 196 L33 196 L38 201 L32 207 L26 201 Z" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="29.5" cy="199.5" r="1.2" fill="#64748b" stroke="none" stroke-width="1" opacity="1"/>
+<text x="48" y="207" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Tags</text>
+<path d="M27 235 L34 235 L37 238 L37 249 L27 249 Z" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 235 L34 238 L37 238" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="247" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Auditoria</text>
+<circle cx="32" cy="282" r="3.2" fill="none" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="36.6" y1="282.0" x2="38.6" y2="282.0" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="35.25269119345812" y1="285.25269119345813" x2="36.66690475583121" y2="286.66690475583124" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="32.0" y1="286.6" x2="32.0" y2="288.6" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="28.74730880654188" y1="285.25269119345813" x2="27.33309524416879" y2="286.66690475583124" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="27.4" y1="282.0" x2="25.4" y2="282.0" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="28.74730880654188" y1="278.74730880654187" x2="27.333095244168785" y2="277.33309524416876" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="32.0" y1="277.4" x2="32.0" y2="275.4" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<line x1="35.25269119345812" y1="278.74730880654187" x2="36.66690475583121" y2="277.33309524416876" stroke="#64748b" stroke-width="1.4" opacity="1"/>
+<text x="48" y="287" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="500" text-anchor="start" opacity="1">Definições</text>
 <text x="264" y="104" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" fill="#e2e8f0" font-weight="700" text-anchor="start" opacity="1">Painel de administração</text>
 <text x="264" y="126" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#94a3b8" font-weight="400" text-anchor="start" opacity="1">Estado global da plataforma Argus</text>
 <rect x="1180" y="88" width="120" height="34" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1" opacity="1"/>

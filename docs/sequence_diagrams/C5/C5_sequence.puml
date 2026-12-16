@@ -1,0 +1,35 @@
+@startuml C5_sequence
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam sequenceLifeLineBorderColor #475569
+skinparam sequenceLifeLineBackgroundColor #DBEAFE
+title C5 — Responder a Mensagem (Contribuidor)
+
+actor "Contribuidor" as Contribuidor
+participant "MessagesUI\n<<Messages.tsx>>" as MessagesUI
+participant "ModerationRouter\n<</api/v1/moderation>>" as ModerationRouter
+participant "MariaDB\n<<messages>>" as MariaDB
+
+activate Contribuidor
+Contribuidor -> MessagesUI : 1. Abre /messages e seleciona conversa
+activate MessagesUI
+MessagesUI -> ModerationRouter : 2. GET /api/v1/moderation/messages
+activate ModerationRouter
+ModerationRouter -> MariaDB : 3. SELECT * FROM messages WHERE sender=user OR receiver=user
+activate MariaDB
+ModerationRouter --> MessagesUI : 4. 200 OK [ threads ]
+deactivate ModerationRouter
+MessagesUI -> ModerationRouter : 5. [opt não lida] POST /api/v1/moderation/messages/{id}/read
+activate ModerationRouter
+Contribuidor -> MessagesUI : 6. Escreve resposta e envia (mantendo ou mudando dataset)
+MessagesUI -> ModerationRouter : 7. POST /api/v1/moderation/messages { receiver_id, parent_id, body }
+ModerationRouter -> MariaDB : 8. INSERT INTO messages (sender, receiver, parent_id, dataset_id, body)
+ModerationRouter --> MessagesUI : 9. 200 OK { message_id, created_at }
+deactivate ModerationRouter
+deactivate MariaDB
+deactivate MessagesUI
+deactivate Contribuidor
+
+note over Contribuidor, MariaDB: Valida que parent_id pertence ao mesmo par (sender, receiver).
+@enduml

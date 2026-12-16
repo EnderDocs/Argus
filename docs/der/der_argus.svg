@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" width="1440" height="960" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 13px; fill: #475569; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; }
+      .head-blue { fill: #1d4ed8; }
+      .head-teal { fill: #0f766e; }
+      .head-amber { fill: #b45309; }
+      .head-purple { fill: #6d28d9; }
+      .tbl-name { font-size: 13px; font-weight: 700; fill: #ffffff; }
+      .col { font-size: 11px; fill: #1e293b; font-family: Consolas, monospace; }
+      .pk { font-weight: 700; fill: #1d4ed8; }
+      .fk { font-weight: 600; fill: #b45309; }
+      .rel { stroke: #64748b; stroke-width: 1.6; fill: none; }
+      .rel-label { font-size: 10px; fill: #334155; font-weight: 600; }
+      .note-box { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.2; rx: 8; }
+      .note-title { font-size: 12px; font-weight: 700; fill: #1e3a8a; }
+      .note-text { font-size: 11px; fill: #1e40af; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1440" height="960"/>
+  <text x="36" y="42" class="title">Argus — Modelo Entidade-Relação (DER) · 11 Tabelas (MariaDB 11.8)</text>
+  <text x="36" y="64" class="subtitle">ModSI — ISEP 2026/27 · Normalizado em 3FN · PK (azul), FK (laranja), Trigger + CHECK constraints + 5 Vistas SQL</text>
+
+  <!-- Relationship lines -->
+  <!-- users -> datasets -->
+  <path class="rel" d="M 310 210 L 420 210" marker-end="url(#arrow)"/>
+  <text x="330" y="203" class="rel-label">1 : N (owner_id)</text>
+
+  <!-- datasets -> dataset_sensors -->
+  <path class="rel" d="M 700 170 L 790 170" marker-end="url(#arrow)"/>
+  <text x="724" y="163" class="rel-label">1 : N</text>
+
+  <!-- datasets -> dataset_tags -> tags -->
+  <path class="rel" d="M 700 280 L 790 280" marker-end="url(#arrow)"/>
+  <text x="724" y="273" class="rel-label">1 : N</text>
+  <path class="rel" d="M 1010 280 L 1110 280" marker-end="url(#arrow)"/>
+  <text x="1038" y="273" class="rel-label">N : 1</text>
+
+  <!-- datasets -> certifications -->
+  <path class="rel" d="M 700 370 L 790 420" marker-end="url(#arrow)"/>
+  <text x="716" y="388" class="rel-label">1 : N</text>
+
+  <!-- datasets -> dataset_access -->
+  <path class="rel" d="M 560 410 L 560 475" marker-end="url(#arrow)"/>
+  <text x="568" y="448" class="rel-label">1 : N (privado)</text>
+
+  <!-- datasets -> downloads -->
+  <path class="rel" d="M 480 410 L 480 450 L 180 450 L 180 475" marker-end="url(#arrow)"/>
+  <text x="295" y="443" class="rel-label">1 : N</text>
+
+  <!-- datasets -> reviews -->
+  <path class="rel" d="M 650 410 L 650 445 L 1220 445 L 1220 475" marker-end="url(#arrow)"/>
+  <text x="1050" y="438" class="rel-label">1 : N (UQ dataset,user)</text>
+
+  <!-- users -> downloads -->
+  <path class="rel" d="M 130 330 L 130 475" marker-end="url(#arrow)"/>
+  <text x="136" y="405" class="rel-label">1 : N</text>
+
+  <!-- users -> messages -->
+  <path class="rel" d="M 85 330 L 85 695" marker-end="url(#arrow)"/>
+  <text x="92" y="655" class="rel-label">sender / receiver</text>
+
+  <!-- users -> reports -->
+  <path class="rel" d="M 270 330 L 270 670 L 420 695" marker-end="url(#arrow)"/>
+  <text x="278" y="662" class="rel-label">reporter / target / resolver</text>
+
+  <!-- 1. USERS -->
+  <g transform="translate(36, 95)">
+    <rect class="card" width="274" height="235"/>
+    <path class="head-blue" d="M 0 8 Q 0 0 8 0 L 266 0 Q 274 0 274 8 L 274 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">1. users</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> user_id : BIGINT</text>
+    <text x="12" y="68" class="col">   nome : VARCHAR(150)</text>
+    <text x="12" y="86" class="col">UQ email : VARCHAR(255)</text>
+    <text x="12" y="104" class="col">   password_hash : VARCHAR(255)</text>
+    <text x="12" y="122" class="col">   role : SET(inv,contrib,mod,admin)</text>
+    <text x="12" y="140" class="col">   flags : SET(susp,ban,verif,sinal)</text>
+    <text x="12" y="158" class="col">   affiliation : VARCHAR(200) NULL</text>
+    <text x="12" y="176" class="col">   created_at : DATETIME</text>
+    <text x="12" y="194" class="col">   last_login : DATETIME NULL</text>
+  </g>
+
+  <!-- 2. DATASETS -->
+  <g transform="translate(420, 95)">
+    <rect class="card" width="280" height="315"/>
+    <path class="head-blue" d="M 0 8 Q 0 0 8 0 L 272 0 Q 280 0 280 8 L 280 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">2. datasets</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> dataset_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> owner_id -> users.user_id</text>
+    <text x="12" y="86" class="col">   name : VARCHAR(200)</text>
+    <text x="12" y="104" class="col">   description : TEXT</text>
+    <text x="12" y="122" class="col">   dataset_version : VARCHAR(100)</text>
+    <text x="12" y="140" class="col">   visibility : ENUM(publico,privado)</text>
+    <text x="12" y="158" class="col">   status : ENUM(pub,esc,rasc)</text>
+    <text x="12" y="176" class="col">   price : DECIMAL(10,2) [CHK]</text>
+    <text x="12" y="194" class="col">   sample_rate : DECIMAL(10,3)</text>
+    <text x="12" y="212" class="col">   device_model : VARCHAR(150)</text>
+    <text x="12" y="230" class="col">   connection : ENUM(wired,wireless)</text>
+    <text x="12" y="248" class="col">   file_path : VARCHAR(500)</text>
+    <text x="12" y="266" class="col">   preview_json : JSON NULL</text>
+    <text x="12" y="284" class="col">   created_at / updated_at</text>
+  </g>
+
+  <!-- 3. DATASET_SENSORS -->
+  <g transform="translate(790, 95)">
+    <rect class="card" width="260" height="130"/>
+    <path class="head-teal" d="M 0 8 Q 0 0 8 0 L 252 0 Q 260 0 260 8 L 260 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">3. dataset_sensors</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> sensor_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets</text>
+    <text x="12" y="86" class="col">   model : VARCHAR(120)</text>
+    <text x="12" y="104" class="col">   position : VARCHAR(120)</text>
+    <text x="12" y="120" class="col">   details : TEXT NULL</text>
+  </g>
+
+  <!-- 5. DATASET_TAGS -->
+  <g transform="translate(790, 242)">
+    <rect class="card" width="220" height="82"/>
+    <path class="head-teal" d="M 0 8 Q 0 0 8 0 L 212 0 Q 220 0 220 8 L 220 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">5. dataset_tags (M:N)</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK,FK</tspan> dataset_id -> datasets</text>
+    <text x="12" y="68" class="col"><tspan class="pk">PK,FK</tspan> tag_id -> tags</text>
+  </g>
+
+  <!-- 4. TAGS -->
+  <g transform="translate(1110, 242)">
+    <rect class="card" width="260" height="82"/>
+    <path class="head-teal" d="M 0 8 Q 0 0 8 0 L 252 0 Q 260 0 260 8 L 260 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">4. tags</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> tag_id : BIGINT</text>
+    <text x="12" y="68" class="col">UQ name : VARCHAR(60)</text>
+  </g>
+
+  <!-- 7. DOWNLOADS -->
+  <g transform="translate(36, 475)">
+    <rect class="card" width="274" height="115"/>
+    <path class="head-purple" d="M 0 8 Q 0 0 8 0 L 266 0 Q 274 0 274 8 L 274 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">7. downloads</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> download_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets</text>
+    <text x="12" y="86" class="col"><tspan class="fk">FK</tspan> user_id -> users</text>
+    <text x="12" y="104" class="col">   downloaded_at : DATETIME</text>
+  </g>
+
+  <!-- 6. DATASET_ACCESS -->
+  <g transform="translate(420, 475)">
+    <rect class="card" width="285" height="190"/>
+    <path class="head-amber" d="M 0 8 Q 0 0 8 0 L 277 0 Q 285 0 285 8 L 285 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">6. dataset_access [TRIGGER]</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> access_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets</text>
+    <text x="12" y="86" class="col"><tspan class="fk">FK</tspan> user_id -> users [UQ pair]</text>
+    <text x="12" y="104" class="col">   status : ENUM(pend,val,aprov,rej)</text>
+    <text x="12" y="122" class="col">   justification : TEXT</text>
+    <text x="12" y="140" class="col">   proof_path : VARCHAR(500) NULL</text>
+    <text x="12" y="158" class="col"><tspan class="fk">FK</tspan> decided_by -> users</text>
+    <text x="12" y="176" class="col">   decision_note / decided_at [CHK]</text>
+  </g>
+
+  <!-- 10. CERTIFICATIONS -->
+  <g transform="translate(790, 405)">
+    <rect class="card" width="285" height="215"/>
+    <path class="head-amber" d="M 0 8 Q 0 0 8 0 L 277 0 Q 285 0 285 8 L 285 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">10. certifications</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> cert_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets</text>
+    <text x="12" y="86" class="col">   status : ENUM(pend,aprov,rej)</text>
+    <text x="12" y="104" class="col">   robot_desc / env_desc : TEXT</text>
+    <text x="12" y="122" class="col">   evidence_path : VARCHAR(500)</text>
+    <text x="12" y="140" class="col"><tspan class="fk">FK</tspan> decided_by -> users</text>
+    <text x="12" y="158" class="col">   decision_note / decided_at [CHK]</text>
+    <text x="12" y="176" class="col">UQ pending_dataset_id (GENERATED)</text>
+    <text x="12" y="194" class="col">   requested_at : DATETIME</text>
+  </g>
+
+  <!-- 8. REVIEWS -->
+  <g transform="translate(1110, 475)">
+    <rect class="card" width="290" height="160"/>
+    <path class="head-purple" d="M 0 8 Q 0 0 8 0 L 282 0 Q 290 0 290 8 L 290 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">8. reviews</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> review_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets</text>
+    <text x="12" y="86" class="col"><tspan class="fk">FK</tspan> user_id -> users [UQ pair]</text>
+    <text x="12" y="104" class="col">   rating : TINYINT (-1, 0, +1)</text>
+    <text x="12" y="122" class="col">   comment : VARCHAR(500) NULL</text>
+    <text x="12" y="140" class="col">   hidden : BOOLEAN · created_at</text>
+  </g>
+
+  <!-- 11. MESSAGES -->
+  <g transform="translate(36, 695)">
+    <rect class="card" width="315" height="175"/>
+    <path class="head-purple" d="M 0 8 Q 0 0 8 0 L 307 0 Q 315 0 315 8 L 315 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">11. messages (user-to-user)</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> message_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets (NULL)</text>
+    <text x="12" y="86" class="col"><tspan class="fk">FK</tspan> sender_id -> users</text>
+    <text x="12" y="104" class="col"><tspan class="fk">FK</tspan> receiver_id -> users [CHK !=]</text>
+    <text x="12" y="122" class="col"><tspan class="fk">FK</tspan> parent_id -> messages (NULL)</text>
+    <text x="12" y="140" class="col">   body : TEXT</text>
+    <text x="12" y="158" class="col">   created_at / read_at : DATETIME</text>
+  </g>
+
+  <!-- 9. REPORTS -->
+  <g transform="translate(420, 695)">
+    <rect class="card" width="320" height="205"/>
+    <path class="head-amber" d="M 0 8 Q 0 0 8 0 L 312 0 Q 320 0 320 8 L 320 30 L 0 30 Z"/>
+    <text x="12" y="20" class="tbl-name">9. reports (datasets &amp; users)</text>
+    <text x="12" y="50" class="col"><tspan class="pk">PK</tspan> report_id : BIGINT</text>
+    <text x="12" y="68" class="col"><tspan class="fk">FK</tspan> reporter_id -> users</text>
+    <text x="12" y="86" class="col"><tspan class="fk">FK</tspan> dataset_id -> datasets (NULL)</text>
+    <text x="12" y="104" class="col"><tspan class="fk">FK</tspan> target_user_id -> users (NULL)</text>
+    <text x="12" y="122" class="col">   category : ENUM(5 categorias)</text>
+    <text x="12" y="140" class="col">   status : ENUM(ab,anal,res,rej)</text>
+    <text x="12" y="158" class="col"><tspan class="fk">FK</tspan> resolved_by -> users</text>
+    <text x="12" y="176" class="col">   resolution_note / resolved_at</text>
+    <text x="12" y="194" class="col">   [CHK dataset_id OR target_user_id]</text>
+  </g>
+
+  <!-- VIEWS & AUDIT SUMMARY BOX -->
+  <g transform="translate(790, 695)">
+    <rect class="note-box" width="610" height="205"/>
+    <text x="18" y="28" class="note-title">Vistas SQL (db/views.sql) &amp; Auditoria Externa</text>
+    <text x="18" y="52" class="note-text">• vw_dataset_catalog — Catálogo publicado com downloads, média qualitativa (-1 a +1) e selo is_certified</text>
+    <text x="18" y="74" class="note-text">• vw_moderation_queue — Fila consolidada (UNION ALL: certificações + comprovativos + reports)</text>
+    <text x="18" y="96" class="note-text">• vw_admin_dashboard — Métricas globais da plataforma (Admin e leitura pelo Moderador)</text>
+    <text x="18" y="118" class="note-text">• vw_role_distribution — Contagem de atribuições por role acumulável (SET)</text>
+    <text x="18" y="140" class="note-text">• vw_monthly_downloads — Downloads mensais, utilizadores únicos e datasets ativos</text>
+    <text x="18" y="168" class="note-title">Fora da BD (por requisito):</text>
+    <text x="18" y="188" class="note-text">• Nota de qualidade Q calculada em memória no upload · Auditoria append-only em logs/YYYY_MM_DD.log</text>
+  </g>
+</svg>

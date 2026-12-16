@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="Argus" modified="2026-12-16" version="24.0.0">
+  <diagram id="A2_cls" name="A2 Classes">
+    <mxGraphModel dx="1204" dy="514" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1204" pageHeight="514">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="A2 — Gerir Permissões (Roles Acumuláveis) · Diagrama de Classes" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="24" y="10" width="900" height="34" as="geometry"/></mxCell>
+        <mxCell id="c_0" value="&amp;lt;&amp;lt;Router&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;UsersRouter&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+update_user(request, user_id, payload)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="36" y="86" width="340" height="122" as="geometry"/></mxCell>
+        <mxCell id="c_1" value="&amp;lt;&amp;lt;Security&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;PermissionGuard&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+require_admin(request): User" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#fef2f2;strokeColor=#b91c1c;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="432" y="86" width="340" height="122" as="geometry"/></mxCell>
+        <mxCell id="c_2" value="&amp;lt;&amp;lt;Model&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;User&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;+user_id: int&amp;#xa;+role: SET(inv,contrib,mod,admin)&amp;#xa;──────────────&amp;#xa;+roles: set&amp;#xa;+has_role(*roles): bool" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#ffffff;strokeColor=#334155;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="828" y="86" width="340" height="158" as="geometry"/></mxCell>
+        <mxCell id="c_3" value="&amp;lt;&amp;lt;Service&amp;gt;&amp;gt;&amp;#xa;&lt;b&gt;AuditService&lt;/b&gt;&amp;#xa;──────────────&amp;#xa;(sem atributos)&amp;#xa;──────────────&amp;#xa;+log_action(actor, action, details)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fillColor=#f0fdfa;strokeColor=#0f766e;strokeWidth=2;fontFamily=Consolas;" vertex="1" parent="1"><mxGeometry x="36" y="308" width="340" height="122" as="geometry"/></mxCell>
+        <mxCell id="r_0" value="valida admin" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r_1" value="atualiza SET role" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="r_2" value="audita" style="endArrow=open;strokeColor=#475569;html=1;" edge="1" parent="1" source="c_0" target="c_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
