@@ -72,6 +72,31 @@ def test_admin_cannot_change_own_roles(db):
 
 
 @pytest.mark.django_db
+def test_admin_anonymizes_user_without_deleting_related_datasets(db):
+    admin = User.objects.get(email='admin@argus.isep.ipp.pt')
+    target = User.objects.get(email='rui.contribuidor@isep.ipp.pt')
+    client = authenticated_client(admin.email)
+
+    response = client.delete(f'/api/v1/users/{target.user_id}')
+
+    assert response.status_code == 200
+    target.refresh_from_db()
+    assert target.nome == 'Conta eliminada'
+    assert target.email == f'deleted-{target.user_id}@deleted.argus.local'
+    assert target.affiliation is None
+    assert target.flags == 'banido'
+    assert not target.has_usable_password()
+    assert target.datasets.count() > 0
+
+
+@pytest.mark.django_db
+def test_admin_cannot_anonymize_own_account(db):
+    admin = User.objects.get(email='admin@argus.isep.ipp.pt')
+    response = authenticated_client(admin.email).delete(f'/api/v1/users/{admin.user_id}')
+    assert response.status_code == 403
+
+
+@pytest.mark.django_db
 def test_notifications(db):
     client = authenticated_client('ana.investigadora@fe.up.pt')
     response = client.get('/api/v1/notifications?since=2020-01-01T00:00:00Z')

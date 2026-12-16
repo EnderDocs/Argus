@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, Box, Check, ChevronRight, Eye, FileText,
-  Lock, Search, Settings, Shield, Tag, Users,
+  Lock, Search, Settings, Shield, Tag, Trash2, Users,
 } from 'lucide-react';
 import {
   formatDate, formatDateTime, formatNumber, formatPrice, formatRating, patch, post, remove,
@@ -602,10 +602,15 @@ export function AdminUsersPage() {
                             <td>
                               <div className="row wrap">
                                 {item.flags.length ? item.flags.map(flag => (
-                                  <button key={flag} className="pill-btn" onClick={() => void toggleFlag(item, flag)} title="Alternar flag">
-                                    <Pill tone={flag === 'verificado' ? 'green' : flag === 'banido' ? 'red' : 'orange'}>{flag}</Pill>
+                                  <button key={flag} className="pill-btn" onClick={() => void toggleFlag(item, flag)} title={`Remover flag ${flag}`}>
+                                    <Pill tone={flag === 'verificado' ? 'green' : flag === 'banido' ? 'red' : 'orange'}>{flag} ×</Pill>
                                   </button>
-                                )) : <span className="muted">—</span>}
+                                )) : null}
+                                {flags.filter(flag => !item.flags.includes(flag)).map(flag => (
+                                  <button key={flag} className="pill-btn" onClick={() => void toggleFlag(item, flag)} title={`Adicionar flag ${flag}`}>
+                                    <Pill tone="muted">+ {flag}</Pill>
+                                  </button>
+                                ))}
                               </div>
                             </td>
                             <td className="muted">{item.affiliation || '—'}</td>
@@ -620,7 +625,16 @@ export function AdminUsersPage() {
                                 >
                                   <Shield size={15} />
                                 </button>
-                                <button className="icon-btn" title="Verificado" onClick={() => void toggleFlag(item, 'verificado')}><Check size={15} /></button>
+                                <button
+                                  className="icon-btn danger-icon"
+                                  title={item.user_id === user.user_id ? 'Não podes remover a tua própria conta' : 'Remover utilizador (anonimizar)'}
+                                  disabled={item.user_id === user.user_id}
+                                  onClick={() => {
+                                    if (window.confirm(`Anonimizar “${item.nome}”? A conta deixará de poder iniciar sessão; os datasets e dados associados serão preservados.`)) {
+                                      void action.run(() => remove(`/users/${item.user_id}`), 'Utilizador removido e anonimizado.');
+                                    }
+                                  }}
+                                ><Trash2 size={15} /></button>
                               </div>
                             </td>
                           </tr>

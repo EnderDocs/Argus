@@ -238,6 +238,27 @@ def create_user(request: HttpRequest, payload: Body[dict]):
     return _user_dict(user)
 
 
+@router.delete('/{user_id}', auth=django_auth)
+def delete_user(request: HttpRequest, user_id: int):
+    admin = require_admin(request)
+    if user_id == admin.user_id:
+        raise HttpError(403, 'Não podes remover a tua própria conta')
+    try:
+        user = User.objects.get(user_id=user_id)
+    except User.DoesNotExist:
+        raise HttpError(404, 'Utilizador não encontrado') from None
+
+    user.nome = 'Conta eliminada'
+    user.email = f'deleted-{user.user_id}@deleted.argus.local'
+    user.affiliation = None
+    user.role = 'investigador'
+    user.flags = ','.join(sorted((user.flag_set | {'banido'}) - {'verificado', 'sinalizado'}))
+    user.set_unusable_password()
+    user.save()
+    log_action(admin.email, 'utilizador_eliminado', f'user_id={user_id}')
+    return {'success': True}
+
+
 @router.patch('/{user_id}', auth=django_auth)
 def update_user(request: HttpRequest, user_id: int, payload: Body[dict]):
     admin = require_admin(request)
