@@ -9,17 +9,17 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-TRUNCATE TABLE messages;
-TRUNCATE TABLE certifications;
-TRUNCATE TABLE reports;
-TRUNCATE TABLE reviews;
-TRUNCATE TABLE downloads;
-TRUNCATE TABLE dataset_access;
-TRUNCATE TABLE dataset_tags;
-TRUNCATE TABLE tags;
-TRUNCATE TABLE dataset_sensors;
-TRUNCATE TABLE datasets;
-TRUNCATE TABLE users;
+DELETE FROM messages;
+DELETE FROM certifications;
+DELETE FROM reports;
+DELETE FROM reviews;
+DELETE FROM downloads;
+DELETE FROM dataset_access;
+DELETE FROM dataset_tags;
+DELETE FROM tags;
+DELETE FROM dataset_sensors;
+DELETE FROM datasets;
+DELETE FROM users;
 
 -- ------------------------------------------------------------------------------
 -- 1. Utilizadores (users)

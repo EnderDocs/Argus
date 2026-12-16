@@ -64,12 +64,6 @@ export function Catalog() {
     setParams(next);
   }
 
-  function submitSearch(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    updateParam('q', String(form.get('q') ?? '').trim());
-  }
-
   function clearFilters() {
     setSensor('');
     setMinRate(0);
@@ -79,23 +73,6 @@ export function Catalog() {
 
   return (
     <div className="catalog-page">
-      <section className="catalog-hero">
-        <h1>Explorar datasets de robótica</h1>
-        <p>Séries temporais de sensores, validadas e certificadas pela comunidade.</p>
-        <div className="catalog-search-row">
-          <form className="catalog-search" onSubmit={submitSearch}>
-            <Search size={18} />
-            <input id="catalog-search" name="q" defaultValue={q} key={q} placeholder="Pesquisar datasets, tags, utilizadores…" aria-label="Pesquisar datasets" />
-            <button className="btn blue sm" type="submit">Enter</button>
-          </form>
-          <div className="suggestions">
-            <span className="muted">Sugestões:</span>
-            {SUGGESTIONS.map(item => (
-              <button key={item} className="pill pill-orange pill-btn" onClick={() => updateParam('q', item)}>{item}</button>
-            ))}
-          </div>
-        </div>
-      </section>
       <div className="catalog-layout">
         <aside className="filter-panel">
           <div className="filter-head">

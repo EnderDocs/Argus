@@ -235,7 +235,7 @@ function Topbar({ user, notificationCount, language, onLanguageChange }: { user:
         )}
       </div>
     </header>
-    {location.pathname === '/' && user && (
+    {location.pathname === '/' && (
       <div className="topbar-suggestions" aria-label="Sugestões de pesquisa">
         <span className="muted">Sugestões:</span>
         {SEARCH_SUGGESTIONS.map(suggestion => (
