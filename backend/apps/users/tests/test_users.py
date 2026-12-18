@@ -154,8 +154,10 @@ def test_social_oauth_login_redirects_with_forwarded_callback_host(settings):
     assert gh.status_code == 302
     assert 'github.com/login/oauth/authorize' in gh['Location']
     assert 'localhost%3A5173%2Faccounts%2Fgithub%2Flogin%2Fcallback%2F' in gh['Location']
+    assert 'prompt=select_account' in gh['Location']
 
     gg = client.get('/accounts/google/login/', HTTP_X_FORWARDED_HOST='localhost:5173')
     assert gg.status_code == 302
     assert 'accounts.google.com/o/oauth2/v2/auth' in gg['Location']
     assert 'localhost%3A5173%2Faccounts%2Fgoogle%2Flogin%2Fcallback%2F' in gg['Location']
+    assert 'prompt=select_account' in gg['Location']

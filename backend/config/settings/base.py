@@ -149,6 +149,7 @@ SOCIALACCOUNT_PROVIDERS = {
             'key': '',
         },
         'SCOPE': ['user:email'],
+        'AUTH_PARAMS': {'prompt': 'select_account'},
     },
     'google': {
         'APP': {
@@ -157,6 +158,7 @@ SOCIALACCOUNT_PROVIDERS = {
             'key': '',
         },
         'SCOPE': ['profile', 'email'],
+        'AUTH_PARAMS': {'prompt': 'select_account'},
     },
 }
 
