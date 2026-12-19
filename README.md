@@ -23,11 +23,7 @@ docs/               architecture/, use_cases/, der/, wireframes/, sequence_diagr
 docker-compose.yml  arranque portátil 1-comando (MariaDB 11.8 + Backend + Frontend)
 ```
 
-## 3. Arranque portátil (Docker — Windows / Linux / Servidor)
-
-```bash
-docker compose up -d --build
-```
+## 3. Arranque (Linux / Servidor)
 
 Arranca MariaDB 11.8, carrega `schema.sql`, `views.sql` e `seed.sql` automaticamente na primeira execução, gera os CSVs de demonstração em `storage/datasets/` (`ensure_seed_files`), aplica migrações e expõe Frontend (`:5173`), API (`:8000`) e MariaDB (`:3306`).
 

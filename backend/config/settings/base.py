@@ -179,7 +179,10 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 55 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 55 * 1024 * 1024
 
 # Auditoria (ficheiro diário append-only)
-AUDIT_LOG_DIR = Path(os.getenv('AUDIT_LOG_DIR', ROOT_DIR / 'logs')).resolve()
+AUDIT_LOG_DIR = Path(os.getenv('AUDIT_LOG_DIR', ROOT_DIR / 'logs'))
+if not AUDIT_LOG_DIR.is_absolute():
+    AUDIT_LOG_DIR = BASE_DIR / AUDIT_LOG_DIR
+AUDIT_LOG_DIR = AUDIT_LOG_DIR.resolve()
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
