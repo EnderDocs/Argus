@@ -218,6 +218,7 @@ packages_for() {
   case "$pm:$dep" in
     apt-get:python) printf '%s\n' python3 python3-venv ;;
     apt-get:python_venv) printf '%s\n' python3-venv ;;
+    apt-get:python_dev) printf '%s\n' python3-dev build-essential ;;
     apt-get:node) printf '%s\n' nodejs npm ;;
     apt-get:npm) printf '%s\n' npm ;;
     apt-get:mariadb) printf '%s\n' mariadb-server-core mariadb-client ;;
@@ -225,6 +226,7 @@ packages_for() {
     apt-get:curl) printf '%s\n' curl ;;
     dnf:python) printf '%s\n' python3 ;;
     dnf:python_venv) printf '%s\n' python3 ;;
+    dnf:python_dev) printf '%s\n' python3-devel gcc ;;
     dnf:node) printf '%s\n' nodejs npm ;;
     dnf:npm) printf '%s\n' npm ;;
     dnf:mariadb) printf '%s\n' mariadb-server mariadb ;;
@@ -232,6 +234,7 @@ packages_for() {
     dnf:curl) printf '%s\n' curl ;;
     pacman:python) printf '%s\n' python ;;
     pacman:python_venv) printf '%s\n' python ;;
+    pacman:python_dev) printf '%s\n' python python-pip base-devel ;;
     pacman:node) printf '%s\n' nodejs npm ;;
     pacman:npm) printf '%s\n' npm ;;
     pacman:mariadb) printf '%s\n' mariadb ;;
@@ -239,6 +242,37 @@ packages_for() {
     pacman:curl) printf '%s\n' curl ;;
     *) return 1 ;;
   esac
+}
+
+configure_apt_mariadb_11_8_repo() {
+  local repo_script
+  [[ "$(pkg_manager 2>/dev/null || true)" == apt-get ]] || return 0
+  if command -v apt-cache >/dev/null 2>&1 &&
+    apt-cache madison mariadb-server 2>/dev/null | grep -q '11\.8\.'; then
+    return 0
+  fi
+  if ! command -v dpkg >/dev/null 2>&1 || ! dpkg --print-architecture >/dev/null 2>&1; then
+    return 0
+  fi
+
+  setup_info 'Configuring MariaDB Community Server 11.8 APT repository (GPG verification enabled).'
+  repo_script="$(mktemp)" || return 1
+  if ! curl --fail --silent --show-error --location \
+    https://r.mariadb.com/downloads/mariadb_repo_setup -o "$repo_script"; then
+    rm -f "$repo_script"
+    printf 'Failed to download the official MariaDB repository setup script.\n' >&2
+    return 1
+  fi
+  if ! run_privileged bash "$repo_script" --mariadb-server-version=mariadb-11.8; then
+    rm -f "$repo_script"
+    printf 'Could not configure the official MariaDB 11.8 repository.\n' >&2
+    return 1
+  fi
+  rm -f "$repo_script"
+  if ! run_privileged apt-get update -qq; then
+    printf 'APT update failed after configuring MariaDB 11.8. Check third-party repositories and signing keys.\n' >&2
+    return 1
+  fi
 }
 
 install_dep() {
@@ -337,12 +371,14 @@ check_mariadb() {
     ! command -v mariadb-admin >/dev/null 2>&1; then
     printf 'MariaDB 11.8 is missing (mariadbd, mariadb-install-db, mariadb, mariadb-admin).\n'
     confirm 'Install MariaDB 11.8?' || return 1
+    configure_apt_mariadb_11_8_repo || return 1
     install_dep mariadb || return 1
   fi
   version="$("$DB_SERVER" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
   if [[ "$version" != 11.8.* ]]; then
     printf 'MariaDB %s is not 11.8 (required).\n' "${version:-unknown}"
     confirm 'Upgrade MariaDB to 11.8?' || return 1
+    configure_apt_mariadb_11_8_repo || return 1
     install_dep mariadb || return 1
     version="$("$DB_SERVER" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
     if [[ "$version" != 11.8.* ]]; then
@@ -351,6 +387,26 @@ check_mariadb() {
     fi
   fi
   setup_ok "MariaDB $version (11.8)"
+}
+
+check_python_dev_headers() {
+  local python_bin_path include_dir
+  python_bin_path="$(python_bin)" || return 1
+  include_dir="$($python_bin_path -c 'import sysconfig; print(sysconfig.get_path("include"))' 2>/dev/null || true)"
+  if [[ -n "$include_dir" && -f "$include_dir/Python.h" ]]; then
+    setup_ok "Python development headers ($include_dir/Python.h)"
+    return 0
+  fi
+
+  printf 'Python development headers are missing (Python.h for %s).\n' "$($python_bin_path --version 2>/dev/null || printf 'Python')"
+  confirm 'Install Python development headers and compiler?' || return 1
+  install_dep python_dev || return 1
+  include_dir="$($python_bin_path -c 'import sysconfig; print(sysconfig.get_path("include"))' 2>/dev/null || true)"
+  if [[ -z "$include_dir" || ! -f "$include_dir/Python.h" ]]; then
+    printf 'Python.h is still missing for %s.\n' "$python_bin_path" >&2
+    return 1
+  fi
+  setup_ok "Python development headers ($include_dir/Python.h)"
 }
 
 check_mysqlclient_deps() {
@@ -409,6 +465,7 @@ check_dependencies() {
   check_node || return 1
   check_mariadb || return 1
   check_mysqlclient_deps || return 1
+  check_python_dev_headers || return 1
 }
 
 ensure_env_file() {
@@ -449,7 +506,8 @@ ensure_python() {
     if ! "$python_bin_path" -m pip install --quiet --disable-pip-version-check \
       -r "$ROOT_DIR/backend/requirements.txt"; then
       printf 'Failed to install backend dependencies.\n' >&2
-      printf 'mysqlclient needs MariaDB/MySQL development headers (e.g. sudo apt install libmariadb-dev pkg-config).\n' >&2
+      printf 'mysqlclient needs Python development headers and MariaDB/MySQL development headers.\n' >&2
+      printf 'On Ubuntu: sudo apt install python3-dev build-essential libmariadb-dev pkg-config\n' >&2
       return 1
     fi
   else
