@@ -28,11 +28,16 @@ describe('Core UI components (qualitative/quantitative ratings, gauge, tabs, emp
   });
 
   it('ReviewGauge renders MAU/BOM labels and numeric mean without any Confidence Index', () => {
-    render(<ReviewGauge value={0.67} count={3} good={2} neutral={1} bad={0} />);
+    const { rerender, container } = render(<ReviewGauge value={0.67} count={3} good={2} neutral={1} bad={0} />);
     expect(screen.getByText('MAU')).toBeInTheDocument();
     expect(screen.getByText('BOM')).toBeInTheDocument();
     expect(screen.getByText('0,67')).toBeInTheDocument();
     expect(screen.queryByText(/confiança/i)).not.toBeInTheDocument();
+    expect(container.querySelector('.review-gauge-marker.marker-green')).toBeInTheDocument();
+
+    rerender(<ReviewGauge value={null} count={0} />);
+    expect(container.querySelector('.review-gauge.is-empty')).toBeInTheDocument();
+    expect(container.querySelector('.review-gauge-marker')).not.toBeInTheDocument();
   });
 
   it('Tabs switches active tab cleanly', () => {

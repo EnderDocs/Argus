@@ -5,8 +5,9 @@ import {
   Box, Check, Download, Grid2x2, List, Lock, Search, Star,
 } from 'lucide-react';
 import {
-  api, formatDate, formatNumber, formatPrice, formatRating, login, post,
-  timeAgo, type Access, type Dataset, type PreviewJson,
+  accessStatusLabel, accessStatusTone, api, certStatusLabel, certStatusTone,
+  datasetIconTone, formatDate, formatNumber, formatPrice, formatRating, login, post,
+  ratingLabel, ratingTone, timeAgo, visibilityTone, type Access, type Dataset, type PreviewJson,
 } from './api';
 import {
   Avatar, Cards, Empty, FormAction, Load, Panel, Pill, RatingPill, ReviewGauge, StatCard,
@@ -153,13 +154,20 @@ export function Catalog() {
               <div className="dataset-list">
                 {data?.items.map(dataset => (
                   <article className="dataset-row" key={dataset.dataset_id}>
-                    <div className="dataset-icon"><Box size={18} /></div>
+                    <div className={`dataset-icon tone-${datasetIconTone(dataset)}`}><Box size={18} /></div>
                     <div className="dataset-main">
                       <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
                       <span className="dataset-owner">{dataset.owner_name} · {dataset.owner_affiliation || 'Argus'}</span>
                       <div className="dataset-tags">
-                        {dataset.tags?.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}
+                        <Pill tone={visibilityTone(dataset.visibility)}>{dataset.visibility === 'publico' ? 'Público' : 'Privado'}</Pill>
                         {dataset.is_certified && <Pill tone="green">✓ Certificado</Pill>}
+                        <RatingPill value={dataset.avg_rating} />
+                        {dataset.user_downloaded && <Pill tone="green">↓ Descarregado</Pill>}
+                        {dataset.user_reviewed && <Pill tone={ratingTone(dataset.user_review_rating)}>★ Avaliado</Pill>}
+                        {!dataset.user_downloaded && dataset.user_access_status && (
+                          <Pill tone={accessStatusTone(dataset.user_access_status)}>{accessStatusLabel(dataset.user_access_status)}</Pill>
+                        )}
+                        {dataset.tags?.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}
                       </div>
                     </div>
                     <div className="dataset-side">
@@ -167,7 +175,14 @@ export function Catalog() {
                         {dataset.sample_rate != null ? `${Number(dataset.sample_rate)} Hz` : '—'} · {dataset.device_model || '—'}
                       </span>
                       {Number(dataset.price) > 0 && <strong className="price">{formatPrice(dataset.price)}</strong>}
-                      <Link to={`/datasets/${dataset.dataset_id}`} className="icon-btn" aria-label={`Ver ${dataset.name}`}><Download size={16} /></Link>
+                      <Link
+                        to={`/datasets/${dataset.dataset_id}`}
+                        className={`icon-btn ${dataset.user_downloaded ? 'green' : ''}`}
+                        aria-label={`Ver ${dataset.name}`}
+                        title={dataset.user_downloaded ? 'Já descarregado' : 'Ver dataset'}
+                      >
+                        {dataset.user_downloaded ? <Check size={16} /> : <Download size={16} />}
+                      </Link>
                     </div>
                   </article>
                 ))}
@@ -278,7 +293,7 @@ export function Detail() {
             </div>
             <div className="detail-header">
               <div className="detail-title">
-                <div className="dataset-icon large"><Box size={22} /></div>
+                <div className={`dataset-icon large tone-${datasetIconTone(dataset)}`}><Box size={22} /></div>
                 <div>
                   <h1>{dataset.name}</h1>
                   <p className="muted">
@@ -287,8 +302,14 @@ export function Detail() {
                     {dataset.updated_at ? ` · atualizado ${timeAgo(dataset.updated_at)}` : ''}
                   </p>
                   <div className="dataset-tags">
-                    {dataset.tags?.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}
+                    <Pill tone={visibilityTone(dataset.visibility)}>{dataset.visibility === 'publico' ? 'Público' : 'Privado'}</Pill>
                     {dataset.is_certified && <Pill tone="green">✓ Certificado</Pill>}
+                    {dataset.user_downloaded && <Pill tone="green">↓ Descarregado</Pill>}
+                    {dataset.user_reviewed && <Pill tone={ratingTone(dataset.user_review_rating)}>★ Avaliado</Pill>}
+                    {dataset.user_access_status && (
+                      <Pill tone={accessStatusTone(dataset.user_access_status)}>{accessStatusLabel(dataset.user_access_status)}</Pill>
+                    )}
+                    {dataset.tags?.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}
                   </div>
                 </div>
               </div>
@@ -379,14 +400,22 @@ export function Detail() {
                   <div className="tab-content">
                     <ReviewGauge value={dataset.avg_rating} count={dataset.review_count} good={dataset.reviews_bom} neutral={dataset.reviews_neutra} bad={dataset.reviews_mau} />
                     {user && !isOwner && user.roles.includes('investigador') && (
-                      <details className="inline-details">
-                        <summary className="btn primary sm">Avaliar dataset</summary>
-                        <FormAction onSubmit={form => post(`/moderation/datasets/${id}/reviews`, { rating: Number(form.get('rating')), comment: form.get('comment') })} label="Submeter avaliação">
-                          <p className="muted small">A avaliação fica disponível após descarregar o dataset.</p>
-                          <label>Avaliação<select name="rating"><option value="1">BOM</option><option value="0">NEUTRA</option><option value="-1">MAU</option></select></label>
-                          <label>Comentário<textarea name="comment" maxLength={500} /></label>
-                        </FormAction>
-                      </details>
+                      <div className="row wrap" style={{ marginTop: 10 }}>
+                        {dataset.user_reviewed ? (
+                          <Pill tone={ratingTone(dataset.user_review_rating)}>
+                            ★ Avaliado · {ratingLabel(dataset.user_review_rating)}
+                          </Pill>
+                        ) : (
+                          <details className="inline-details">
+                            <summary className="btn primary sm">Avaliar dataset</summary>
+                            <FormAction onSubmit={form => post(`/moderation/datasets/${id}/reviews`, { rating: Number(form.get('rating')), comment: form.get('comment') })} label="Submeter avaliação">
+                              <p className="muted small">A avaliação fica disponível após descarregar o dataset.</p>
+                              <label>Avaliação<select name="rating"><option value="1">BOM</option><option value="0">NEUTRA</option><option value="-1">MAU</option></select></label>
+                              <label>Comentário<textarea name="comment" maxLength={500} /></label>
+                            </FormAction>
+                          </details>
+                        )}
+                      </div>
                     )}
                     {!user && <button className="btn primary sm" onClick={login}>Avaliar</button>}
                     {dataset.reviews?.length ? dataset.reviews.map(review => (
@@ -445,17 +474,32 @@ export function Detail() {
                       <button className="btn ghost block" onClick={login}>Reportar problema</button>
                     )}
                   </div>
-                  <button className="btn primary block" onClick={download}><Download size={15} /> Descarregar CSV</button>
+                  <button className={dataset.user_downloaded ? 'btn success block' : 'btn primary block'} onClick={download}>
+                    {dataset.user_downloaded ? <><Check size={15} /> Descarregado · Descarregar novamente</> : <><Download size={15} /> Descarregar CSV</>}
+                  </button>
                   {!user && <p className="muted small">Requer sessão iniciada · sem sessão vai para login</p>}
                   {isPrivate && !isOwner && (
                     user ? (
-                      <details className="inline-details">
-                        <summary className="btn ghost block">Pedir acesso</summary>
-                        <FormAction onSubmit={form => post(`/access/datasets/${id}`, form)} label="Enviar pedido">
-                          <label>Justificação<textarea name="justification" required /></label>
-                          {Number(dataset.price) > 0 && <label>Comprovativo de pagamento (PDF, PNG ou JPG; máx. 2 MB)<input name="proof" type="file" accept=".pdf,.png,.jpg,.jpeg" required /></label>}
-                        </FormAction>
-                      </details>
+                      <>
+                        {dataset.user_access_status && (
+                          <div style={{ marginTop: 8 }}>
+                            <Pill tone={accessStatusTone(dataset.user_access_status)}>
+                              {accessStatusLabel(dataset.user_access_status)}
+                            </Pill>
+                          </div>
+                        )}
+                        {dataset.user_access_status !== 'aprovado' && dataset.user_access_status !== 'pendente' && dataset.user_access_status !== 'em_validacao' && (
+                          <details className="inline-details">
+                            <summary className={dataset.user_access_status === 'rejeitado' ? 'btn danger block' : 'btn ghost block'}>
+                              {dataset.user_access_status === 'rejeitado' ? 'Submeter novo pedido' : 'Pedir acesso'}
+                            </summary>
+                            <FormAction onSubmit={form => post(`/access/datasets/${id}`, form)} label="Enviar pedido">
+                              <label>Justificação<textarea name="justification" required /></label>
+                              {Number(dataset.price) > 0 && <label>Comprovativo de pagamento (PDF, PNG ou JPG; máx. 2 MB)<input name="proof" type="file" accept=".pdf,.png,.jpg,.jpeg" required /></label>}
+                            </FormAction>
+                          </details>
+                        )}
+                      </>
                     ) : <button className="btn ghost block" onClick={login}>Pedir acesso</button>
                   )}
                 </Panel>
@@ -501,22 +545,33 @@ export function Detail() {
 
                 {isOwner && user?.roles.includes('contribuidor') && (
                   <Panel title="Ações do contribuidor">
+                    {dataset.user_certification_status && (
+                      <div style={{ marginBottom: 8 }}>
+                        <Pill tone={certStatusTone(dataset.user_certification_status)}>
+                          {certStatusLabel(dataset.user_certification_status)}
+                        </Pill>
+                      </div>
+                    )}
                     <Link className="btn ghost block" to={`/upload/${id}`}>Publicar nova versão</Link>
-                    <details className="inline-details">
-                      <summary className="btn ghost block">Pedir certificação</summary>
-                      <FormAction onSubmit={form => {
-                        if (!(form.get('evidence') as File)?.size) form.delete('evidence');
-                        return post(`/moderation/datasets/${id}/certifications`, form);
-                      }} label="Pedir certificação">
-                        <p className="muted small">A certificação valida a origem real, não a qualidade. Robô real e ausência de simulação são obrigatórios; calibração documentada é recomendada.</p>
-                        <label className="check"><input type="checkbox" name="real_robot" value="true" required /><span>Confirmo que os dados foram recolhidos por um robô real.</span></label>
-                        <label className="check"><input type="checkbox" name="not_simulated" value="true" required /><span>Confirmo que os dados não são simulados nem gerados digitalmente.</span></label>
-                        <label>Robô<textarea name="robot_desc" required /></label>
-                        <label>Ambiente<textarea name="env_desc" required /></label>
-                        <label>Evidência obrigatória (PDF, PNG ou JPG; máx. 10 MB)<input type="file" name="evidence" accept=".pdf,.png,.jpg,.jpeg" required /></label>
-                        <label className="check"><input type="checkbox" name="calibration_documented" value="true" /><span>Anexo documentação de calibração (recomendado).</span></label>
-                      </FormAction>
-                    </details>
+                    {dataset.user_certification_status !== 'pendente' && dataset.user_certification_status !== 'aprovado' && (
+                      <details className="inline-details">
+                        <summary className={dataset.user_certification_status === 'rejeitado' ? 'btn warning block' : 'btn ghost block'}>
+                          {dataset.user_certification_status === 'rejeitado' ? 'Pedir nova certificação' : 'Pedir certificação'}
+                        </summary>
+                        <FormAction onSubmit={form => {
+                          if (!(form.get('evidence') as File)?.size) form.delete('evidence');
+                          return post(`/moderation/datasets/${id}/certifications`, form);
+                        }} label="Pedir certificação">
+                          <p className="muted small">A certificação valida a origem real, não a qualidade. Robô real e ausência de simulação são obrigatórios; calibração documentada é recomendada.</p>
+                          <label className="check"><input type="checkbox" name="real_robot" value="true" required /><span>Confirmo que os dados foram recolhidos por um robô real.</span></label>
+                          <label className="check"><input type="checkbox" name="not_simulated" value="true" required /><span>Confirmo que os dados não são simulados nem gerados digitalmente.</span></label>
+                          <label>Robô<textarea name="robot_desc" required /></label>
+                          <label>Ambiente<textarea name="env_desc" required /></label>
+                          <label>Evidência obrigatória (PDF, PNG ou JPG; máx. 10 MB)<input type="file" name="evidence" accept=".pdf,.png,.jpg,.jpeg" required /></label>
+                          <label className="check"><input type="checkbox" name="calibration_documented" value="true" /><span>Anexo documentação de calibração (recomendado).</span></label>
+                        </FormAction>
+                      </details>
+                    )}
                   </Panel>
                 )}
               </aside>
@@ -655,7 +710,7 @@ export function Rankings() {
                           <td>{formatNumber(d.downloads)}</td>
                           <td><RatingPill value={d.avg_rating} /></td>
                           <td>{Number(d.price) > 0 ? formatPrice(d.price) : '—'}</td>
-                          <td>{d.is_certified ? <Pill tone="green">certificado</Pill> : <Pill tone={d.visibility === 'publico' ? 'blue' : 'muted'}>{d.visibility === 'publico' ? 'público' : 'privado'}</Pill>}</td>
+                          <td>{d.is_certified ? <Pill tone="green">certificado</Pill> : <Pill tone={visibilityTone(d.visibility)}>{d.visibility === 'publico' ? 'público' : 'privado'}</Pill>}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -770,13 +825,17 @@ export function Contributor() {
                   {datasets.length ? datasets.map(dataset => (
                     <article className="profile-dataset-card" key={dataset.dataset_id}>
                       <div className="row">
-                        <div className="dataset-icon"><Box size={18} /></div>
+                        <div className={`dataset-icon tone-${datasetIconTone(dataset)}`}><Box size={18} /></div>
                         <div>
                           <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
                           <span className="muted small">{dataset.dataset_version} · {dataset.sensor_count ?? dataset.sensors?.length ?? 0} sensores</span>
                         </div>
                       </div>
-                      {dataset.is_certified && <Pill tone="green">certificado</Pill>}
+                      <div className="dataset-tags">
+                        {dataset.is_certified && <Pill tone="green">✓ Certificado</Pill>}
+                        {dataset.user_downloaded && <Pill tone="green">↓ Descarregado</Pill>}
+                        {dataset.user_reviewed && <Pill tone={ratingTone(dataset.user_review_rating)}>★ Avaliado</Pill>}
+                      </div>
                       <p className="muted small">{dataset.description}</p>
                       <div className="row-between">
                         <div className="row">
@@ -889,6 +948,7 @@ export function Library() {
   }, [datasets, approved]);
 
   const pendingReviews = datasets.filter(d => {
+    if (d.user_reviewed !== undefined) return !d.user_reviewed;
     const detail = detailMap.get(d.dataset_id);
     if (!detail) return false;
     return !(detail.reviews ?? []).some(r => r.user__nome === user?.nome);
@@ -944,12 +1004,16 @@ export function Library() {
                     <tbody>
                       {filtered.map(dataset => {
                         const detail = detailMap.get(dataset.dataset_id);
-                        const reviewed = (detail?.reviews ?? []).some(r => r.user__nome === user.nome);
+                        const myReview = (detail?.reviews ?? []).find(r => r.user__nome === user.nome);
+                        const reviewed = dataset.user_reviewed ?? !!myReview;
+                        const myRating = dataset.user_review_rating ?? myReview?.rating ?? null;
+                        const accessLabel = accessType(dataset);
+                        const accessTone = accessLabel === 'público' ? 'blue' : 'green';
                         return (
                           <tr key={dataset.dataset_id}>
                             <td>
                               <div className="row-inline">
-                                <Box size={15} className="blue" />
+                                <div className={`dataset-icon tone-${datasetIconTone(dataset)}`}><Box size={15} /></div>
                                 <div>
                                   <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
                                   <span className="muted small">{dataset.owner_name}</span>
@@ -957,15 +1021,26 @@ export function Library() {
                               </div>
                             </td>
                             <td className="mono">{dataset.dataset_version}</td>
-                            <td><Pill tone={accessType(dataset) === 'público' ? 'green' : 'orange'}>{accessType(dataset)}</Pill></td>
-                            <td className="muted">{timeAgo(dataset.updated_at)}</td>
+                            <td>
+                              <Pill tone={accessTone}>{accessLabel}</Pill>
+                            </td>
+                            <td className="muted">{dataset.user_downloaded ? timeAgo(dataset.updated_at) : 'Por descarregar'}</td>
                             <td><RatingPill value={dataset.avg_rating} /></td>
                             <td className="right">
                               <div className="row end">
-                                <button className="btn ghost sm" onClick={() => void download(dataset.dataset_id)}>Descarregar</button>
-                                {reviewed ? <span className="btn subtle sm">A minha review</span> : (
+                                <button
+                                  className={dataset.user_downloaded ? 'btn success sm' : 'btn info sm'}
+                                  onClick={() => void download(dataset.dataset_id)}
+                                >
+                                  {dataset.user_downloaded ? '✓ Descarregado' : 'Descarregar'}
+                                </button>
+                                {reviewed ? (
+                                  <Pill tone={ratingTone(myRating)}>
+                                    ✓ Avaliado{myRating != null ? ` · ${ratingLabel(myRating)}` : ''}
+                                  </Pill>
+                                ) : (
                                   <details className="inline-details">
-                                    <summary className="btn primary sm">Avaliar</summary>
+                                    <summary className="btn warning sm">Avaliar</summary>
                                     <FormAction onSubmit={form => post(`/moderation/datasets/${dataset.dataset_id}/reviews`, { rating: Number(form.get('rating')), comment: form.get('comment') })} label="Submeter">
                                       <label>Avaliação<select name="rating"><option value="1">BOM</option><option value="0">NEUTRA</option><option value="-1">MAU</option></select></label>
                                       <label>Comentário<textarea name="comment" maxLength={500} /></label>

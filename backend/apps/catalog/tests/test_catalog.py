@@ -100,3 +100,33 @@ def test_non_admin_cannot_manage_tags(db):
         content_type='application/json',
     )
     assert response.status_code == 403
+
+
+@pytest.mark.django_db
+def test_authenticated_catalog_includes_user_state(db):
+    client = Client(HTTP_HOST='localhost')
+    client.force_login(User.objects.get(email='ana.investigadora@fe.up.pt'))
+
+    # Ana descarregou e avaliou o dataset 1 (rating=1)
+    detail_1 = client.get('/api/v1/catalog/datasets/1').json()
+    assert detail_1['user_downloaded'] is True
+    assert detail_1['user_reviewed'] is True
+    assert detail_1['user_review_rating'] == 1
+
+    # Ana tem acesso aprovado no dataset 3 e rejeitado no dataset 8
+    detail_3 = client.get('/api/v1/catalog/datasets/3').json()
+    assert detail_3['user_access_status'] == 'aprovado'
+    detail_8 = client.get('/api/v1/catalog/datasets/8').json()
+    assert detail_8['user_access_status'] == 'rejeitado'
+
+    # Listagem inclui estado do utilizador
+    listing = client.get('/api/v1/catalog/datasets').json()['items']
+    ds1 = next(item for item in listing if item['dataset_id'] == 1)
+    assert ds1['user_downloaded'] is True
+    assert ds1['user_reviewed'] is True
+
+    # Dono vê estado da certificação pendente no dataset 3 (Rui)
+    owner_client = Client(HTTP_HOST='localhost')
+    owner_client.force_login(User.objects.get(email='rui.contribuidor@isep.ipp.pt'))
+    detail_3_owner = owner_client.get('/api/v1/catalog/datasets/3').json()
+    assert detail_3_owner['user_certification_status'] == 'pendente'
