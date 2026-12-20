@@ -401,21 +401,20 @@ export function Detail() {
                     <ReviewGauge value={dataset.avg_rating} count={dataset.review_count} good={dataset.reviews_bom} neutral={dataset.reviews_neutra} bad={dataset.reviews_mau} />
                     {user && !isOwner && user.roles.includes('investigador') && (
                       <div className="row wrap" style={{ marginTop: 10 }}>
-                        {dataset.user_reviewed && (
+                        {dataset.user_reviewed ? (
                           <Pill tone={ratingTone(dataset.user_review_rating)}>
                             ★ Avaliado · {ratingLabel(dataset.user_review_rating)}
                           </Pill>
+                        ) : (
+                          <details className="inline-details">
+                            <summary className="btn primary sm">Avaliar dataset</summary>
+                            <FormAction onSubmit={form => post(`/moderation/datasets/${id}/reviews`, { rating: Number(form.get('rating')), comment: form.get('comment') })} label="Submeter avaliação">
+                              <p className="muted small">A avaliação fica disponível após descarregar o dataset.</p>
+                              <label>Avaliação<select name="rating"><option value="1">BOM</option><option value="0">NEUTRA</option><option value="-1">MAU</option></select></label>
+                              <label>Comentário<textarea name="comment" maxLength={500} /></label>
+                            </FormAction>
+                          </details>
                         )}
-                        <details className="inline-details">
-                          <summary className={dataset.user_reviewed ? 'btn success sm' : 'btn primary sm'}>
-                            {dataset.user_reviewed ? 'Editar avaliação' : 'Avaliar dataset'}
-                          </summary>
-                          <FormAction onSubmit={form => post(`/moderation/datasets/${id}/reviews`, { rating: Number(form.get('rating')), comment: form.get('comment') })} label="Submeter avaliação">
-                            <p className="muted small">A avaliação fica disponível após descarregar o dataset.</p>
-                            <label>Avaliação<select name="rating" defaultValue={dataset.user_review_rating != null ? String(dataset.user_review_rating) : '1'}><option value="1">BOM</option><option value="0">NEUTRA</option><option value="-1">MAU</option></select></label>
-                            <label>Comentário<textarea name="comment" maxLength={500} /></label>
-                          </FormAction>
-                        </details>
                       </div>
                     )}
                     {!user && <button className="btn primary sm" onClick={login}>Avaliar</button>}
