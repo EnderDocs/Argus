@@ -15,5 +15,5 @@
 | **[der/](./der/README.md)** | Modelo Entidade-Relação (DER) das **11 tabelas** normalizadas (3FN), 5 vistas SQL, trigger, `CHECK`s e justificação de 1FN | [der_argus.svg](./der/der_argus.svg) · [der_argus.md](./der/der_argus.md) |
 | **[class_diagrams/](./class_diagrams/README.md)** | **Diagrama de Classes de Domínio Unificado** (regras UML Aula III) + 29 diagramas arquiteturais por US (`.md`, `.svg`, `.puml`, `.drawio`) | [Argus_Domain_Class_Diagram.svg](./class_diagrams/Argus_Domain_Class_Diagram.svg) |
 | **[sequence_diagrams/](./sequence_diagrams/README.md)** | **29 Diagramas de Sequência** detalhados com barras `activate`/`deactivate` (`.md`, `.svg`, `.puml`, `.drawio`) | [README.md](./sequence_diagrams/README.md) |
-| **[wireframes/](./wireframes/README.md)** | 21 Wireframes (`WF 01`–`WF 22`, PNG + SVG) e **Wireflow** (fluxo entre páginas por ator) | [wireflow.svg](./wireframes/wireflow.svg) · [wireflow.md](./wireframes/wireflow.md) |
+| **[wireframes/](./wireframes/README.md)** | 21 Wireframes (`WF 01`–`WF 22`, PNG + SVG), **Wireflow** (fluxo entre páginas por ator) e **Mapa de Navegação do Website** | [wireflow.svg](./wireframes/wireflow.svg) · [wireflow.md](./wireframes/wireflow.md) · [navigation_map.svg](./wireframes/navigation_map.svg) |
 | **[notes/](./notes/)** | Notas e brainstorming inicial do projeto | `brainstorming_inicial.pdf` |

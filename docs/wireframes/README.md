@@ -1,6 +1,8 @@
 # Wireframes & Wireflow (`docs/wireframes/`)
 
 * **Wireflow (Fluxo entre Páginas — tópico 3d do guião):** [wireflow.svg](./wireflow.svg) · [wireflow.md](./wireflow.md)
+* **Mapa de Navegação do Website (rotas SPA, barra superior, painel lateral e ligações contextuais):** [navigation_map.svg](./navigation_map.svg) · gerado por [generate_navigation_map.py](./generate_navigation_map.py)
+* **Fluxo de Navegação (versão simplificada, estilo fluxograma):** [navigation_map_simple.svg](./navigation_map_simple.svg)
 * **Navegação (por perfil):** [Contribuidor — Visão geral](./06_contribuidor_dashboard_contribuidor.svg) · [Contribuidor — Os meus datasets](./22_contribuidor_os_meus_datasets.svg) · [Investigador — Biblioteca](./16_investigador_biblioteca.svg) · [Administração](./10_admin_dashboard.svg) · [Moderação](./12_moderador_moderacao_reports.svg)
 * **Wireframes (`WF 01`–`WF 22`, PNG + SVG):**
   * Visitante / Genérico: `01_visitante_catalogo_pesquisa`, `02_generico_dataset_detail`, `03_visitante_login_signup`, `14_generico_rankings`, `17_generico_notificacoes`, `19_generico_perfil_publico`, `20_generico_estados_vazios`
