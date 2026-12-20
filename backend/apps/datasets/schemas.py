@@ -9,6 +9,7 @@ class SensorIn(Schema):
 
 
 class DatasetCreateIn(Schema):
+    draft_id: str | None = None
     name: str
     description: str
     dataset_version: str = 'v1.0'
@@ -26,6 +27,17 @@ class CsvErrorOut(Schema):
     line: int
     column: str | None
     message: str
+
+
+class DatasetDraftIn(Schema):
+    draft_id: str | None = None
+    dataset_id: int | None = None
+    step: int = 1
+    metadata: dict[str, str]
+    sensors: list[SensorIn] = Field(default_factory=list)
+    upload_token: str | None = None
+    real_data: bool = False
+    accept_requests: bool = False
 
 
 class UploadValidationOut(Schema):

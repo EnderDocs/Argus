@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Check, FileText, Plus, Trash2 } from 'lucide-react';
-import { post } from './api';
-import { Checkbox, Empty, Panel, Pill, RequireUser, Toggle, useUser } from './common';
+import { DatasetDraft, post, put } from './api';
+import { Checkbox, Empty, Panel, Pill, RequireUser, Toggle, useData, useUser } from './common';
 
 type UploadResult = {
   token: string | null;
@@ -20,11 +21,40 @@ type UploadResult = {
 
 const STEPS = ['Informação', 'Sensores', 'Ficheiro', 'Publicação'];
 
+function nextDatasetVersion(version: string): string {
+  const match = version.match(/^(.*?)(\d+)$/);
+  if (!match) return version;
+  return `${match[1]}${Number(match[2]) + 1}`;
+}
+
 export function UploadWizard() {
   const user = useUser();
   const navigate = useNavigate();
-  const { id } = useParams();
+  const queryClient = useQueryClient();
+  const { id, draftId } = useParams();
+  const routeDatasetId = id ? Number(id) : undefined;
+  const editPath = routeDatasetId ? `/datasets/${routeDatasetId}/edit` : '';
+  const draftPath = draftId ? `/datasets/drafts/${draftId}` : '';
+  const { data: existingDataset, isLoading: loadingDataset, error: datasetError } = useData<{
+    dataset_id: number;
+    name: string;
+    dataset_version: string;
+    description: string;
+    visibility: string;
+    price: string;
+    sample_rate: string;
+    device_model: string;
+    connection: string;
+    tags: string[];
+    sensors: { model: string; position: string; details: string | null }[];
+  }>(editPath, !!editPath);
+  const { data: existingDraft, isLoading: loadingDraft, error: draftError } = useData<DatasetDraft>(draftPath, !!draftPath);
+  const targetDatasetId = routeDatasetId ?? existingDraft?.dataset_id ?? undefined;
+  const isNewVersion = !!targetDatasetId;
   const [step, setStep] = useState(1);
+  const [hydrated, setHydrated] = useState(!routeDatasetId && !draftId);
+  const [draftKey, setDraftKey] = useState(draftId ?? '');
+  const [saveMessage, setSaveMessage] = useState('');
   const [metadata, setMetadata] = useState({
     name: '', dataset_version: 'v1.0', description: '', visibility: 'publico',
     price: '0', sample_rate: '', device_model: '', connection: 'wired', tags: '',
@@ -35,6 +65,54 @@ export function UploadWizard() {
   const [busy, setBusy] = useState(false);
   const [realData, setRealData] = useState(false);
   const [acceptRequests, setAcceptRequests] = useState(false);
+
+  useEffect(() => {
+    if (hydrated) return;
+    if (existingDraft && draftId) {
+      const draftDataset = existingDraft.dataset;
+      if (draftDataset) {
+        setMetadata(current => ({
+          ...current,
+          name: draftDataset.name,
+          dataset_version: draftDataset.dataset_version,
+          description: draftDataset.description,
+          visibility: draftDataset.visibility,
+          price: draftDataset.price,
+          sample_rate: draftDataset.sample_rate,
+          device_model: draftDataset.device_model,
+          connection: draftDataset.connection,
+          tags: draftDataset.tags.join(', '),
+          ...existingDraft.metadata,
+        }));
+      } else {
+        setMetadata(current => ({ ...current, ...existingDraft.metadata }));
+      }
+      if (existingDraft.sensors.length) setSensors(existingDraft.sensors);
+      else if (draftDataset?.sensors.length) setSensors(draftDataset.sensors.map(sensor => ({ ...sensor, details: sensor.details ?? '' })));
+      if (existingDraft.upload) setUpload(existingDraft.upload);
+      setStep(existingDraft.step);
+      setRealData(existingDraft.real_data);
+      setAcceptRequests(existingDraft.accept_requests);
+      setDraftKey(existingDraft.draft_id);
+      setHydrated(true);
+      return;
+    }
+    if (existingDataset && isNewVersion) {
+      setMetadata({
+        name: existingDataset.name,
+        dataset_version: nextDatasetVersion(existingDataset.dataset_version),
+        description: existingDataset.description,
+        visibility: existingDataset.visibility,
+        price: existingDataset.price,
+        sample_rate: existingDataset.sample_rate,
+        device_model: existingDataset.device_model,
+        connection: existingDataset.connection,
+        tags: existingDataset.tags.join(', '),
+      });
+      setSensors(existingDataset.sensors.map(sensor => ({ ...sensor, details: sensor.details ?? '' })));
+      setHydrated(true);
+    }
+  }, [draftId, existingDataset, existingDraft, hydrated, isNewVersion]);
 
   const tagList = metadata.tags.split(',').map(tag => tag.trim()).filter(Boolean);
   const hasSensor = sensors.some(sensor => sensor.model.trim() && sensor.position.trim());
@@ -63,6 +141,7 @@ export function UploadWizard() {
     try {
       const result = await post<UploadResult>('/datasets/upload', new FormData(e.currentTarget));
       setUpload(result);
+      setSaveMessage('');
       if (!result.valid) setError(result.errors.map(item => `Linha ${item.line}${item.column ? ` · ${item.column}` : ''}: ${item.message}`).join('\n'));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Falha no upload.');
@@ -77,6 +156,7 @@ export function UploadWizard() {
     setError('');
     try {
       const payload = {
+        ...(draftKey ? { draft_id: draftKey } : {}),
         ...metadata,
         price: metadata.visibility === 'publico' ? 0 : Number(metadata.price),
         sample_rate: metadata.sample_rate ? Number(metadata.sample_rate) : null,
@@ -84,7 +164,7 @@ export function UploadWizard() {
         sensors: sensors.filter(sensor => sensor.model.trim() && sensor.position.trim()),
         upload_token: upload.token,
       };
-      const result = await post<{ dataset_id: number }>(id ? `/datasets/${id}/version` : '/datasets', payload);
+      const result = await post<{ dataset_id: number }>(targetDatasetId ? `/datasets/${targetDatasetId}/version` : '/datasets', payload);
       navigate(`/datasets/${result.dataset_id}`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Falha na publicação.');
@@ -93,8 +173,44 @@ export function UploadWizard() {
     }
   }
 
+  async function saveDraft() {
+    setBusy(true);
+    setError('');
+    setSaveMessage('');
+    try {
+      const payload = {
+        ...(draftKey ? { draft_id: draftKey } : {}),
+        ...(isNewVersion ? { dataset_id: targetDatasetId } : {}),
+        step,
+        metadata,
+        sensors,
+        upload_token: upload?.token ?? null,
+        real_data: realData,
+        accept_requests: acceptRequests,
+      };
+      const draft = draftKey
+        ? await put<DatasetDraft>(`/datasets/drafts/${draftKey}`, payload)
+        : await post<DatasetDraft>('/datasets/drafts', payload);
+      setDraftKey(draft.draft_id);
+      await queryClient.invalidateQueries({ queryKey: ['/datasets/drafts'] });
+      setSaveMessage('Rascunho guardado. Podes continuar mais tarde em Os meus rascunhos.');
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Falha ao guardar o rascunho.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!user?.roles.includes('contribuidor')) {
     return <RequireUser><div className="page-inner"><div className="page-title"><h1>Submeter dataset</h1></div><Empty>Esta ação requer o papel Contribuidor.</Empty></div></RequireUser>;
+  }
+
+  if ((loadingDataset && routeDatasetId) || (loadingDraft && draftId) || !hydrated) {
+    return <div className="page-inner"><p className="loading" role="status">A carregar…</p></div>;
+  }
+  if ((datasetError && routeDatasetId) || (draftError && draftId)) {
+    const loadingError = (datasetError ?? draftError) as Error;
+    return <div className="page-inner"><div className="notice error" role="alert">{loadingError.message}</div></div>;
   }
 
   const checklist = [
@@ -108,10 +224,10 @@ export function UploadWizard() {
   return (
     <div className="page-inner">
       <div className="page-title">
-        <h1>{id ? 'Nova versão do dataset' : 'Submeter dataset'}</h1>
+        <h1>{draftId ? 'Continuar rascunho' : isNewVersion ? 'Nova versão do dataset' : 'Submeter dataset'}</h1>
         <p>Preenche os metadados, associa sensores e carrega o ficheiro CSV</p>
       </div>
-      {id && (
+      {isNewVersion && (
         <div className="info-banner" style={{ marginBottom: 16 }}>
           <strong>Atenção: publicar uma nova versão apaga a certificação e as reviews anteriores deste dataset.</strong>
         </div>
@@ -131,6 +247,7 @@ export function UploadWizard() {
       </div>
 
       {error && <pre className="notice error" role="alert">{error}</pre>}
+      {saveMessage && <p className="notice success" role="status">{saveMessage}</p>}
 
       <div className="wizard-layout">
         <Panel className="wizard-main">
@@ -276,8 +393,9 @@ export function UploadWizard() {
             </div>
           </Panel>
           <div className="row">
-            <button className="btn ghost block">Guardar rascunho</button>
-            <button className="btn primary block" disabled={busy || !realData || !readyToPublish} onClick={publish}>Publicar dataset</button>
+            {!isNewVersion && <Link className="btn ghost block" to="/contributor/drafts">Os meus rascunhos</Link>}
+            <button className="btn ghost block" disabled={busy} onClick={() => void saveDraft()}>{busy ? 'A guardar…' : 'Guardar rascunho'}</button>
+            <button className="btn primary block" disabled={busy || !realData || !readyToPublish} onClick={publish}>{id ? 'Publicar nova versão' : 'Publicar dataset'}</button>
           </div>
         </aside>
       </div>

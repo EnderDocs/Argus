@@ -12,7 +12,7 @@ import { Avatar, UserContext } from './common';
 import { Catalog, Contributor, Detail, Library, Rankings } from './Catalog';
 import {
   AccountPage, AdminPage, AdminUsersPage, AuditLogPage, ContributorAccessPage, ContributorDashboard, ContributorDatasetsPage,
-  ModerationPage, CertificationsPage, PaymentsPage, TagsPage,
+  ModerationPage, CertificationsPage, PaymentsPage, TagsPage, ContributorDraftsPage,
 } from './Management';
 import { UploadWizard } from './Upload';
 import { Messages } from './Messages';
@@ -86,7 +86,10 @@ function useSidebar(user: User | null, pendingAccess: number, unreadMessages: nu
     if (isAdmin || isModerator) {
       accountItems.push({ label: 'Visão geral do contribuidor', to: '/contributor', icon: <Grid2x2 size={16} />, end: true });
     }
-    accountItems.push({ label: 'Os meus datasets', to: '/contributor/datasets', icon: <Box size={16} />, end: true });
+    accountItems.push(
+      { label: 'Os meus datasets', to: '/contributor/datasets', icon: <Box size={16} />, end: true },
+      { label: 'Os meus rascunhos', to: '/contributor/drafts', icon: <FileText size={16} />, end: true },
+    );
   }
   if (isInvestigator) {
     accountItems.push({ label: 'Biblioteca', to: '/library', icon: <Download size={16} />, end: true });
@@ -337,6 +340,7 @@ function Shell() {
             <Route path="/messages" element={<Messages />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/upload" element={<UploadWizard />} />
+            <Route path="/upload/draft/:draftId" element={<UploadWizard />} />
             <Route path="/upload/:id" element={<UploadWizard />} />
             <Route path="/settings" element={<AccountPage />} />
             <Route path="/moderation" element={<ModerationPage />} />
@@ -348,6 +352,7 @@ function Shell() {
             <Route path="/admin/audit" element={<AuditLogPage />} />
             <Route path="/contributor" element={<ContributorDashboard />} />
             <Route path="/contributor/datasets" element={<ContributorDatasetsPage />} />
+            <Route path="/contributor/drafts" element={<ContributorDraftsPage />} />
             <Route path="/contributor/access-requests" element={<ContributorAccessPage />} />
             <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />

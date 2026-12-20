@@ -26,6 +26,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 export const post = <T,>(path: string, body: unknown) => api<T>(path, { method: 'POST', body: body instanceof FormData ? body : JSON.stringify(body) });
 export const patch = <T,>(path: string, body: unknown) => api<T>(path, { method: 'PATCH', body: JSON.stringify(body) });
 export const remove = <T,>(path: string) => api<T>(path, { method: 'DELETE' });
+export const put = <T,>(path: string, body: unknown) => api<T>(path, { method: 'PUT', body: JSON.stringify(body) });
 
 export type User = {
   user_id: number;
@@ -83,6 +84,42 @@ export type Dataset = {
   reviews?: Review[];
   created_at?: string;
   updated_at?: string;
+};
+
+export type DatasetDraft = {
+  draft_id: string;
+  step: number;
+  metadata: Record<string, string>;
+  sensors: { model: string; position: string; details: string }[];
+  upload_token: string | null;
+  dataset_id?: number | null;
+  dataset?: {
+    dataset_id: number;
+    name: string;
+    dataset_version: string;
+    description: string;
+    visibility: string;
+    price: string;
+    sample_rate: string;
+    device_model: string;
+    connection: string;
+    tags: string[];
+    sensors: { model: string; position: string; details: string | null }[];
+  } | null;
+  real_data: boolean;
+  accept_requests: boolean;
+  updated_at: string;
+  upload: {
+    token: string;
+    filename: string;
+    valid: true;
+    errors: [];
+    warnings: string[];
+    total_rows: number;
+    preview_json: PreviewJson;
+    quality: number;
+    metrics: Record<string, unknown>;
+  } | null;
 };
 
 export type Access = {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from pathlib import Path
 
@@ -29,8 +30,14 @@ def staging_rel_path(user_id: int, token: str) -> str:
     return f'storage/{STAGING_DIR}/{user_id}/{token}.csv'
 
 
+def _validate_token(token: str) -> str:
+    if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,}', token):
+        raise ValueError('Token de upload inválido')
+    return token
+
+
 def staging_meta_path(user_id: int, token: str) -> Path:
-    return storage_root() / STAGING_DIR / str(user_id) / f'{token}.json'
+    return storage_root() / STAGING_DIR / str(user_id) / f'{_validate_token(token)}.json'
 
 
 def new_token() -> str:
@@ -47,10 +54,22 @@ def write_staging(user_id: int, token: str, filename: str, data: bytes, meta: di
 
 
 def read_staging_meta(user_id: int, token: str) -> dict | None:
-    meta_path = staging_meta_path(user_id, token)
+    try:
+        meta_path = staging_meta_path(user_id, token)
+    except ValueError:
+        return None
     if not meta_path.is_file():
         return None
-    return json.loads(meta_path.read_text(encoding='utf-8'))
+    try:
+        return json.loads(meta_path.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def delete_staging(user_id: int, token: str) -> None:
+    staging_rel = staging_rel_path(user_id, token)
+    resolve(staging_rel).unlink(missing_ok=True)
+    staging_meta_path(user_id, token).unlink(missing_ok=True)
 
 
 def promote_staging(user_id: int, token: str, dataset_id: int) -> tuple[str, dict]:

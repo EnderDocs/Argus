@@ -16,7 +16,7 @@ skinparam database {
   BorderColor #B45309
 }
 
-title Argus — Diagrama de Instalação (Docker Compose)
+title Argus — Diagrama de Instalação Local
 
 node "Cliente (Browser Desktop / Mobile)" as Client {
   component "React 18 + TypeScript SPA\n(PT/EN · Tema Claro/Escuro)" as SPA
@@ -27,16 +27,16 @@ node "Provedores Externos OAuth 2.0" as OAuth {
   component "Google OAuth" as GG
 }
 
-node "Host / Servidor Docker (docker-compose.yml)" as Host {
-  node "argus_frontend (Node 22 · :5173)" as CFront {
+node "Host Linux local (./argus)" as Host {
+  node "Frontend local (Node 22 · :5173)" as CFront {
     component "Vite Proxy (xfwd: true)\n/api/v1 & /accounts -> backend:8000" as Vite
   }
 
-  node "argus_backend (Python 3.12 · :8000)" as CBack {
+  node "Backend local (Python 3.12 · :8000)" as CBack {
     component "Django 5 + Django Ninja + allauth\n(entrypoint.sh auto-seed)" as API
   }
 
-  node "argus_mariadb (MariaDB 11.8 · :3306)" as CDB {
+  node "MariaDB local (11.8 · :3306)" as CDB {
     database "argus_db (InnoDB / utf8mb4)" as DB
   }
 

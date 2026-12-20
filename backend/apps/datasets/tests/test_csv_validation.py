@@ -38,6 +38,20 @@ def test_non_increasing_timestamp_is_blocking():
     assert report.errors[0].column == 'timestamp'
 
 
+def test_non_finite_timestamp_is_blocking():
+    report = validate_csv(b'timestamp,ax\nnan,1\n0.01,2\n')
+    assert not report.valid
+    assert report.errors[0].column == 'timestamp'
+    assert report.errors[0].message == 'Timestamp inválido'
+
+
+def test_non_finite_sensor_value_is_blocking():
+    report = validate_csv(b'timestamp,ax\n0.00,1e999\n0.01,2\n')
+    assert not report.valid
+    assert report.errors[0].column == 'ax'
+    assert report.errors[0].message == 'Valor numérico inválido'
+
+
 def test_non_numeric_value_reports_line_and_column():
     report = validate_csv(b'timestamp,ax\n0.00,abc\n')
     assert not report.valid

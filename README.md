@@ -14,27 +14,27 @@ Plataforma para publicar, pesquisar, certificar e descarregar datasets de sensor
 ## 2. Estrutura
 
 ```text
-backend/            API Django Ninja, autenticação allauth e serviços (77 testes pytest)
+backend/            API Django Ninja, autenticação allauth e serviços (82 testes pytest)
 db/                 schema.sql, views.sql, seed.sql, queries.sql, transactions.sql, argus_dump.sql
 frontend/           aplicação React/Vite/TypeScript PT+EN (12 testes Vitest)
 storage/            datasets CSV, comprovativos e evidências
 logs/               auditoria diária append-only (YYYY_MM_DD.log)
 docs/               architecture/, use_cases/, der/, wireframes/, sequence_diagrams/, class_diagrams/
-docker-compose.yml  arranque portátil 1-comando (MariaDB 11.8 + Backend + Frontend)
 ```
 
 ## 3. Arranque (Linux / Servidor)
 
-Arranca MariaDB 11.8, carrega `schema.sql`, `views.sql` e `seed.sql` automaticamente na primeira execução, gera os CSVs de demonstração em `storage/datasets/` (`ensure_seed_files`), aplica migrações e expõe Frontend (`:5173`), API (`:8000`) e MariaDB (`:3306`).
+O modo de desenvolvimento usa os processos locais geridos por `./argus`.
 
 ### Arranque nativo Linux (`./argus`)
 
-Requer Python 3.10+, Node.js 22+, MariaDB 11.8 (incluindo `mariadb-install-db`), `curl` e, para compilar `mysqlclient`, `libmariadb-dev`/`pkg-config`.
+Requer Python 3.10+, Node.js 22+, MariaDB 11.8 (incluindo `mariadb-install-db`), `curl` e, para compilar `mysqlclient`, `libmariadb-dev`/`pkg-config`. O script `./argus` seleciona explicitamente as definições de desenvolvimento. Para servir produção, use `config.settings.production`, configure uma `DJANGO_SECRET_KEY` forte (mínimo de 50 caracteres), hosts/origens reais e TLS no proxy; as opções de HTTPS, cookies seguros e HSTS são ativadas por omissão e configuráveis via `DJANGO_SECURE_SSL_REDIRECT`, `DJANGO_SESSION_COOKIE_SECURE`, `DJANGO_CSRF_COOKIE_SECURE` e `DJANGO_SECURE_HSTS_*`.
 
 ```bash
 ./argus setup
 ./argus start
 ```
+
 
 `./argus setup` para os serviços, verifica as dependências de sistema e versões (Python >= 3.10, Node.js >= 22, MariaDB 11.8, headers MariaDB/MySQL, `curl`). Se faltar alguma ou estiver desatualizada, pergunta se quer instalá-la/atualizá-la via gestor de pacotes (`apt-get`, `dnf` ou `pacman`). Depois cria `.env` a partir de `.env.example` (se não existir), cria `.venv` e instala `backend/requirements.txt`, instala as dependências do frontend (`npm install`), inicializa o datadir MariaDB (se necessário), cria a base de dados e carrega `schema.sql`, `views.sql` e `seed.sql`, e aplica as migrações Django apenas se existirem pendentes. No fim volta a parar a BD; não arranca serviços — isso é feito por `./argus start`. É idempotente: só faz o que estiver em falta e termina com `setup ok, all requirements fulfilled`. `./argus setup db` verifica e prepara apenas a base de dados. O script deve ser executado como utilizador normal; se for invocado com `sudo`, re-executa-se como o utilizador original (`SUDO_USER`).
 
@@ -62,14 +62,14 @@ Password comum: `argus2026!`
 | `rui.contribuidor@isep.ipp.pt` | investigador + contribuidor |
 | `ana.investigadora@fe.up.pt` | investigador |
 
-## 4. Testes Automatizados (91 testes)
+## 4. Testes Automatizados (94 testes)
 
 ```bash
-# Backend: 79 testes (BD/Triggers/Vistas + Serviços Unitários + Controllers/USs + OAuth)
-docker exec -e MYSQL_ROOT_PASSWORD=argus_root_pass argus_backend pytest -v
+# Backend: 82 testes (MariaDB, serviços e API)
+./.venv/bin/python -m pytest -c backend/pytest.ini -v
 
 # Frontend: 12 testes (Unitários + UI Components + i18n PT/EN)
-docker exec argus_frontend npm test
+npm --prefix frontend test
 ```
 
 ## 5. Documentação e Modelação

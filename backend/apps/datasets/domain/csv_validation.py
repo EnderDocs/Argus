@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 from dataclasses import dataclass, field
 from datetime import datetime
 from itertools import pairwise
@@ -48,7 +49,8 @@ def _parse_timestamp(raw: str) -> float | None:
     if not raw:
         return None
     try:
-        return float(raw)
+        value = float(raw)
+        return value if math.isfinite(value) else None
     except ValueError:
         pass
     try:
@@ -140,7 +142,10 @@ def validate_csv(data: bytes, declared_sample_rate: float | None = None) -> CsvR
                 missing_cells += 1
                 continue
             try:
-                col_values[col].append(float(raw))
+                value = float(raw)
+                if not math.isfinite(value):
+                    raise ValueError
+                col_values[col].append(value)
             except ValueError:
                 if len(errors) < MAX_ERRORS:
                     errors.append(CsvError(line, col, 'Valor numérico inválido'))

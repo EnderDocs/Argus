@@ -545,12 +545,12 @@ ensure_db_migrate() {
   setup_step "Django migrations"
   python_bin_path="$(python_bin)" || return 0
   "$python_bin_path" -c 'import django' >/dev/null 2>&1 || return 0
-  if "$python_bin_path" "$ROOT_DIR/backend/manage.py" migrate --check --skip-checks >/dev/null 2>&1; then
+  if DJANGO_SETTINGS_MODULE=config.settings.development "$python_bin_path" "$ROOT_DIR/backend/manage.py" migrate --check --skip-checks >/dev/null 2>&1; then
     setup_ok "No pending migrations"
     return 0
   fi
   printf 'Applying Django migrations...\n'
-  if ! output="$("$python_bin_path" "$ROOT_DIR/backend/manage.py" migrate --noinput --skip-checks 2>&1)"; then
+  if ! output="$(DJANGO_SETTINGS_MODULE=config.settings.development "$python_bin_path" "$ROOT_DIR/backend/manage.py" migrate --noinput --skip-checks 2>&1)"; then
     printf '%s\n' "$output" >&2
     return 1
   fi
@@ -622,8 +622,9 @@ start_service() {
         printf 'Python 3 was not found.\n' >&2
         return 1
       }
-      nohup "$python_bin_path" "$ROOT_DIR/backend/manage.py" runserver \
-        127.0.0.1:8000 --noreload \
+      DJANGO_SETTINGS_MODULE=config.settings.development \
+        nohup "$python_bin_path" "$ROOT_DIR/backend/manage.py" runserver \
+          127.0.0.1:8000 --noreload \
         >"$log" 2>&1 </dev/null &
       ;;
     frontend)

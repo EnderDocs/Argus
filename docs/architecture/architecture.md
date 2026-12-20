@@ -1,8 +1,8 @@
 # Argus — Arquitetura do Sistema por Camadas
 
 > **Disciplina:** Modelação de Sistemas de Informação (ModSI) — ISEP 2026/27  
-> **Stack:** React 18 + TypeScript (Vite) · Django 5 + Django Ninja · MariaDB 11.8 · Docker Compose  
-> **Diagramas:** [Arquitetura por Camadas](./Argus_Layers_Architecture.svg) · [Instalação Docker](./Argus_Deployment.svg) · [Máquinas de Estados](./Argus_State_Machines.svg)
+> **Stack:** React 18 + TypeScript (Vite) · Django 5 + Django Ninja · MariaDB 11.8
+> **Diagramas:** [Arquitetura por Camadas](./Argus_Layers_Architecture.svg) · [Instalação local](./Argus_Deployment.svg) · [Máquinas de Estados](./Argus_State_Machines.svg)
 
 ---
 
@@ -17,7 +17,7 @@ Em vez de forçar DDD pesado num projeto Django + React + MariaDB, o Argus segue
 | **1. Apresentação (Presentation)** | `frontend/src/` (`App.tsx`, `Auth.tsx`, `Catalog.tsx`, `Management.tsx`, `Upload.tsx`, `Messages.tsx`, `Notifications.tsx`, `i18n.ts`) | SPA React/TypeScript, validação de formulários, visualização gráfica (SVG), gestão de estado/cache assíncrono (`React Query`), temas Claro/Escuro, i18n PT↔EN e responsividade mobile. |
 | **2. Aplicação / Controllers (API)** | `backend/config/api.py`, `backend/apps/*/api.py`, `backend/config/auth_views.py` | Endpoints REST `/api/v1/*` (OpenAPI 3.1 / Swagger), controlo de permissões por role (`require_investigator`, `require_contributor`, `require_moderator`, `require_admin`), serialização/validação de payloads e orquestração de transações (`transaction.atomic()`). |
 | **3. Domínio & Serviços (Domain)** | `backend/apps/datasets/domain/csv_validation.py`, `backend/apps/access/proofs.py`, `backend/apps/users/adapters.py`, `backend/apps/audit/services.py` | Regras de negócio puras e reutilizáveis: validação CSV + cálculo da nota **Q** em memória (`SYS-1`), validação binária de comprovativos ≤ 2 MB (`RN-11`), adaptadores de autenticação local/OAuth e serviço de auditoria append-only (`RN-18`). |
-| **4. Persistência & Infraestrutura** | `backend/apps/*/models.py`, `db/*.sql`, `backend/apps/datasets/storage.py`, `docker-compose.yml` | Modelos ORM mapeados às **11 tabelas** (`managed = False`) e **5 vistas SQL** em MariaDB 11.8 (`InnoDB`, `TRIGGER`, `CHECK`, coluna gerada), gestão de ficheiros em `storage/` (staging → definitivo) e logs em `logs/YYYY_MM_DD.log`. |
+| **4. Persistência & Infraestrutura** | `backend/apps/*/models.py`, `db/*.sql`, `backend/apps/datasets/storage.py` | Modelos ORM mapeados às **11 tabelas** (`managed = False`) e **5 vistas SQL** em MariaDB 11.8 (`InnoDB`, `TRIGGER`, `CHECK`, coluna gerada), gestão de ficheiros em `storage/` (staging → definitivo) e logs em `logs/YYYY_MM_DD.log`. |
 
 ---
 
@@ -41,23 +41,16 @@ Em vez de forçar DDD pesado num projeto Django + React + MariaDB, o Argus segue
 
 ---
 
-## 4. Infraestrutura, Docker e Autenticação OAuth 2.0 (GitHub & Google)
+## 4. Ambiente local e Autenticação OAuth 2.0 (GitHub & Google)
 
-![Instalação Docker](./Argus_Deployment.svg)
+O script `./argus` gere os processos locais de desenvolvimento. Para produção, use `config.settings.production`, configure uma chave secreta forte, hosts/origens reais e TLS no proxy.
 
-### 4.1 Arranque Portátil (1 comando)
-```bash
-docker compose up -d --build
-```
-* Sobe `argus_mariadb` (11.8), `argus_backend` (Django 5 + Ninja) e `argus_frontend` (Vite + proxy `/api/v1` e `/accounts` com `xfwd: true`).
-* Na primeira execução, `backend/entrypoint.sh` carrega `db/schema.sql`, `db/views.sql` e `db/seed.sql`, aplica migrações, configura o site e gera os 12 CSVs de demonstração via `ensure_seed_files`.
-
-### 4.2 Autenticação OAuth 2.0 (GitHub & Google)
+### 4.1 Autenticação OAuth 2.0 (GitHub & Google)
 * **Fluxo:** `SOCIALACCOUNT_LOGIN_ON_GET = True` salta diretamente para GitHub/Google; `USE_X_FORWARDED_HOST = True` garante que o `redirect_uri` usa a origem pública (`http://localhost:5173/accounts/<provider>/login/callback/`); `SocialAccountAdapter` cria automaticamente novos utilizadores com `role = 'investigador'`.
 * **Configuração no `.env`** *(nunca comitado — protegido no `.gitignore`)*:
   * **GitHub OAuth App:** Homepage `http://localhost:5173` · Callback `http://localhost:5173/accounts/github/login/callback/` → `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`.
   * **Google Cloud OAuth Client (Web):** Origin `http://localhost:5173` · Redirect `http://localhost:5173/accounts/google/login/callback/` → `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
-  * **Ativar:** `docker compose up -d backend` e confirmar `GET /api/v1/users/auth-providers` → `{"github": true, "google": true}`.
+  * **Ativar:** iniciar o backend local e confirmar `GET /api/v1/users/auth-providers` → `{"github": true, "google": true}`.
   * **Em servidor remoto (`<host>`):** definir `CSRF_TRUSTED_ORIGINS=http://<host>:5173`, `CORS_ALLOWED_ORIGINS=http://<host>:5173` e acrescentar o callback `<host>` nas apps OAuth.
 
 ---

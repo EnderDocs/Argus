@@ -5,7 +5,7 @@ import {
   Lock, Search, Settings, Shield, Tag, Trash2, Users,
 } from 'lucide-react';
 import {
-  formatDate, formatDateTime, formatNumber, formatPrice, formatRating, patch, post, remove,
+  formatDate, formatDateTime, formatNumber, formatPrice, formatRating, patch, post, remove, type DatasetDraft,
   roleLabel, timeAgo, type Access, type Dataset, type User,
 } from './api';
 import {
@@ -132,6 +132,54 @@ export function ContributorDashboard() {
 
               </>
             )}
+          </Load>
+        )}
+      </div>
+    </RequireUser>
+  );
+}
+
+export function ContributorDraftsPage() {
+  const user = useUser();
+  const { data, isLoading, error } = useData<DatasetDraft[]>('/datasets/drafts', !!user?.roles.includes('contribuidor'));
+  const action = useAction();
+
+  async function deleteDraft(draftId: string) {
+    if (!window.confirm('Eliminar este rascunho e o CSV em staging?')) return;
+    await action.run(() => remove(`/datasets/drafts/${draftId}`), 'Rascunho eliminado.');
+  }
+
+  return (
+    <RequireUser>
+      <div className="page-inner">
+        <div className="page-title row-between">
+          <div><h1>Os meus rascunhos</h1><p>Continua submissões guardadas, incluindo CSVs já validados.</p></div>
+          <Link className="btn primary" to="/upload">+ Novo dataset</Link>
+        </div>
+        {!user?.roles.includes('contribuidor') ? <Empty>Esta página é apenas para contribuidores.</Empty> : (
+          <Load loading={isLoading} error={error}>
+            {action.feedback}
+            {data?.length ? (
+              <Panel title="Rascunhos guardados" subtitle={`${data.length} rascunho(s)`}>
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead><tr><th>RASCUNHO</th><th>PASSO</th><th>FICHEIRO</th><th>GUARDADO</th><th className="right">AÇÕES</th></tr></thead>
+                    <tbody>{data.map(draft => (
+                      <tr key={draft.draft_id}>
+                        <td>{draft.metadata.name?.trim() || 'Dataset sem nome'}{draft.dataset_id ? <span className="muted small"> · atualização</span> : null}</td>
+                        <td>{draft.step}/4</td>
+                        <td>{draft.upload?.filename ?? 'Ainda sem CSV validado'}</td>
+                        <td className="muted">{timeAgo(draft.updated_at)}</td>
+                        <td className="right"><div className="row end">
+                          <Link className="btn primary xs" to={`/upload/draft/${draft.draft_id}`}>Continuar</Link>
+                          <button className="btn ghost xs" onClick={() => void deleteDraft(draft.draft_id)}>Eliminar</button>
+                        </div></td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </Panel>
+            ) : <Empty>Ainda não tens rascunhos guardados.</Empty>}
           </Load>
         )}
       </div>

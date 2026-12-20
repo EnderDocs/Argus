@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django.db import connection, transaction
 from django.http import HttpRequest
+from django.utils import timezone
 from ninja import FileEx, Router, UploadedFile
 from ninja.errors import HttpError
 from ninja.security import django_auth
@@ -13,12 +14,13 @@ from apps.audit.services import log_action
 from apps.moderation.models import Certification, Review
 from apps.users.permissions import require_contributor
 
-from . import storage
+from . import drafts, storage
 from .domain.csv_validation import build_preview, validate_csv
 from .models import Dataset, DatasetSensor, Tag
 from .schemas import (
     CsvErrorOut,
     DatasetCreateIn,
+    DatasetDraftIn,
     DatasetOut,
     UploadValidationOut,
 )
@@ -57,6 +59,7 @@ def upload_csv(request: HttpRequest, file: FileEx[UploadedFile]):
                 'quality': report.quality,
                 'metrics': report.metrics,
                 'preview': report.preview,
+                'warnings': report.warnings,
             },
         )
 
@@ -76,6 +79,143 @@ def upload_csv(request: HttpRequest, file: FileEx[UploadedFile]):
         'quality': report.quality,
         'metrics': report.metrics,
     }
+
+
+@router.get('/drafts', auth=django_auth)
+def list_dataset_drafts(request: HttpRequest):
+    user = _require_contributor(request)
+    return [
+        _include_staged_upload(user.user_id, draft)
+        for draft in drafts.list_drafts(user.user_id)
+    ]
+
+
+@router.get('/drafts/{draft_id}', auth=django_auth)
+def get_dataset_draft(request: HttpRequest, draft_id: str):
+    user = _require_contributor(request)
+    draft = drafts.get_draft(user.user_id, draft_id)
+    if draft is None:
+        raise HttpError(404, 'Rascunho não encontrado')
+    return _include_staged_upload(user.user_id, draft, include_dataset=True)
+
+
+def _include_staged_upload(
+    user_id: int, draft: dict, include_dataset: bool = False
+) -> dict:
+    token = draft.get('upload_token')
+    meta = storage.read_staging_meta(user_id, token) if token else None
+    source = storage.resolve(storage.staging_rel_path(user_id, token)) if meta else None
+    upload = None
+    if meta and source and source.is_file():
+        upload = {
+            'token': token,
+            'filename': meta.get('filename', 'dataset.csv'),
+            'size': source.stat().st_size,
+            'valid': True,
+            'errors': [],
+            'warnings': meta.get('warnings', []),
+            'total_rows': meta.get('preview', {}).get('total_rows', 0),
+            'preview_json': meta.get('preview', {}),
+            'quality': meta.get('quality', 0),
+            'metrics': meta.get('metrics', {}),
+        }
+    response = {**draft, 'upload': upload}
+    if include_dataset and draft.get('dataset_id') is not None:
+        try:
+            dataset = Dataset.objects.get(dataset_id=draft['dataset_id'], owner_id=user_id)
+        except Dataset.DoesNotExist:
+            response['dataset'] = None
+        else:
+            response['dataset'] = _dataset_edit_dict(dataset)
+    return response
+
+
+def _dataset_edit_dict(dataset: Dataset) -> dict:
+    return {
+        'dataset_id': dataset.dataset_id,
+        'name': dataset.name,
+        'dataset_version': dataset.dataset_version,
+        'description': dataset.description,
+        'visibility': dataset.visibility,
+        'price': str(dataset.price),
+        'sample_rate': str(dataset.sample_rate) if dataset.sample_rate is not None else '',
+        'device_model': dataset.device_model or '',
+        'connection': dataset.connection,
+        'tags': list(dataset.dataset_tags.select_related('tag').values_list('tag__name', flat=True)),
+        'sensors': list(dataset.sensors.values('model', 'position', 'details')),
+    }
+
+
+@router.put('/drafts/{draft_id}', auth=django_auth)
+def update_dataset_draft(request: HttpRequest, draft_id: str, payload: DatasetDraftIn):
+    user = _require_contributor(request)
+    existing = drafts.get_draft(user.user_id, draft_id)
+    if existing is None:
+        raise HttpError(404, 'Rascunho não encontrado')
+    if payload.draft_id not in (None, draft_id):
+        raise HttpError(400, 'O identificador do rascunho não corresponde ao URL')
+    return _save_draft(user.user_id, payload, draft_id, existing)
+
+
+@router.post('/drafts', auth=django_auth)
+def create_dataset_draft(request: HttpRequest, payload: DatasetDraftIn):
+    user = _require_contributor(request)
+    if payload.draft_id:
+        raise HttpError(400, 'Não envies draft_id ao criar um rascunho')
+    return _save_draft(user.user_id, payload)
+
+
+def _save_draft(
+    user_id: int,
+    payload: DatasetDraftIn,
+    draft_id: str | None = None,
+    existing: dict | None = None,
+):
+    if not 1 <= payload.step <= 4:
+        raise HttpError(400, 'Passo do rascunho inválido')
+    metadata = payload.metadata
+    allowed_metadata = {
+        'name', 'dataset_version', 'description', 'visibility', 'price',
+        'sample_rate', 'device_model', 'connection', 'tags',
+    }
+    if set(metadata) - allowed_metadata:
+        raise HttpError(400, 'Metadados inválidos')
+    token = payload.upload_token
+    if token and not storage.read_staging_meta(user_id, token):
+        raise HttpError(400, 'O upload associado ao rascunho não existe')
+    old_token = existing.get('upload_token') if existing else None
+    dataset_id = payload.dataset_id
+    if dataset_id is not None:
+        if not Dataset.objects.filter(dataset_id=dataset_id, owner_id=user_id).exists():
+            raise HttpError(404, 'Dataset não encontrado')
+        if existing and existing.get('dataset_id') not in (None, dataset_id):
+            raise HttpError(400, 'O dataset associado ao rascunho não pode ser alterado')
+    elif existing:
+        dataset_id = existing.get('dataset_id')
+    saved = drafts.save_draft(user_id, draft_id, {
+        'dataset_id': dataset_id,
+        'step': payload.step,
+        'metadata': metadata,
+        'sensors': [sensor.model_dump() for sensor in payload.sensors],
+        'upload_token': token,
+        'real_data': payload.real_data,
+        'accept_requests': payload.accept_requests,
+        'updated_at': timezone.now().isoformat(),
+    })
+    if old_token and old_token != token:
+        storage.delete_staging(user_id, old_token)
+    return saved
+
+
+@router.delete('/drafts/{draft_id}', auth=django_auth)
+def delete_dataset_draft(request: HttpRequest, draft_id: str):
+    user = _require_contributor(request)
+    draft = drafts.get_draft(user.user_id, draft_id)
+    if draft is None or not drafts.delete_draft(user.user_id, draft_id):
+        raise HttpError(404, 'Rascunho não encontrado')
+    if draft.get('upload_token'):
+        storage.delete_staging(user.user_id, draft['upload_token'])
+    return {'success': True}
 
 
 @router.post('', auth=django_auth, response=DatasetOut)
@@ -101,6 +241,12 @@ def create_dataset(request: HttpRequest, payload: DatasetCreateIn):
     meta = storage.read_staging_meta(user.user_id, payload.upload_token)
     if meta is None:
         raise HttpError(400, 'Upload inválido ou expirado; volte a carregar o CSV')
+    if payload.draft_id:
+        draft = drafts.get_draft(user.user_id, payload.draft_id)
+        if draft is None:
+            raise HttpError(404, 'Rascunho não encontrado')
+        if draft.get('dataset_id') is not None:
+            raise HttpError(400, 'Este rascunho destina-se a atualizar um dataset existente')
 
     with transaction.atomic():
         dataset = Dataset.objects.create(
@@ -144,6 +290,12 @@ def create_dataset(request: HttpRequest, payload: DatasetCreateIn):
                     [dataset.dataset_id, tag.tag_id],
                 )
 
+    if payload.draft_id:
+        draft = drafts.get_draft(user.user_id, payload.draft_id)
+        drafts.delete_draft(user.user_id, payload.draft_id)
+        old_token = draft.get('upload_token') if draft else None
+        if old_token and old_token != payload.upload_token:
+            storage.delete_staging(user.user_id, old_token)
     log_action(
         user.email,
         'dataset_criado',
@@ -164,6 +316,16 @@ def create_dataset(request: HttpRequest, payload: DatasetCreateIn):
         'preview_json': dataset.preview_json,
         'quality': meta.get('quality'),
     }
+
+
+@router.get('/{dataset_id}/edit', auth=django_auth)
+def edit_dataset(request: HttpRequest, dataset_id: int):
+    user = _require_contributor(request)
+    try:
+        dataset = Dataset.objects.get(dataset_id=dataset_id, owner=user)
+    except Dataset.DoesNotExist:
+        raise HttpError(404, 'Dataset não encontrado ou não és o proprietário') from None
+    return _dataset_edit_dict(dataset)
 
 
 @router.get('/{dataset_id}/preview')
@@ -223,6 +385,13 @@ def new_version(request: HttpRequest, dataset_id: int, payload: DatasetCreateIn)
     meta = storage.read_staging_meta(user.user_id, payload.upload_token)
     if meta is None:
         raise HttpError(400, 'Upload inválido ou expirado; volte a carregar o CSV')
+    draft = None
+    if payload.draft_id:
+        draft = drafts.get_draft(user.user_id, payload.draft_id)
+        if draft is None:
+            raise HttpError(404, 'Rascunho não encontrado')
+        if draft.get('dataset_id') != dataset_id:
+            raise HttpError(400, 'Este rascunho não corresponde ao dataset atualizado')
 
     with transaction.atomic():
         Review.objects.filter(dataset=current).delete()
@@ -255,6 +424,10 @@ def new_version(request: HttpRequest, dataset_id: int, payload: DatasetCreateIn)
         current.file_path = rel_path
         current.save()
 
+    if payload.draft_id:
+        drafts.delete_draft(user.user_id, payload.draft_id)
+        if draft and draft.get('upload_token'):
+            storage.delete_staging(user.user_id, draft['upload_token'])
     log_action(user.email, 'dataset_nova_versao', f'dataset_id={dataset_id} version={payload.dataset_version}')
     return {
         'dataset_id': current.dataset_id,
