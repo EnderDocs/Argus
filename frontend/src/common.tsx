@@ -2,8 +2,8 @@ import { createContext, useContext, useState, type FormEvent, type ReactNode } f
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  api, ApiError, formatRating, initials, rating, ratingLabel, ratingTone,
-  type Dataset, type User,
+  accessStatusLabel, accessStatusTone, api, ApiError, formatRating, initials, rating, ratingLabel, ratingTone,
+  visibilityTone, type Dataset, type Tone, type User,
 } from './api';
 
 export const UserContext = createContext<User | null>(null);
@@ -31,7 +31,7 @@ export function Avatar({ name, size = 28, tone = 'blue' }: { name: string | null
   );
 }
 
-export function Pill({ children, tone = 'muted', className = '' }: { children: ReactNode; tone?: 'blue' | 'green' | 'orange' | 'red' | 'muted' | 'purple'; className?: string }) {
+export function Pill({ children, tone = 'muted', className = '' }: { children: ReactNode; tone?: Tone; className?: string }) {
   return <span className={`pill pill-${tone} ${className}`}>{children}</span>;
 }
 
@@ -43,20 +43,22 @@ export function RatingPill({ value, size = 'sm' }: { value: number | null | unde
 export function ReviewGauge({ value, count, good = 0, neutral = 0, bad = 0 }: {
   value: number | null; count: number; good?: number; neutral?: number; bad?: number;
 }) {
-  const position = value == null ? 50 : Math.max(0, Math.min(100, (value + 1) * 50));
+  const isEmpty = value == null;
+  const position = isEmpty ? 50 : Math.max(0, Math.min(100, (value + 1) * 50));
+  const tone = ratingTone(value);
   return (
-    <div className="review-gauge" aria-label={`Avaliação média ${rating(value)}, ${count} reviews`}>
+    <div className={`review-gauge ${isEmpty ? 'is-empty' : ''}`} aria-label={`Avaliação média ${rating(value)}, ${count} reviews`}>
       <div className="review-gauge-labels">
         <span className="gauge-mau">MAU</span>
         <span className="gauge-bom">BOM</span>
       </div>
-      <div className="review-gauge-track">
-        <span className="review-gauge-marker" style={{ left: `${position}%` }} />
+      <div className={`review-gauge-track ${isEmpty ? 'is-empty' : ''}`}>
+        {!isEmpty && <span className={`review-gauge-marker marker-${tone}`} style={{ left: `${position}%` }} />}
       </div>
       <div className="review-gauge-value">
-        <strong>{formatRating(value)}</strong><span>/ 1,00</span>
+        <strong className={`tone-${tone}`}>{formatRating(value)}</strong><span>/ 1,00</span>
       </div>
-      <small>{count} reviews visíveis · {good} boas · {neutral} neutras · {bad} más</small>
+      <small>{isEmpty ? 'Sem avaliações visíveis ainda' : `${count} reviews visíveis · ${good} boas · ${neutral} neutras · ${bad} más`}</small>
     </div>
   );
 }
@@ -151,9 +153,14 @@ export function Cards({ datasets }: { datasets: Dataset[] }) {
     <div className="cards">
       {datasets.map(d => (
         <article className="card" key={d.dataset_id}>
-          <div className="row">
-            <Pill tone={d.visibility === 'publico' ? 'blue' : 'muted'}>{d.visibility === 'publico' ? 'Público' : 'Privado'}</Pill>
+          <div className="row wrap">
+            <Pill tone={visibilityTone(d.visibility)}>{d.visibility === 'publico' ? 'Público' : 'Privado'}</Pill>
             {d.is_certified && <Pill tone="green">✓ Certificado</Pill>}
+            {d.user_downloaded && <Pill tone="green">↓ Descarregado</Pill>}
+            {d.user_reviewed && <Pill tone={ratingTone(d.user_review_rating)}>★ Avaliado</Pill>}
+            {!d.user_downloaded && d.user_access_status && (
+              <Pill tone={accessStatusTone(d.user_access_status)}>{accessStatusLabel(d.user_access_status)}</Pill>
+            )}
           </div>
           <h3><Link to={`/datasets/${d.dataset_id}`}>{d.name}</Link></h3>
           <p className="muted">{d.description}</p>

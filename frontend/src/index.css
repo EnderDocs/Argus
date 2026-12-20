@@ -438,6 +438,26 @@ code {
   background: rgba(248, 113, 113, .22);
 }
 
+.btn.warning {
+  background: rgba(251, 146, 60, .14);
+  border-color: rgba(251, 146, 60, .45);
+  color: var(--orange-2);
+}
+
+.btn.warning:hover {
+  background: rgba(251, 146, 60, .22);
+}
+
+.btn.info {
+  background: rgba(59, 130, 246, .14);
+  border-color: rgba(59, 130, 246, .45);
+  color: var(--blue-2);
+}
+
+.btn.info:hover {
+  background: rgba(59, 130, 246, .22);
+}
+
 .link-btn {
   background: none;
   border: 0;
@@ -1510,6 +1530,31 @@ label {
   flex-shrink: 0;
 }
 
+.dataset-icon.tone-green {
+  background: rgba(16, 185, 129, .16);
+  color: var(--green);
+}
+
+.dataset-icon.tone-purple {
+  background: rgba(167, 139, 250, .16);
+  color: var(--purple);
+}
+
+.dataset-icon.tone-orange {
+  background: rgba(251, 146, 60, .16);
+  color: var(--orange-2);
+}
+
+.dataset-icon.tone-red {
+  background: rgba(248, 113, 113, .16);
+  color: var(--red);
+}
+
+.dataset-icon.tone-muted {
+  background: rgba(148, 163, 184, .14);
+  color: var(--muted);
+}
+
 .dataset-icon.large {
   width: 46px;
   height: 46px;
@@ -1831,6 +1876,11 @@ label {
   background: linear-gradient(90deg, #f87171, #fb923c 50%, #10b981);
 }
 
+.review-gauge-track.is-empty {
+  background: var(--border);
+  opacity: 0.7;
+}
+
 .review-gauge-marker {
   position: absolute;
   top: 50%;
@@ -1840,6 +1890,18 @@ label {
   background: var(--panel);
   border: 2.5px solid var(--text);
   transform: translate(-50%, -50%);
+}
+
+.review-gauge-marker.marker-green {
+  border-color: var(--green);
+}
+
+.review-gauge-marker.marker-orange {
+  border-color: var(--orange-2);
+}
+
+.review-gauge-marker.marker-red {
+  border-color: var(--red);
 }
 
 .review-gauge-value {
@@ -2647,6 +2709,24 @@ label {
   place-items: center;
   color: var(--blue-2);
   margin-bottom: 10px;
+}
+
+.context-hero.tone-green {
+  background: rgba(16, 185, 129, .16);
+  border-color: rgba(16, 185, 129, .4);
+  color: var(--green);
+}
+
+.context-hero.tone-purple {
+  background: rgba(167, 139, 250, .16);
+  border-color: rgba(167, 139, 250, .4);
+  color: var(--purple);
+}
+
+.context-hero.tone-red {
+  background: rgba(248, 113, 113, .16);
+  border-color: rgba(248, 113, 113, .4);
+  color: var(--red);
 }
 
 .context-panel .dataset-name {

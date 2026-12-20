@@ -83,6 +83,11 @@ export type Dataset = {
   reviews?: Review[];
   created_at?: string;
   updated_at?: string;
+  user_downloaded?: boolean;
+  user_reviewed?: boolean;
+  user_review_rating?: number | null;
+  user_access_status?: string | null;
+  user_certification_status?: string | null;
 };
 
 export type Access = {
@@ -114,11 +119,85 @@ export const ratingLabel = (value: number | null | undefined) => {
 export const rating = (value: number | null | undefined) =>
   value == null ? 'Sem avaliações' : `${ratingLabel(value)} · ${formatRating(value)}`;
 
-export const ratingTone = (value: number | null | undefined): 'green' | 'red' | 'muted' => {
+export type Tone = 'blue' | 'green' | 'orange' | 'red' | 'muted' | 'purple';
+
+export const ratingTone = (value: number | null | undefined): Tone => {
   if (value == null) return 'muted';
   if (value <= -0.34) return 'red';
   if (value >= 0.34) return 'green';
+  return 'orange';
+};
+
+export const visibilityTone = (visibility: string | null | undefined): Tone =>
+  visibility === 'publico' ? 'blue' : 'purple';
+
+export const datasetStatusTone = (status: string | null | undefined): Tone => {
+  if (status === 'publicado') return 'green';
+  if (status === 'escondido') return 'red';
+  return 'blue';
+};
+
+export const accessStatusTone = (status: string | null | undefined): Tone => {
+  if (status === 'aprovado') return 'green';
+  if (status === 'rejeitado') return 'red';
+  if (status === 'em_validacao') return 'blue';
+  if (status === 'pendente') return 'orange';
   return 'muted';
+};
+
+export const accessStatusLabel = (status: string | null | undefined): string => {
+  const labels: Record<string, string> = {
+    pendente: 'Acesso pendente',
+    em_validacao: 'Em validação',
+    aprovado: 'Acesso aprovado',
+    rejeitado: 'Acesso rejeitado',
+  };
+  return (status && labels[status]) || status || '';
+};
+
+export const certStatusTone = (status: string | null | undefined): Tone => {
+  if (status === 'aprovado') return 'green';
+  if (status === 'rejeitado') return 'red';
+  if (status === 'pendente') return 'orange';
+  return 'muted';
+};
+
+export const certStatusLabel = (status: string | null | undefined): string => {
+  const labels: Record<string, string> = {
+    aprovado: '✓ Certificada',
+    pendente: 'Certificação pendente',
+    rejeitado: 'Certificação rejeitada',
+  };
+  return (status && labels[status]) || status || '';
+};
+
+export const reportStatusTone = (status: string | null | undefined): Tone => {
+  if (status === 'resolvido') return 'green';
+  if (status === 'rejeitado') return 'red';
+  if (status === 'em_analise') return 'blue';
+  return 'orange';
+};
+
+export const flagTone = (flag: string | null | undefined): Tone => {
+  if (flag === 'verificado') return 'green';
+  if (flag === 'banido') return 'red';
+  if (flag === 'suspenso') return 'purple';
+  return 'orange';
+};
+
+export const auditActionTone = (action: string | null | undefined): Tone => {
+  const key = (action ?? '').toLowerCase();
+  if (/rejeit|banid|elimin|erro|falh/.test(key)) return 'red';
+  if (/sinaliz|suspens|ocult|report|despublic/.test(key)) return 'orange';
+  if (/aprov|criad|certific|resolvid|publicad|ativ/.test(key)) return 'green';
+  return 'blue';
+};
+
+export const datasetIconTone = (dataset: Pick<Dataset, 'is_certified' | 'visibility'> & { status?: string }): Tone => {
+  if (dataset.status === 'escondido') return 'red';
+  if (dataset.is_certified) return 'green';
+  if (dataset.visibility === 'privado') return 'purple';
+  return 'blue';
 };
 
 export const formatNumber = (value: number | null | undefined) => {

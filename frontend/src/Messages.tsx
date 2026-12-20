@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Box, MoreVertical, Paperclip, Search, Send } from 'lucide-react';
-import { post, timeAgo, type Dataset } from './api';
+import { datasetIconTone, post, timeAgo, visibilityTone, type Dataset } from './api';
 import {
   Avatar, Empty, Load, Panel, Pill, RatingPill, RequireUser, useAction, useData, useUser,
 } from './common';
@@ -169,10 +169,13 @@ export function Messages() {
             <Panel className="context-panel" title="Dataset em contexto">
               {activeDataset ? (
                 <>
-                  <div className="context-hero"><Box size={22} /></div>
+                  <div className={`context-hero tone-${datasetIconTone(activeDataset)}`}><Box size={22} /></div>
                   <Link to={`/datasets/${activeDataset.dataset_id}`} className="dataset-name">{activeDataset.name}</Link>
                   <span className="muted small">{activeDataset.owner_name} · {activeDataset.dataset_version}</span>
-                  <span className={activeDataset.is_certified ? 'green small' : 'muted small'}>{activeDataset.visibility === 'publico' ? 'Público' : 'Privado'} · {activeDataset.is_certified ? 'Certificado' : 'Não certificado'}</span>
+                  <div className="row wrap">
+                    <Pill tone={visibilityTone(activeDataset.visibility)}>{activeDataset.visibility === 'publico' ? 'Público' : 'Privado'}</Pill>
+                    <Pill tone={activeDataset.is_certified ? 'green' : 'muted'}>{activeDataset.is_certified ? '✓ Certificado' : 'Não certificado'}</Pill>
+                  </div>
                   <div className="row"><span className="muted small">{activeDataset.downloads} downloads</span><RatingPill value={activeDataset.avg_rating} /></div>
                   <span className="section-label">TAGS</span>
                   <div className="dataset-tags">{activeDataset.tags?.map(tag => <Pill key={tag} tone="blue">{tag}</Pill>)}</div>

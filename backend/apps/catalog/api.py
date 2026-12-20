@@ -4,15 +4,45 @@ from ninja import Body, Router
 from ninja.errors import HttpError
 from ninja.security import django_auth
 
-from apps.access.models import DatasetAccess
+from apps.access.models import DatasetAccess, Download
 from apps.audit.services import log_action
 from apps.datasets.models import Dataset, DatasetSensor, Tag
+from apps.moderation.models import Certification, Review
 from apps.users.models import User
 from apps.users.permissions import require_admin
 
 from .models import DatasetCatalog
 
 router = Router(tags=['Catálogo'])
+
+
+def _current_user(request: HttpRequest):
+    user = getattr(request, 'auth', None)
+    if user is None and getattr(request, 'user', None) and request.user.is_authenticated:
+        user = request.user
+    return user
+
+
+def _attach_user_state(items_dicts: list[dict], user) -> list[dict]:
+    if not items_dicts or not user or getattr(user, 'is_suspended', False):
+        return items_dicts
+    ids = [item['dataset_id'] for item in items_dicts]
+    downloaded_ids = set(
+        Download.objects.filter(user=user, dataset_id__in=ids).values_list('dataset_id', flat=True)
+    )
+    reviewed_map = dict(
+        Review.objects.filter(user=user, dataset_id__in=ids).values_list('dataset_id', 'rating')
+    )
+    access_map = dict(
+        DatasetAccess.objects.filter(user=user, dataset_id__in=ids).values_list('dataset_id', 'status')
+    )
+    for item in items_dicts:
+        did = item['dataset_id']
+        item['user_downloaded'] = did in downloaded_ids
+        item['user_reviewed'] = did in reviewed_map
+        item['user_review_rating'] = reviewed_map.get(did)
+        item['user_access_status'] = access_map.get(did)
+    return items_dicts
 
 
 def _catalog_dict(item):
@@ -106,9 +136,11 @@ def list_datasets(
     queryset = queryset.order_by(order_fields.get(ordering, '-created_at'))
     total = queryset.count()
     limit = min(max(limit, 1), 100)
+    items = [_catalog_dict(item) for item in queryset[offset:offset + limit]]
+    _attach_user_state(items, _current_user(request))
     return {
         'total': total,
-        'items': [_catalog_dict(item) for item in queryset[offset:offset + limit]],
+        'items': items,
     }
 
 
@@ -119,13 +151,12 @@ def dataset_detail(request: HttpRequest, dataset_id: int):
     except DatasetCatalog.DoesNotExist:
         raise HttpError(404, 'Dataset não encontrado ou não publicado') from None
     dataset = Dataset.objects.get(dataset_id=dataset_id)
-    user = getattr(request, 'auth', None)
-    if user is None and getattr(request, 'user', None) and request.user.is_authenticated:
-        user = request.user
+    user = _current_user(request)
+    is_owner = bool(user and dataset.owner_id == user.user_id)
     is_moderator = bool(user and not user.is_suspended and user.has_role('moderador'))
     can_view_preview = dataset.visibility == 'publico' or bool(
         user and not user.is_suspended and (
-            dataset.owner_id == user.user_id
+            is_owner
             or is_moderator
             or DatasetAccess.objects.filter(
                 dataset=dataset, user=user, status='aprovado'
@@ -134,11 +165,17 @@ def dataset_detail(request: HttpRequest, dataset_id: int):
     )
     reviews_qs = dataset.reviews.all() if is_moderator else dataset.reviews.filter(hidden=False)
     result = _catalog_dict(item)
+    _attach_user_state([result], user)
+    latest_cert_status = None
+    if is_owner or is_moderator:
+        latest_cert = Certification.objects.filter(dataset=dataset).order_by('-requested_at', '-cert_id').first()
+        latest_cert_status = latest_cert.status if latest_cert else None
     result.update({
         'sensors': list(dataset.sensors.values('model', 'position', 'details')),
         'tags': list(Tag.objects.filter(dataset_tags__dataset=dataset).values_list('name', flat=True)),
         'preview_json': dataset.preview_json if can_view_preview else None,
         'preview_restricted': dataset.visibility == 'privado' and not can_view_preview,
+        'user_certification_status': latest_cert_status,
         'reviews': list(reviews_qs.values(
             'review_id', 'rating', 'comment', 'hidden', 'created_at', 'user__nome'
         ).order_by('-created_at')),
@@ -152,7 +189,9 @@ def rankings(request: HttpRequest, by: str = 'rating', limit: int = 10):
         raise HttpError(400, "by tem de ser 'rating' ou 'downloads'")
     field = '-avg_rating' if by == 'rating' else '-downloads'
     items = DatasetCatalog.objects.order_by(field)[:min(max(limit, 1), 50)]
-    return [_catalog_dict(item) for item in items]
+    result = [_catalog_dict(item) for item in items]
+    _attach_user_state(result, _current_user(request))
+    return result
 
 
 @router.get('/contributors/{user_id}')
@@ -172,6 +211,7 @@ def contributor_profile(request: HttpRequest, user_id: int):
         d = _catalog_dict(item)
         d['sensor_count'] = sensor_counts.get(item.dataset_id, 0)
         items.append(d)
+    _attach_user_state(items, _current_user(request))
     return {
         'user_id': user.user_id,
         'nome': user.nome,
@@ -246,4 +286,6 @@ def library(request: HttpRequest):
     items = DatasetCatalog.objects.filter(
         dataset_id__in=list(public_downloads) + list(private_access)
     )
-    return [_catalog_dict(item) for item in items]
+    result = [_catalog_dict(item) for item in items]
+    _attach_user_state(result, request.auth)
+    return result

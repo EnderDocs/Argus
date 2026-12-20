@@ -5,8 +5,9 @@ import {
   Lock, Search, Settings, Shield, Tag, Trash2, Users,
 } from 'lucide-react';
 import {
-  formatDate, formatDateTime, formatNumber, formatPrice, formatRating, patch, post, remove,
-  roleLabel, timeAgo, type Access, type Dataset, type User,
+  accessStatusTone, auditActionTone, certStatusTone, datasetIconTone, datasetStatusTone,
+  flagTone, formatDate, formatDateTime, formatNumber, formatPrice, formatRating, patch, post,
+  remove, reportStatusTone, roleLabel, timeAgo, visibilityTone, type Access, type Dataset, type User,
 } from './api';
 import {
   Avatar, Checkbox, Empty, FormAction, Load, Panel, Pill, RatingPill, RequireUser, StatCard,
@@ -182,15 +183,15 @@ export function ContributorDatasetsPage() {
                           <tr key={dataset.dataset_id}>
                             <td>
                               <div className="row-inline">
-                                <Box size={15} className="blue" />
+                                <div className={`dataset-icon tone-${datasetIconTone({ is_certified: false, visibility: dataset.visibility, status: dataset.status })}`}><Box size={15} /></div>
                                 <div>
                                   <Link to={`/datasets/${dataset.dataset_id}`} className="dataset-name">{dataset.name}</Link>
                                   <span className="muted small">{dataset.dataset_version}{Number(dataset.price) > 0 ? ` · ${formatPrice(Number(dataset.price))}` : ''}</span>
                                 </div>
                               </div>
                             </td>
-                            <td><Pill tone={dataset.visibility === 'publico' ? 'blue' : 'muted'}>{dataset.visibility === 'publico' ? 'público' : 'privado'}</Pill></td>
-                            <td><Pill tone={dataset.status === 'publicado' ? 'green' : 'orange'}>{dataset.status}</Pill></td>
+                            <td><Pill tone={visibilityTone(dataset.visibility)}>{dataset.visibility === 'publico' ? 'público' : 'privado'}</Pill></td>
+                            <td><Pill tone={datasetStatusTone(dataset.status)}>{dataset.status}</Pill></td>
                             <td>{formatNumber(dataset.downloads ?? 0)}</td>
                             <td><RatingPill value={dataset.avg_rating ?? null} /></td>
                             <td className="muted">{timeAgo(dataset.updated_at)}</td>
@@ -308,7 +309,7 @@ export function ContributorAccessPage() {
                             </td>
                             <td className="muted">{request.justification}</td>
                             <td className="muted">{timeAgo(request.requested_at)}</td>
-                            <td><Pill tone={request.status === 'pendente' ? 'orange' : request.status === 'aprovado' ? 'green' : 'red'}>{request.status}</Pill></td>
+                            <td><Pill tone={accessStatusTone(request.status)}>{request.status}</Pill></td>
                             <td className="right">
                               {request.status === 'pendente' ? (
                                 <div className="row end" style={{ gap: 6, flexWrap: 'wrap' }}>
@@ -603,7 +604,7 @@ export function AdminUsersPage() {
                               <div className="row wrap">
                                 {item.flags.length ? item.flags.map(flag => (
                                   <button key={flag} className="pill-btn" onClick={() => void toggleFlag(item, flag)} title={`Remover flag ${flag}`}>
-                                    <Pill tone={flag === 'verificado' ? 'green' : flag === 'banido' ? 'red' : 'orange'}>{flag} ×</Pill>
+                                    <Pill tone={flagTone(flag)}>{flag} ×</Pill>
                                   </button>
                                 )) : null}
                                 {flags.filter(flag => !item.flags.includes(flag)).map(flag => (
@@ -750,7 +751,10 @@ export function ModerationPage() {
                           <span className="mono muted small">R-{report.report_id}</span>
                           <span className="muted small">{timeAgo(report.created_at)}</span>
                         </div>
-                        <Pill tone={categoryTone(report.category)}>{report.category}</Pill>
+                        <div className="row wrap">
+                          <Pill tone={categoryTone(report.category)}>{report.category}</Pill>
+                          <Pill tone={reportStatusTone(report.status)}>{report.status}</Pill>
+                        </div>
                         <div className="row-inline">
                           {report.dataset_id ? <Box size={14} className="blue" /> : <Users size={14} className="blue" />}
                           <strong>{report.dataset_name || report.target_user_name || '—'}</strong>
@@ -768,7 +772,7 @@ export function ModerationPage() {
                         <div className="row">
                           <h2>Report #R-{selected.report_id}</h2>
                           <Pill tone={categoryTone(selected.category)}>{selected.category}</Pill>
-                          <Pill tone={selected.status === 'aberto' ? 'orange' : selected.status === 'em_analise' ? 'blue' : 'green'}>{selected.status}</Pill>
+                          <Pill tone={reportStatusTone(selected.status)}>{selected.status}</Pill>
                         </div>
                         <span className="muted small">{timeAgo(selected.created_at)}</span>
                       </div>
@@ -889,7 +893,7 @@ export function CertificationsPage() {
                         </div>
                         <strong>{cert.dataset_name}</strong>
                         <span className="muted small">{cert.owner_name}</span>
-                        <Pill tone={cert.status === 'aprovado' ? 'green' : cert.status === 'rejeitado' ? 'red' : 'orange'}>{cert.status}</Pill>
+                        <Pill tone={certStatusTone(cert.status)}>{cert.status}</Pill>
                       </button>
                     )) : <Empty>Sem certificações neste estado.</Empty>}
                   </div>
@@ -901,7 +905,7 @@ export function CertificationsPage() {
                       <div className="row-between">
                         <div className="row">
                           <h2>Certificação #C-{selected.cert_id}</h2>
-                          <Pill tone={selected.status === 'aprovado' ? 'green' : selected.status === 'rejeitado' ? 'red' : 'orange'}>{selected.status}</Pill>
+                          <Pill tone={certStatusTone(selected.status)}>{selected.status}</Pill>
                         </div>
                         <span className="muted small">Pedido {timeAgo(selected.requested_at)}</span>
                       </div>
@@ -999,7 +1003,7 @@ export function PaymentsPage() {
                   {filtered.length ? (
                     <div className="table-scroll">
                       <table className="data-table">
-                        <thead><tr><th>INVESTIGADOR</th><th>DATASET</th><th>VALOR</th><th>COMPROVATIVO</th><th>PEDIDO</th><th className="right">AÇÕES</th></tr></thead>
+                        <thead><tr><th>INVESTIGADOR</th><th>DATASET</th><th>VALOR</th><th>COMPROVATIVO</th><th>PEDIDO</th><th>ESTADO</th><th className="right">AÇÕES</th></tr></thead>
                         <tbody>
                           {filtered.map(request => (
                             <tr key={request.access_id} className={selected?.access_id === request.access_id ? 'selected-row' : ''} onClick={() => setSelectedId(request.access_id)}>
@@ -1013,13 +1017,14 @@ export function PaymentsPage() {
                               <td><strong>{formatPrice(request.price)}</strong></td>
                               <td className="muted"><FileText size={13} /> {request.proof_path ? request.proof_path.split('/').pop() : '—'}</td>
                               <td className="muted">{timeAgo(request.requested_at)}</td>
+                              <td><Pill tone={accessStatusTone(request.status)}>{request.status}</Pill></td>
                               <td className="right">
                                 {request.status === 'em_validacao' ? (
                                   <div className="row end">
                                     <button className="btn success xs" onClick={e => { e.stopPropagation(); setSelectedId(request.access_id); }}>Validar</button>
                                     <button className="btn danger xs" onClick={e => { e.stopPropagation(); setSelectedId(request.access_id); }}>Rejeitar</button>
                                   </div>
-                                ) : <Pill tone={request.status === 'aprovado' ? 'green' : 'red'}>{request.status}</Pill>}
+                                ) : <span className="muted small">Decidido</span>}
                               </td>
                             </tr>
                           ))}
@@ -1032,7 +1037,10 @@ export function PaymentsPage() {
                 <Panel className="detail-panel">
                   {selected ? (
                     <>
-                      <h2>Comprovativo</h2>
+                      <div className="row-between">
+                        <h2>Comprovativo</h2>
+                        <Pill tone={accessStatusTone(selected.status)}>{selected.status}</Pill>
+                      </div>
                       <p className="muted small">Pedido #P-{selected.access_id} · {selected.user_name}</p>
                       <div className="proof-box">
                         <FileText size={26} className="blue" />
@@ -1447,7 +1455,7 @@ export function AuditLogPage() {
                           <tr key={index}>
                             <td className="mono small muted">{parts[0] ?? '—'}</td>
                             <td><strong>{parts[1] ?? '—'}</strong></td>
-                            <td><Pill tone="blue">{parts[2] ?? '—'}</Pill></td>
+                            <td><Pill tone={auditActionTone(parts[2])}>{parts[2] ?? '—'}</Pill></td>
                             <td className="mono small muted">{parts.slice(3).join(' | ') || '—'}</td>
                           </tr>
                         );
