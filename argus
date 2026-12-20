@@ -62,6 +62,7 @@ load_config
 
 usage() {
   printf 'Usage: ./argus {start|stop|restart|status|setup} [all|db|backend|frontend]\n'
+  printf '       ./argus build\n'
 }
 
 pid_file() {
@@ -529,6 +530,31 @@ ensure_frontend() {
   fi
 }
 
+build_project() {
+  local python_bin_path django_settings
+  ensure_frontend || return 1
+  setup_step "Building frontend"
+  if ! (cd "$ROOT_DIR/frontend" && npm run build); then
+    printf 'Frontend build failed.\n' >&2
+    return 1
+  fi
+  setup_ok "Frontend built in frontend/dist"
+
+  ensure_python || return 1
+  python_bin_path="$(python_bin)" || {
+    printf 'Python 3 was not found.\n' >&2
+    return 1
+  }
+  django_settings="${DJANGO_SETTINGS_MODULE:-config.settings.production}"
+  setup_step "Collecting Django static files"
+  if ! DJANGO_SETTINGS_MODULE="$django_settings" \
+    "$python_bin_path" "$ROOT_DIR/backend/manage.py" collectstatic --noinput; then
+    printf 'Django collectstatic failed (settings: %s).\n' "$django_settings" >&2
+    return 1
+  fi
+  setup_ok "Django static files collected"
+}
+
 db_socket() {
   printf '%s/mariadb.sock' "$RUN_DIR"
 }
@@ -841,6 +867,13 @@ print_links() {
 }
 
 case "$action" in
+  build)
+    if [[ $# -ne 1 ]]; then
+      usage >&2
+      exit 2
+    fi
+    build_project || exit 1
+    ;;
   setup)
     if [[ "$target" == all ]]; then
       setup_step "Stopping running services"

@@ -40,6 +40,8 @@ Requer Python 3.10+, Node.js 22+, MariaDB 11.8 (incluindo `mariadb-install-db`),
 
 `./argus start` prepara automaticamente o que faltar (`.env`, dependências, BD) e reinicia todos os serviços do Argus, pela ordem BD, backend e frontend; `stop`, `restart` e `status` também aceitam `[all|db|backend|frontend]`. Todos os comandos são verbose (etapas `==>` e resultados `[ok]`). No fim de `start` e `restart` são mostrados os links locais (frontend, API health/docs, login, admin e MariaDB). Além dos PID files, detecta processos do backend/frontend pelo diretório e comando do projeto, e a BD pelo datadir Argus. A BD usa `ARGUS_DB_DATA_DIR` (por omissão `.local/mariadb`). Logs de execução ficam em `.run/logs/`; os logs de auditoria mantêm o formato diário.
 
+`./argus build` compila o frontend para `frontend/dist` e executa `collectstatic` para reunir os estáticos Django em `backend/staticfiles`. Por omissão, usa `config.settings.production`; configure uma `DJANGO_SECRET_KEY` de produção antes de executar. É possível escolher outras definições, por exemplo `DJANGO_SETTINGS_MODULE=config.settings.development ./argus build`. Este comando não arranca os serviços: `./argus start` continua a usar o servidor de desenvolvimento Vite e não compila o frontend. Em produção, sirva `frontend/dist` pelo Nginx e configure o `index.html` para não ficar em cache; os nomes com hash dos assets Vite podem ser guardados em cache. O identificador de build é incluído no HTML e no bundle para detetar alterações entre builds.
+
 ### 3.5 Onde verificar
 
 | Serviço | URL |
