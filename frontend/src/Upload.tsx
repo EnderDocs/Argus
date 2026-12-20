@@ -21,12 +21,6 @@ type UploadResult = {
 
 const STEPS = ['Informação', 'Sensores', 'Ficheiro', 'Publicação'];
 
-function nextDatasetVersion(version: string): string {
-  const match = version.match(/^(.*?)(\d+)$/);
-  if (!match) return version;
-  return `${match[1]}${Number(match[2]) + 1}`;
-}
-
 export function UploadWizard() {
   const user = useUser();
   const navigate = useNavigate();
@@ -100,7 +94,7 @@ export function UploadWizard() {
     if (existingDataset && isNewVersion) {
       setMetadata({
         name: existingDataset.name,
-        dataset_version: nextDatasetVersion(existingDataset.dataset_version),
+        dataset_version: existingDataset.dataset_version,
         description: existingDataset.description,
         visibility: existingDataset.visibility,
         price: existingDataset.price,

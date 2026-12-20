@@ -77,7 +77,7 @@ describe('Core UI components (qualitative/quantitative ratings, gauge, tabs, emp
     );
 
     await waitFor(() => expect(screen.getByLabelText('Nome do dataset')).toHaveValue('Dataset de teste'));
-    expect(screen.getByLabelText('Versão (dataset_version)')).toHaveValue('v1.3');
+    expect(screen.getByLabelText('Versão (dataset_version)')).toHaveValue('v1.2');
     expect(screen.getByRole('textbox', { name: /Descrição/ })).toHaveValue('Uma descrição já existente com mais de cem caracteres para facilitar uma nova versão deste dataset Argus.');
     expect(screen.getByLabelText('Modelo do dispositivo')).toHaveValue('Robot X');
     expect(screen.getByText('imu')).toBeInTheDocument();
