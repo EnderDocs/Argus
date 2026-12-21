@@ -55,8 +55,6 @@ Requer Python 3.10+, Node.js 22+, MariaDB 11.8 (incluindo `mariadb-install-db`),
 
 ### 3.6 Utilizadores de demonstração
 
-Password comum: `argus2026!`
-
 | Email | Papel |
 |---|---|
 | `admin@argus.isep.ipp.pt` | admin |
